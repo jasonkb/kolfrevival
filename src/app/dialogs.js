@@ -12,7 +12,9 @@ import { isOnline, canShare, subscribeSharedCourses, fetchScores, onlineState, p
 import { renderThumbnail } from './view.js';
 
 // "lots o' colors :)"
-export const START_COLORS = ['yellow', 'blue', 'red', 'lightGray', 'cyan', 'darkBlue', 'magenta', 'darkGray', 'darkMagenta', 'darkYellow'].map((n) => Qt[n]);
+// Kolf 1.1 started with yellow and blue; the first two players now get bright pink and bright purple
+export const BRIGHT_PINK = '#ff1493', BRIGHT_PURPLE = '#9b30ff';
+export const START_COLORS = [BRIGHT_PINK, BRIGHT_PURPLE, 'yellow', 'blue', 'red', 'lightGray', 'cyan', 'darkBlue', 'darkGray', 'darkYellow'].map((n) => (n.startsWith('#') ? parseColor(n) : Qt[n]));
 
 const thumbCache = new Map();
 async function thumbFor(ref, text) {

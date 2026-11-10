@@ -44,7 +44,7 @@ export const MAX_PLAYERS = 6;
 const SUBSTITUTE_MS = 10000;
 const STREAM_MS = 200;
 const LOBBY_WINDOW_MS = 6 * 3600 * 1000;
-const PALETTE = ['yellow', 'blue', 'red', 'lightGray', 'cyan', 'magenta'].map((n) => colorName(Qt[n]));
+const PALETTE = ['#ff1493', '#9b30ff', ...['yellow', 'blue', 'red', 'cyan'].map((n) => colorName(Qt[n]))]; // bright pink and purple first, like a new game
 const MSG_BUDGET = 3800;
 
 const db = () => onlineState().db;

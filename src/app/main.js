@@ -932,7 +932,7 @@ class Kolf {
 		if (c.action === 'host') return this.hostOnline();
 		if (c.action === 'join') {
 			const p = (getSettings().players || [])[0] || {};
-			const me = await askNameColor({ name: p.name || 'Player 1', color: p.color || 'yellow' });
+			const me = await askNameColor({ name: p.name || 'Player 1', color: p.color || '#ff1493' });
 			if (!me) return;
 			return this.enterMatch(c.id, 'player', me);
 		}
