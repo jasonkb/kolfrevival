@@ -1,0 +1,18 @@
+{
+  "name": "kolf-revival",
+  "version": "1.0.0",
+  "description": "Kolf (KDE 3.5 era) miniature golf, faithfully revived for the browser",
+  "scripts": {
+    "test": "node tests/smoke.mjs",
+    "build": "node tools/build.mjs",
+    "dev": "node tools/serve.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-2.0-or-later",
+  "devDependencies": {
+    "esbuild": "^0.24.2",
+    "playwright-core": "^1.49.1"
+  },
+  "type": "module"
+}
