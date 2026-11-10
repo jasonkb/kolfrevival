@@ -64,7 +64,10 @@ Two kinds of residual difference are inherent rather than porting bugs:
   same Kolf link. They find it under **Shared Online** in the New Game dialog, and global
   strict-mode high scores sit beside the local ones. Game → Export/Import Course File
   works with ordinary `.kolf` files.
-- Print is gone, and Quit ends the game.
+- Game → Print keeps the original page layout (the hole at 72 dpi, centred, with the
+  "Draw title text" option) and adds an editable title and paper size. Inside the claude.ai
+  viewer, which blocks the browser's print dialog, it saves the page as a PDF to print.
+- Quit ends the game.
 
 ## Credits
 

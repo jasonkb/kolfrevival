@@ -5,7 +5,9 @@ import {
 	h, Action, MenuBar, ToolBar, popupMenu, icon, isDialogOpen, information, informationList, sorry, warningYesNoCancel,
 	comboBoxDialog, getText, notifyResetAll, toast, questionYesNo, dialog, closeAllPopups, errorBox,
 } from './ui.js';
-import { GameView, renderThumbnail } from './view.js';
+import { GameView, renderThumbnail, renderGameTo } from './view.js';
+import { buildPdf, drawPage, printWithBrowser, defaultPaper, defaultTitle, paperSizes } from './print.js';
+import { Raster } from '../engine/raster.js';
 import { ScoreBoard } from './scoreboard.js';
 import { Editor } from './editor.js';
 import { newGameDialog, showHighScores, pickSavedGame, aboutKolf, aboutKDE, handbook, showPlugins, importCourseFiles, validateCourseText } from './dialogs.js';
@@ -88,6 +90,7 @@ class Kolf {
 		this.saveGameAction = this.act({ text: '&Save Game', onTrigger: () => this.saveGame() });
 		this.saveGameAsAction = this.act({ text: '&Save Game As...', onTrigger: () => this.saveGameAs() });
 		this.loadGameAction = this.act({ text: 'Load Saved Game...', icon: 'document-open', shortcut: 'Ctrl+O', onTrigger: () => this.loadGame() });
+		this.printAction = this.act({ text: '&Print...', icon: 'document-print', shortcut: 'Ctrl+P', onTrigger: () => this.print() });
 		this.highScoreAction = this.act({ text: 'Show &High Scores', shortcut: 'Ctrl+H', onTrigger: () => this.showHighScores() });
 		this.shareAction = this.act({ text: 'S&hare Course Online...', icon: 'fileexport', onTrigger: () => this.shareCourse() });
 		this.exportAction = this.act({ text: 'E&xport Course File...', icon: 'fileexport', onTrigger: () => this.exportCourse() });
@@ -141,7 +144,7 @@ class Kolf {
 		this.holeAction = this.act({ text: 'Switch to Hole' });
 
 		this.menubar = new MenuBar([
-			{ text: '&Game', items: () => [this.newAction, this.loadGameAction, '-', this.saveAction, this.saveAsAction, this.saveGameAction, this.saveGameAsAction, '-', this.shareAction, this.exportAction, this.importAction, '-', this.endAction, '-', this.highScoreAction, '-', this.aboutAction, '-', this.quitAction] },
+			{ text: '&Game', items: () => [this.newAction, this.loadGameAction, '-', this.saveAction, this.saveAsAction, this.saveGameAction, this.saveGameAsAction, '-', this.printAction, '-', this.shareAction, this.exportAction, this.importAction, '-', this.endAction, '-', this.highScoreAction, '-', this.aboutAction, '-', this.quitAction] },
 			{ text: 'Ho&le', items: () => [this.editingAction, '-', this.newHoleAction, this.clearHoleAction, '-', this.resetHoleAction, '-', this.showInfoAction, this.undoShotAction] },
 			{ text: '&Go', items: () => [switchHoleMenu, '-', this.nextAction, this.prevAction, this.firstAction, this.lastAction, '-', this.randAction] },
 			{ text: '&Settings', items: () => [this.useMouseAction, this.useAdvancedPuttingAction, this.showGuideLineAction, this.soundAction, '-', { text: '&Zoom', items: this.zoomActions }, '-', this.enableAllAction, '-', this.reloadPluginsAction, this.showPluginsAction] },
@@ -252,7 +255,7 @@ class Kolf {
 		const k = e.key;
 		const sc = (ctrl ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey && (ctrl || e.altKey) ? 'Shift+' : '') + (k.length === 1 ? k.toUpperCase() : k.replace('Arrow', ''));
 		const map = {
-			'Ctrl+N': this.newAction, 'Ctrl+End': this.endAction, 'Ctrl+S': this.saveAction, 'Ctrl+O': this.loadGameAction, 'Ctrl+H': this.highScoreAction,
+			'Ctrl+N': this.newAction, 'Ctrl+End': this.endAction, 'Ctrl+S': this.saveAction, 'Ctrl+O': this.loadGameAction, 'Ctrl+P': this.printAction, 'Ctrl+H': this.highScoreAction,
 			'Ctrl+E': this.editingAction, 'Ctrl+Shift+N': this.newHoleAction, 'Ctrl+Delete': this.clearHoleAction, 'Ctrl+R': this.resetHoleAction,
 			'Ctrl+Z': this.undoShotAction, 'Ctrl+I': this.showInfoAction, 'Alt+Right': this.nextAction, 'Alt+Left': this.prevAction,
 			'Ctrl+Home': this.firstAction, 'Ctrl+Shift+End': this.lastAction, F1: this.handbookAction,
@@ -350,6 +353,7 @@ class Kolf {
 		this.saveGameAsAction.setEnabled(true);
 		this.shareAction.setEnabled(true);
 		this.exportAction.setEnabled(true);
+		this.printAction.setEnabled(true);
 
 		this.clearHoleAction.setEnabled(false);
 		this.newHoleAction.setEnabled(false);
@@ -431,6 +435,7 @@ class Kolf {
 		this.saveGameAsAction.setEnabled(false);
 		this.shareAction.setEnabled(false);
 		this.exportAction.setEnabled(false);
+		this.printAction.setEnabled(false);
 		this.setHoleMovementEnabled(false);
 		this.setHoleOtherEnabled(false);
 
@@ -707,6 +712,74 @@ class Kolf {
 		} catch {
 			await getText('Export Course File', 'Copy this course file:', text, { multiline: true, rows: 14 });
 		}
+	}
+
+	// Kolf::print(): a KPrinter dialog with the "Kolf Options" page ("Draw title text").
+	async print() {
+		const game = this.game;
+		if (!game) return;
+		const r = new Raster(400, 400);
+		renderGameTo(r, game);
+		const pixels = new Uint8ClampedArray(r.toImageData().data);
+		const s = this.settings;
+		const opts = { paper: s.printPaper || defaultPaper(), drawTitle: s.printTitle !== false, title: defaultTitle(game) };
+		const optsFor = () => ({ paper: opts.paper, title: opts.drawTitle ? opts.title.trim() : '' });
+
+		const preview = h('canvas', { class: 'print-preview', 'aria-label': 'Page preview' });
+		const redraw = () => drawPage(preview, pixels, optsFor(), 2 * 0.36);
+		const titleCheck = h('input', { type: 'checkbox' });
+		titleCheck.checked = opts.drawTitle;
+		const titleEdit = h('input', { class: 'kedit', type: 'text', value: opts.title, 'aria-label': 'Title text', style: { width: '100%' } });
+		titleEdit.disabled = !opts.drawTitle;
+		titleCheck.addEventListener('change', () => { opts.drawTitle = titleCheck.checked; titleEdit.disabled = !opts.drawTitle; redraw(); });
+		titleEdit.addEventListener('input', () => { opts.title = titleEdit.value; redraw(); });
+		const paperSel = h('select', { class: 'kcombo', 'aria-label': 'Paper size' },
+			...Object.entries(paperSizes()).map(([k, v]) => h('option', { value: k, text: v.label })));
+		paperSel.value = opts.paper;
+		paperSel.addEventListener('change', () => { opts.paper = paperSel.value; redraw(); });
+		redraw();
+
+		const inViewer = !!(window.claude && typeof window.claude.use === 'function');
+		const body = h('div', { class: 'print-dialog' },
+			h('div', { class: 'print-preview-wrap' }, preview),
+			h('div', { class: 'print-options' },
+				h('div', { class: 'kgroup' }, h('span', { class: 'kgroup-title', text: 'Kolf Options' }),
+					h('label', { class: 'kcheck' }, titleCheck, 'Draw title text'),
+					h('div', { style: { marginTop: '6px' } }, titleEdit)),
+				h('div', { class: 'kgroup' }, h('span', { class: 'kgroup-title', text: 'Paper' }),
+					h('label', { class: 'print-row' }, 'Page size: ', paperSel)),
+				h('p', { class: 'note', text: inViewer
+					? 'Saves the page as a PDF, ready to print.'
+					: 'Print sends the page to your printer; Save as PDF keeps a copy.' })));
+		const buttons = [];
+		if (!inViewer) buttons.push({ text: '&Print', icon: 'document-print', default: true, value: 'print' });
+		buttons.push({ text: 'Save as P&DF', icon: inViewer ? 'document-print' : 'document-save', default: inViewer, value: 'pdf' });
+		buttons.push({ text: '&Cancel', icon: 'cancel', cancel: true, value: null });
+		const choice = await dialog({ title: `Print ${game.courseName()} - Hole ${game.currentHole()}`, body, buttons, wide: '560px' });
+		if (!choice) return;
+		setSetting('printPaper', opts.paper);
+		setSetting('printTitle', opts.drawTitle);
+		this.settings.printPaper = opts.paper;
+		this.settings.printTitle = opts.drawTitle;
+
+		const o = optsFor();
+		if (choice === 'print') { await printWithBrowser(pixels, o); return; }
+		const base = `${game.courseName() || 'Kolf'} - Hole ${game.currentHole()}`;
+		const data = await buildPdf(pixels, { ...o, docTitle: base });
+		const filename = `${base.replace(/[^\w\- ]+/g, '').trim() || 'Kolf'}.pdf`;
+		if (inViewer) {
+			const dl = await window.claude.use('downloads').catch(() => null);
+			if (dl) {
+				try { await dl.save({ filename, data: new Blob([data], { type: 'application/pdf' }) }); } catch (e) { if (e && e.code !== 'declined') toast('The PDF couldn’t be saved.'); }
+				return;
+			}
+		}
+		const url = URL.createObjectURL(new Blob([data], { type: 'application/pdf' }));
+		const a = h('a', { href: url, download: filename });
+		document.body.append(a);
+		a.click();
+		a.remove();
+		setTimeout(() => URL.revokeObjectURL(url), 60000);
 	}
 
 	async importCourses() {

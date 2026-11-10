@@ -396,3 +396,11 @@ table.hiscores tr.me td { background: #fff7c8; }
 	.game-holder { padding: 4px 0; }
 	.lower { padding: 0 4px 4px; }
 }
+
+/* Print dialog */
+.print-dialog { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.print-preview-wrap { background: #8a8a8a; padding: 8px; border: 1px solid #6e6e6e; flex: none; }
+canvas.print-preview { display: block; width: 220px; height: auto; box-shadow: 2px 2px 0 rgba(0,0,0,.35); image-rendering: auto; }
+.print-options { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 6px; }
+.print-options .kgroup { padding-top: 12px; }
+label.print-row { display: flex; align-items: center; gap: 6px; }

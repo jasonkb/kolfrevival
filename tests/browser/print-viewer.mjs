@@ -1,0 +1,32 @@
+// Print inside the claude.ai viewer (stubbed): PDF goes through the downloads capability.
+import { launch } from './launch.mjs';
+const S = process.argv[2] || '.';
+const b = await launch();
+const p = await b.newPage({ viewport: { width: 390, height: 800 } });
+const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
+const errs = [];
+p.on('pageerror', (e) => errs.push(e.message));
+await p.goto('http://localhost:8642/');
+await p.waitForTimeout(500);
+await p.click('text=New Game...');
+await p.click('.kdialog button.default');
+await p.waitForTimeout(500);
+await p.evaluate(() => {
+	window.__saved = null;
+	window.claude = { use: async (n) => n === 'downloads' ? { save: async (r) => { window.__saved = { filename: r.filename, size: r.data.size, type: typeof r.data }; return { status: 'saved' }; } } : null };
+});
+await p.evaluate(() => window.kolf.printAction.trigger());
+await p.waitForTimeout(300);
+const btns = await p.$$eval('.kdialog .dbuttons button', (bs) => bs.map((x) => x.textContent));
+ok(JSON.stringify(btns) === '["Save as PDF","Cancel"]', 'viewer buttons ' + JSON.stringify(btns));
+await p.screenshot({ path: S + '/print-mobile.png' });
+await p.uncheck('.print-dialog input[type=checkbox]');
+await p.selectOption('.print-dialog select', 'a4');
+await p.click('.kdialog button.default');
+await p.waitForTimeout(500);
+const saved = await p.evaluate(() => window.__saved);
+ok(saved && saved.filename === 'Easy Course - Hole 1.pdf' && saved.size > 5000, 'downloads.save called ' + JSON.stringify(saved));
+const st = await p.evaluate(() => JSON.parse(localStorage.getItem('kolf.settings')));
+ok(st.printPaper === 'a4' && st.printTitle === false, 'print options remembered');
+ok(!errs.length, 'no page errors ' + errs.join('; '));
+await b.close();
