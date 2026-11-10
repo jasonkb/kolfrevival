@@ -1,10 +1,21 @@
 // Plays the original Kolf .wav files with WebAudio.
-// Like Kolf 1.1 on aRts, volume is ignored (KVolumeControl was commented out)
-// but very quiet sounds (vol <= .01) are skipped by the game itself.
+//
+// Kolf 1.1 on aRts played every sound at full volume. The game did compute a
+// wall-bounce volume (ball speed / 10) from 2002 on, but the KVolumeControl
+// call that would have applied it was commented out, so it was ignored except
+// that near-silent sounds (vol <= .01) were skipped. This finishes that idea:
+//   - impacts are as loud as the ball is fast (sound pressure ∝ impact speed),
+//     and softer impacts are duller (less high-frequency energy);
+//   - each sound is panned to where it happens on the course;
+//   - three impacts Kolf left silent get sounds made from the original
+//     samples: balls clicking together, bumpers kicking, a too-fast ball
+//     rattling over the cup's rim;
+//   - repeated wall bounces vary a few percent in pitch, as real ones do.
 
 import assets from './assets.gen.js';
 
 let ctx = null;
+let master = null;
 const buffers = new Map();
 let loading = null;
 
@@ -22,6 +33,8 @@ export function unlockAudio() {
 			const AC = window.AudioContext || window.webkitAudioContext;
 			if (!AC) return;
 			ctx = new AC();
+			master = ctx.createGain();
+			master.connect(ctx.destination);
 		}
 		if (ctx.state === 'suspended') ctx.resume();
 		if (!loading) {
@@ -35,11 +48,27 @@ export function unlockAudio() {
 	} catch { /* no audio */ }
 }
 
+// How each sound responds to speed (px per 11 ms tick; a full-power putt
+// leaves the putter at about 6.9, 8.1 with advanced putting).
+//   full:  impact speed that plays at full volume
+//   floor: volume of the gentlest impact (a putt tap is never silent)
+//   file/rate/gain: the sample a new sound is made from
+const DYNAMICS = {
+	hit: { full: 7, floor: 0.12 },
+	wall: { full: 6, floor: 0, vary: true },
+	puddle: { full: 5, floor: 0.35 },
+	blackholeeject: { full: 5, floor: 0.5 },
+	clack: { file: 'hit', rate: 1.45, full: 5, floor: 0.04, vary: true },
+	bumper: { file: 'wall', rate: 0.62, full: 8, floor: 0.45, vary: true },
+	lip: { file: 'wall', rate: 1.9, gain: 0.45, full: 6, floor: 0.3 },
+};
+
 let lastPlay = new Map();
 
-export function playSound(name) {
+export function playSound(name, vol = 1, opts = {}) {
 	if (!ctx) return;
-	const buf = buffers.get(name);
+	const d = DYNAMICS[name];
+	const buf = buffers.get((d && d.file) || name);
 	if (!buf) return;
 	// aRts would happily mix many; cap identical sounds a little for sanity
 	const now = ctx.currentTime;
@@ -49,7 +78,35 @@ export function playSound(name) {
 	try {
 		const src = ctx.createBufferSource();
 		src.buffer = buf;
-		src.connect(ctx.destination);
+		let node = src;
+		let gain = d && d.gain ? d.gain : 1;
+		let rate = d && d.rate ? d.rate : 1;
+		if (d && typeof opts.speed === 'number' && isFinite(opts.speed)) {
+			const k = Math.max(0, Math.min(1, opts.speed / d.full));
+			gain *= d.floor + (1 - d.floor) * k;
+			// soft knocks are dull, hard ones bright: 700 Hz up to past hearing
+			const lp = ctx.createBiquadFilter();
+			lp.type = 'lowpass';
+			lp.frequency.value = Math.min(20000, 700 * Math.pow(2, 5 * k));
+			lp.Q.value = 0; // dB: no resonant peak
+			node.connect(lp);
+			node = lp;
+		}
+		if (d && d.vary) rate *= 1 + (Math.random() - 0.5) * 0.06;
+		src.playbackRate.value = rate;
+		if (gain < 0.999) {
+			const g = ctx.createGain();
+			g.gain.value = gain;
+			node.connect(g);
+			node = g;
+		}
+		if (typeof opts.x === 'number' && isFinite(opts.x) && ctx.createStereoPanner) {
+			const p = ctx.createStereoPanner();
+			p.pan.value = Math.max(-1, Math.min(1, (opts.x - 200) / 200)) * 0.6;
+			node.connect(p);
+			node = p;
+		}
+		node.connect(master);
 		src.start();
 	} catch { /* ignore */ }
 }

@@ -57,8 +57,9 @@ export const CanvasItemMixin = (Base) => class extends Base {
 	typeName() { return this._typeName; }
 	setTypeName(n) { this._typeName = n; }
 
-	playSound(file, vol = 1) {
-		if (this.game) this.game.playSound(file, vol);
+	// opts (browser addition): { speed, x } of the impact, for sound.js
+	playSound(file, vol = 1, opts) {
+		if (this.game) this.game.playSound(file, vol, opts);
 	}
 
 	collision(/* ball, id */) { return true; }

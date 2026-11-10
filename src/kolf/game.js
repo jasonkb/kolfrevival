@@ -861,7 +861,7 @@ export class KolfGame {
 	emitMax() { this.emit('maxStrokesReached', this.playerWhoMaxed); }
 
 	startBall(vector) {
-		this.playSound('hit');
+		this.playSound('hit', 1, { speed: vector.magnitude() });
 		this.emit('inPlayStart');
 		this.putter.setVisible(false);
 
@@ -1399,11 +1399,15 @@ export class KolfGame {
 		this.inPlay = false;
 	}
 
-	playSound(file, vol = 1) {
+	// Kolf 1.1 computed `vol` but never applied it (KVolumeControl was commented
+	// out in 2002); the browser host shapes each sound from `opts` ({ speed, x })
+	// instead.
+	playSound(file, vol = 1, opts = {}) {
 		if (!this.m_sound) return;
 		if (vol > 1) vol = 1;
 		else if (vol <= 0.01) return;
-		if (this.host.playSound) this.host.playSound(file, vol);
+		if (opts.x === undefined && this.curBall()) opts = { ...opts, x: this.curBall().x() };
+		if (this.host.playSound) this.host.playSound(file, vol, opts);
 	}
 
 	allPlayersDone() {

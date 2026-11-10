@@ -491,7 +491,7 @@ export class Puddle extends Ellipse {
 	collision(ball) {
 		if (ball.isVisible()) {
 			if (centerIn(ball, this)) {
-				this.playSound('puddle');
+				this.playSound('puddle', 1, { speed: ball.curVector().magnitude(), x: ball.x() });
 				ball.setAddStroke(ball.addStroke() + 1);
 				ball.setPlaceOnGround(true);
 				ball.setVisible(false);
@@ -585,6 +585,11 @@ export class Bumper extends CanvasItemMixin(QCanvasEllipse) {
 		ball.setXVelocity(-ball.xVelocity());
 		ball.setState(BallState.Rolling);
 
+		// (browser addition) the bumper kicks back
+		const now = this.game ? this.game.clock.now : 0;
+		if (this._kickAt === undefined || now - this._kickAt > 150) this.playSound('bumper', 1, { speed, x: this.x() });
+		this._kickAt = now;
+
 		this.setAnimated(true);
 		return true;
 	}
@@ -607,8 +612,10 @@ export class Hole extends CanvasItemMixin(QCanvasEllipse) {
 			this.place(ball, false);
 			return false;
 		}
+		if (centerIn(ball, this)) this.lipOut(ball);
 		return true;
 	}
+	lipOut() {}
 	result(ball, s) {
 		const longestRadius = this.width() > this.height() ? this.width() : this.height();
 		if (s > longestRadius / 5.0) return 'miss';
@@ -623,6 +630,14 @@ export class Cup extends Hole {
 		this.pixmap = getPixmap('cup');
 	}
 	canBeMovedByOthers() { return true; }
+	// (browser addition) too fast to drop: the ball
+	// rattles across the rim.
+	lipOut(ball) {
+		const now = this.game ? this.game.clock.now : 0;
+		if (this._lipAt !== undefined && now - this._lipAt < 400) return;
+		this._lipAt = now;
+		this.playSound('lip', 1, { speed: ball.curVector().magnitude(), x: this.x() });
+	}
 	draw(r) {
 		r.drawImage(this.pixmap, ti(this.x() - ti(this.width() / 2)), ti(this.y() - ti(this.height() / 2)));
 	}
@@ -773,7 +788,7 @@ export class BlackHole extends Hole {
 		// most number is 10
 		if (this.runs > 10 && this.game && this.game.isInPlay()) return false;
 
-		this.playSound('blackholeputin');
+		this.playSound('blackholeputin', 1, { x: this.x() });
 
 		const diff = this.m_maxSpeed - this.m_minSpeed;
 		const speed = this.m_minSpeed + ball.curVector().magnitude() * (diff / 3.75);
@@ -790,7 +805,7 @@ export class BlackHole extends Hole {
 			this.game.singleShot(msec, () => this.eject(ball, speed));
 		}
 
-		this.playSound('blackhole');
+		this.playSound('blackhole', 1, { x: this.x() });
 		return false;
 	}
 
@@ -814,10 +829,11 @@ export class BlackHole extends Hole {
 
 		this.runs++;
 
-		this.playSound('blackholeeject');
+		this.playSound('blackholeeject', 1, { speed, x: this.exitItem.x() });
 	}
 
-	halfway() { this.playSound('blackhole'); }
+	// the hum travels from the black hole towards its exit
+	halfway() { this.playSound('blackhole', 1, { x: (this.x() + this.exitItem.x()) / 2 }); }
 
 	load(cfg) {
 		const exit = cfg.readPointEntry('exit', { x: ti(this.exitItem.x()), y: ti(this.exitItem.y()) });
@@ -955,7 +971,7 @@ export class WallPoint extends CanvasItemMixin(QCanvasEllipse) {
 				if (difference < Math.PI / 2 || difference > 3 * Math.PI / 2) weirdBounce = false;
 			}
 
-			this.playSound('wall', ball.curVector().magnitude() / 10.0);
+			this.playSound('wall', ball.curVector().magnitude() / 10.0, { speed: ball.curVector().magnitude(), x: ball.x() });
 
 			ballVector.divEq(this.wall.dampening);
 			const ballAngle = ballVector.direction();
@@ -1103,7 +1119,7 @@ export class Wall extends CanvasItemMixin(QCanvasLine) {
 		else if (ballVector.magnitude() < 0.95) allowableDifference = 2;
 		if (Math.abs(id - tempLastId) <= allowableDifference) return false;
 
-		this.playSound('wall', ball.curVector().magnitude() / 10.0);
+		this.playSound('wall', ball.curVector().magnitude() / 10.0, { speed: ball.curVector().magnitude(), x: ball.x() });
 
 		ballVector.divEq(this.dampening);
 		const ballAngle = ballVector.direction();

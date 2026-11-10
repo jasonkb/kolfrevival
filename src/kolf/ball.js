@@ -221,6 +221,10 @@ export class Ball extends CanvasItemMixin(QCanvasEllipse) {
 
 					const cos = unit1.dot(unit2);
 
+					// (browser addition) the two balls click
+					// together, as loud as the head-on part of their closing speed
+					this.playSound('clack', 1, { speed: Math.abs(this.m_vector.magnitude() * cos), x: (this.x() + oball.x()) / 2 });
+
 					unit1.mulEq(this.m_vector.magnitude() * cos);
 					this.m_vector.subEq(unit1);
 					this.m_vector.addEq(bvector);

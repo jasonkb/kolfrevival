@@ -379,7 +379,7 @@ class Kolf {
 			information: (text, caption, dsa) => information(text, caption, dsa),
 			comboBoxDialog: (text, caption, items, value, name) => comboBoxDialog(text, caption, items, value, name),
 			warningYesNoCancel: (text, caption, yes, no, name) => warningYesNoCancel(text, caption, yes, no, name),
-			playSound: (f) => playSound(f),
+			playSound: (f, vol, opts) => playSound(f, vol, opts),
 			beforeSave: (game) => this.beforeSave(game),
 			sync: (game, text) => this.syncCourse(game, text),
 		};

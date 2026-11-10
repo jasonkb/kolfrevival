@@ -67,6 +67,13 @@ Two kinds of residual difference are inherent rather than porting bugs:
 - Game → Print keeps the original page layout (the hole at 72 dpi, centred, with the
   "Draw title text" option) and adds an editable title and paper size. Inside the claude.ai
   viewer, which blocks the browser's print dialog, it saves the page as a PDF to print.
+- Sounds follow the physics. Kolf computed a wall-bounce volume from ball speed in 2002, but
+  the `KVolumeControl` call that would have applied it was commented out, so every sound
+  played at full volume. Here putts and bounces are as loud as they are hard (and duller
+  when soft), every sound is panned to where it happens on the course, the black hole's hum
+  travels toward its exit, and three silent impacts get sounds made from the original
+  samples: balls clicking together, bumpers kicking, and a too-fast ball rattling over the
+  cup's rim.
 - Quit ends the game.
 
 ## Credits
