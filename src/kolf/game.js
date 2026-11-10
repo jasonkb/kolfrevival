@@ -2,7 +2,7 @@
 // turns, putting, shot resolution, undo, hazards, the course file loader and
 // saver, and edit mode.
 
-import { QCanvas, sortItems, pen } from '../engine/qcanvas.js';
+import { QCanvas, sortItems, pen, lastSeq } from '../engine/qcanvas.js';
 import { Qt, parseColor } from '../engine/qcolor.js';
 import { Vector } from '../engine/vector.js';
 import { ti } from '../engine/geometry.js';
@@ -599,6 +599,7 @@ export class KolfGame {
 
 	fastTimeout() {
 		// do regular advance every other time
+		const advanced = this.regAdv;
 		if (this.regAdv) this.course.advance();
 		this.regAdv = !this.regAdv;
 
@@ -608,6 +609,8 @@ export class KolfGame {
 			for (const p of this.players) p.ball().fastAdvanceDone();
 			if (this.fastAdvancedExist) for (const c of this.fastAdvancers) c.fastAdvanceDone();
 		}
+		// (browser addition) shot recording, for Replay Shot and online play
+		if (this.onTick) this.onTick(advanced);
 	}
 
 	ballMoved() {
@@ -861,6 +864,7 @@ export class KolfGame {
 	emitMax() { this.emit('maxStrokesReached', this.playerWhoMaxed); }
 
 	startBall(vector) {
+		this.emit('beforeShot');
 		this.playSound('hit', 1, { speed: vector.magnitude() });
 		this.emit('inPlayStart');
 		this.putter.setVisible(false);
@@ -1025,6 +1029,8 @@ export class KolfGame {
 	}
 
 	openFile() {
+		// (browser addition) items made from here on belong to this hole; see netstate.js
+		this.holeSeqStart = lastSeq();
 		for (const item of this.items) {
 			if (item.isCanvasItem) {
 				// sometimes info is still showing
@@ -1173,6 +1179,8 @@ export class KolfGame {
 
 		this.setModified(false);
 		this.course.update();
+		this.holeLoadCount = (this.holeLoadCount || 0) + 1;
+		this.emit('holeLoaded');
 	}
 
 	addItemsToMoveableList(list) { for (const i of list) this.extraMoveable.push(i); }
@@ -1403,10 +1411,11 @@ export class KolfGame {
 	// out in 2002); the browser host shapes each sound from `opts` ({ speed, x })
 	// instead.
 	playSound(file, vol = 1, opts = {}) {
-		if (!this.m_sound) return;
 		if (vol > 1) vol = 1;
 		else if (vol <= 0.01) return;
 		if (opts.x === undefined && this.curBall()) opts = { ...opts, x: this.curBall().x() };
+		if (this.onSound) this.onSound(file, vol, opts);
+		if (!this.m_sound) return;
 		if (this.host.playSound) this.host.playSound(file, vol, opts);
 	}
 

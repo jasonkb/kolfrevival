@@ -17,6 +17,8 @@ import {
 import { Qt } from './qcolor.js';
 
 let SEQ = 0;
+// creation counter; items made later have a larger seq
+export function lastSeq() { return SEQ; }
 
 export const NoPen = null;
 

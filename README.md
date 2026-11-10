@@ -74,7 +74,38 @@ Two kinds of residual difference are inherent rather than porting bugs:
   travels toward its exit, and three silent impacts get sounds made from the original
   samples: balls clicking together, bumpers kicking, and a too-fast ball rattling over the
   cup's rim.
+- **Replay Shot** (Hole menu) plays the last shot again. It was in Kolf's menus but commented
+  out in `kolf.cpp` since 2002. Shots are recorded frame by frame (`src/kolf/netstate.js`) and
+  played back with physics paused, then everything is put back exactly.
+- **Play Online** (Game menu): up to six people, each on their own Kolf, play one game. See
+  below.
 - Quit ends the game.
+
+## Online play
+
+The shooter's Kolf is the authority for each shot, and nobody else simulates it:
+
+1. While the ball rolls, the shooter's Kolf streams the recorded frames (everything that moved,
+   and the sounds) to the others over the claude.ai room, about five messages a second.
+   Watchers play them about 0.3 s behind, so they see exactly what the shooter saw. Two Kolfs
+   simulating independently could drift apart: Chrome and Safari round trig functions slightly
+   differently, the same thing that limits the C++ comparison above.
+2. When every ball has stopped (including a ball the next player tees up on a slope, which rolls
+   off by itself, as it always did), the shooter writes the authoritative state to the match
+   document: every ball's exact position and flags, the scores, whose turn it is, with a
+   sequence number. Every Kolf adopts it, whatever it showed. Room messages can be dropped;
+   the document can't. Watchers stay paused from the end of the stream until it arrives.
+3. Only the Kolf whose turn it is takes input. If a player has been gone for 10 s, the first
+   other player still there putts for them until they come back. Rejoining (Game → Play
+   Online, or the prompt when Kolf reopens) loads the game exactly where it is.
+
+The shooter's aim (putter angle, backswing, the advanced-putting circle) travels in room
+presence, so everyone watches the putter move. Online games use strict mode; each Kolf records
+only its own player's high score.
+
+`tests/browser/online.mjs` plays a whole game between two browser tabs through the local
+stand-in (`?mockdb`, BroadcastChannel). After every shot it checks that both Kolfs agree
+exactly. It also covers a player leaving and rejoining mid-game.
 
 ## Credits
 

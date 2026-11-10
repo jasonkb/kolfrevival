@@ -8,6 +8,9 @@ import {
 import { GameView, renderThumbnail, renderGameTo } from './view.js';
 import { buildPdf, drawPage, printWithBrowser, defaultPaper, defaultTitle, paperSizes } from './print.js';
 import { Raster } from '../engine/raster.js';
+import { ShotRecorder, tagItems } from '../kolf/netstate.js';
+import { FramePlayer } from './replay.js';
+import { NetMatch, playOnlineDialog, askNameColor, waitingRoom, createMatch, lastMatchId } from './net.js';
 import { ScoreBoard } from './scoreboard.js';
 import { Editor } from './editor.js';
 import { newGameDialog, showHighScores, pickSavedGame, aboutKolf, aboutKDE, handbook, showPlugins, importCourseFiles, validateCourseText } from './dialogs.js';
@@ -59,6 +62,7 @@ class Kolf {
 
 		this.view = new GameView();
 		this.view.onUserGesture = () => unlockAudio();
+		this.view.canvas.addEventListener('pointerdown', (e) => { if (this.replayer) { e.stopImmediatePropagation(); this.stopReplay(); } }, true);
 
 		this.initGUI();
 		this.buildLayout();
@@ -89,6 +93,7 @@ class Kolf {
 		this.saveAsAction = this.act({ text: 'Save &Course As...', icon: 'document-save-as', onTrigger: () => this.saveAs() });
 		this.saveGameAction = this.act({ text: '&Save Game', onTrigger: () => this.saveGame() });
 		this.saveGameAsAction = this.act({ text: '&Save Game As...', onTrigger: () => this.saveGameAs() });
+		this.playOnlineAction = this.act({ text: 'Play &Online...', icon: 'goto', onTrigger: () => this.playOnline() });
 		this.loadGameAction = this.act({ text: 'Load Saved Game...', icon: 'document-open', shortcut: 'Ctrl+O', onTrigger: () => this.loadGame() });
 		this.printAction = this.act({ text: '&Print...', icon: 'document-print', shortcut: 'Ctrl+P', onTrigger: () => this.print() });
 		this.highScoreAction = this.act({ text: 'Show &High Scores', shortcut: 'Ctrl+H', onTrigger: () => this.showHighScores() });
@@ -101,6 +106,8 @@ class Kolf {
 		this.clearHoleAction = this.act({ text: '&Clear', icon: 'locationbar_erase', shortcut: 'Ctrl+Delete', onTrigger: () => g() && g().clearHole() });
 		this.resetHoleAction = this.act({ text: '&Reset', shortcut: 'Ctrl+R', onTrigger: () => g() && g().resetHole() });
 		this.undoShotAction = this.act({ text: '&Undo Shot', icon: 'edit-undo', shortcut: 'Ctrl+Z', onTrigger: () => g() && g().undoShot() });
+		this.replayAction = this.act({ text: '&Replay Shot', icon: 'reload', onTrigger: () => this.replayShot() });
+		this.replayAction.setEnabled(false);
 
 		this.nextAction = this.act({ text: '&Next Hole', icon: 'forward', shortcut: 'Alt+Right', onTrigger: () => g() && g().nextHole() });
 		this.prevAction = this.act({ text: '&Previous Hole', icon: 'back', shortcut: 'Alt+Left', onTrigger: () => g() && g().prevHole() });
@@ -144,8 +151,8 @@ class Kolf {
 		this.holeAction = this.act({ text: 'Switch to Hole' });
 
 		this.menubar = new MenuBar([
-			{ text: '&Game', items: () => [this.newAction, this.loadGameAction, '-', this.saveAction, this.saveAsAction, this.saveGameAction, this.saveGameAsAction, '-', this.printAction, '-', this.shareAction, this.exportAction, this.importAction, '-', this.endAction, '-', this.highScoreAction, '-', this.aboutAction, '-', this.quitAction] },
-			{ text: 'Ho&le', items: () => [this.editingAction, '-', this.newHoleAction, this.clearHoleAction, '-', this.resetHoleAction, '-', this.showInfoAction, this.undoShotAction] },
+			{ text: '&Game', items: () => [this.newAction, this.playOnlineAction, this.loadGameAction, '-', this.saveAction, this.saveAsAction, this.saveGameAction, this.saveGameAsAction, '-', this.printAction, '-', this.shareAction, this.exportAction, this.importAction, '-', this.endAction, '-', this.highScoreAction, '-', this.aboutAction, '-', this.quitAction] },
+			{ text: 'Ho&le', items: () => [this.editingAction, '-', this.newHoleAction, this.clearHoleAction, '-', this.resetHoleAction, '-', this.showInfoAction, this.undoShotAction, this.replayAction] },
 			{ text: '&Go', items: () => [switchHoleMenu, '-', this.nextAction, this.prevAction, this.firstAction, this.lastAction, '-', this.randAction] },
 			{ text: '&Settings', items: () => [this.useMouseAction, this.useAdvancedPuttingAction, this.showGuideLineAction, this.soundAction, '-', { text: '&Zoom', items: this.zoomActions }, '-', this.enableAllAction, '-', this.reloadPluginsAction, this.showPluginsAction] },
 			{ text: '&Help', items: () => [this.handbookAction, '-', this.tutorialAction, '-', this.aboutKolfAction, this.aboutKDEAction] },
@@ -238,6 +245,8 @@ class Kolf {
 			const g = this.game || this.spacer;
 			if (g) {
 				g.clock.advanceTo(g.clock.now + dt);
+				if (this.replayer) this.replayer.tick(dt);
+				if (this.net && g === this.game) this.net.frame(dt);
 				this.view.render();
 			}
 			requestAnimationFrame(frame);
@@ -249,6 +258,7 @@ class Kolf {
 	onKeyDown(e) {
 		if (isDialogOpen()) return;
 		if (e.key === 'Escape' && document.querySelector('.popup')) { closeAllPopups(); return; }
+		if (this.replayer && (e.key === 'Escape' || e.key === ' ')) { e.preventDefault(); this.stopReplay(); return; }
 		const t = e.target;
 		if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
 		const ctrl = e.ctrlKey || e.metaKey;
@@ -288,6 +298,11 @@ class Kolf {
 		// opts: { players: [{name,color,scores?}], competition, courseRef, text, firstHole }
 		closeAllPopups();
 		const text = opts.text;
+		if (this.net && this.net !== opts.net) { this.net.leave(); this.net = null; }
+		this.net = opts.net || null;
+		this.stopReplay();
+		this.lastRec = null;
+		this.gameOverShown = false;
 		this.competition = !!opts.competition;
 		this.courseRef = opts.courseRef ?? null;
 
@@ -335,6 +350,20 @@ class Kolf {
 		game.on('missingPlugins', (list, name) => informationList('<http://katzbrown.com/kolf/Plugins/>\nThis hole uses the following plugins, which you do not have installed:', list, 'Information', name));
 		game.on('newSelectedItem', (item) => { if (this.editor) this.editor.setItem(item); });
 
+		// shot recording: Replay Shot, and the frames online watchers see
+		const recorder = new ShotRecorder(game);
+		this.recorder = recorder;
+		game.on('holeLoaded', () => { tagItems(game); this.updateReplayAction(); });
+		game.on('beforeShot', () => {
+			this.stopReplay();
+			recorder.start();
+			if (this.net && this.game === game) this.net.onShotStart(recorder.rec);
+		});
+		game.onTick = (advanced) => { if (advanced && recorder.active) recorder.frame(); };
+		game.onSound = (f, v, o) => recorder.sound(f, v, o);
+		game.on('inPlayEnd', () => recorder.finish((r) => this.onShotRecorded(r, game)));
+		if (this.net) this.net.attach(game);
+
 		game.setUseMouse(this.useMouseAction.checked);
 		game.setUseAdvancedPutting(this.useAdvancedPuttingAction.checked);
 		game.setShowInfo(this.showInfoAction.checked);
@@ -349,8 +378,8 @@ class Kolf {
 		this.highScoreAction.setEnabled(true);
 		this.saveAction.setEnabled(true);
 		this.saveAsAction.setEnabled(true);
-		this.saveGameAction.setEnabled(true);
-		this.saveGameAsAction.setEnabled(true);
+		this.saveGameAction.setEnabled(!this.net);
+		this.saveGameAsAction.setEnabled(!this.net);
 		this.shareAction.setEnabled(true);
 		this.exportAction.setEnabled(true);
 		this.printAction.setEnabled(true);
@@ -358,11 +387,13 @@ class Kolf {
 		this.clearHoleAction.setEnabled(false);
 		this.newHoleAction.setEnabled(false);
 		this.newAction.setEnabled(false);
+		this.playOnlineAction.setEnabled(false);
 		this.loadGameAction.setEnabled(false);
 		this.tutorialAction.setEnabled(false);
 
 		this.view.canvas.focus({ preventScroll: true });
 		await game.startFirstHole(opts.firstHole || 1);
+		if (this.net && this.game === game) this.net.updateControl();
 		if (!text) {
 			// "Create New": start on hole 1 the way Hole -> New would, ready to edit
 			for (const obj of OBJECTS) if (obj.addOnNewHole) game.addNewObject(obj);
@@ -413,6 +444,14 @@ class Kolf {
 	}
 
 	async closeGame(initial = false) {
+		if (this.net && this.game && !this.gameOverShown && !initial) {
+			const ok = await questionYesNo('Leave this online game? The others can keep playing — after a few seconds they’ll putt for you — and you can rejoin from Game → Play Online.', 'Leave Online Game', '&Leave', '&Stay');
+			if (!ok) return;
+		}
+		if (this.net) { this.net.leave(); this.net = null; }
+		this.stopReplay();
+		this.lastRec = null;
+		this.updateReplayAction();
 		if (this.game) {
 			if (await this.game.askSave(true)) return;
 			this.game.pause();
@@ -442,6 +481,7 @@ class Kolf {
 		this.clearHoleAction.setEnabled(false);
 		this.newHoleAction.setEnabled(false);
 		this.newAction.setEnabled(true);
+		this.playOnlineAction.setEnabled(true);
 		this.loadGameAction.setEnabled(true);
 		this.tutorialAction.setEnabled(true);
 
@@ -458,6 +498,7 @@ class Kolf {
 		const btn = (text, ic, fn) => { const b = h('button', { class: 'kbtn' }, icon(ic), text); b.addEventListener('click', fn); return b; };
 		return h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', padding: '6px 0 4px' } },
 			btn('New Game...', 'document-new', () => this.newGame()),
+			btn('Play Online...', 'goto', () => this.playOnline()),
 			btn('Tutorial', 'help', () => this.tutorial()),
 			btn('Load Saved Game...', 'document-open', () => this.loadGame()));
 	}
@@ -487,7 +528,10 @@ class Kolf {
 	}
 
 	async gameOver() {
+		if (this.gameOverShown) return;
+		this.gameOverShown = true;
 		const sb = this.scoreboard;
+		const mySeat = this.net ? this.net.mySeat() : -1;
 		const curPar = sb.parTotal();
 		let lowScore = Infinity;
 		let names = [];
@@ -495,7 +539,8 @@ class Kolf {
 		for (let i = 1; i <= sb.players.length; i++) {
 			const { name, total } = sb.total(i);
 			if (total === 0) continue;
-			highScores.push({ name, score: total });
+			// online, each Kolf records only its own player's score
+			if (!this.net || i - 1 === mySeat) highScores.push({ name, score: total });
 			if (total < lowScore) { names = [name]; lowScore = total; }
 			else if (total === lowScore) names.push(name);
 		}
@@ -506,7 +551,7 @@ class Kolf {
 			else await information(`${names[0]} won!`);
 		}
 
-		if (this.competition && this.game) {
+		if (this.competition && this.game && (!this.net || mySeat >= 0)) {
 			const info = KolfGame.courseInfo(this.game.courseText());
 			const key = scoreKeyFor(this.courseRef, info);
 			const added = [];
@@ -792,6 +837,162 @@ class Kolf {
 		this.tempStatusBarText = `${player.name()}'s turn`;
 		this.statusMsg.textContent = this.tempStatusBarText;
 		if (this.scoreboard && this.game) this.scoreboard.setCurrentCell(player.id() - 1, this.game.currentHole() - 1);
+		if (this.net) { this.net.statusText = ''; this.net.updateControl(); }
+	}
+
+	setNetStatus(text) {
+		this.tempStatusBarText = text;
+		this.statusMsg.textContent = text;
+	}
+
+	// ------------------------------------------------------------ Replay Shot
+	// kolf.cpp had "&Replay Shot" in the Hole menu, commented out since 2002.
+	onShotRecorded(rec, game) {
+		if (game !== this.game) return;
+		this.setLastRecording(rec, game);
+		if (this.net) this.net.onShotFinished(rec);
+	}
+
+	setLastRecording(rec, game) {
+		if (rec.holeLoad === undefined) rec.holeLoad = game.holeLoadCount;
+		this.lastRec = { rec, game };
+		this.updateReplayAction();
+	}
+
+	canReplay() {
+		const g = this.game, l = this.lastRec;
+		return !!(g && l && l.game === g && l.rec.hole === g.currentHole() && l.rec.holeLoad === g.holeLoadCount && g.netItems
+			&& !g.inPlay && !g.isEditing() && !this.replayer && !(this.net && this.net.player) && !(this.recorder && this.recorder.active) && !g.roundOver);
+	}
+
+	updateReplayAction() {
+		this.replayAction.setEnabled(this.canReplay());
+	}
+
+	replayShot() {
+		if (!this.canReplay()) return;
+		const g = this.game;
+		const rec = this.lastRec.rec;
+		const wasIgnoring = g.m_ignoreEvents;
+		g.ignoreEvents(true);
+		this.replayer = new FramePlayer(g, {
+			key: rec.key, restore: true,
+			onDone: () => {
+				this.replayer = null;
+				if (this.net) this.net.updateControl();
+				else g.ignoreEvents(wasIgnoring);
+				this.newStatusText('');
+				this.updateReplayAction();
+			},
+		});
+		this.replayer.addAll(rec.frames);
+		this.replayer.end(rec.frames.length - 1);
+		this.statusMsg.textContent = `Replaying ${rec.name ? rec.name + '\u2019s' : 'the last'} shot — click or press Esc to stop`;
+		this.updateReplayAction();
+	}
+
+	stopReplay() {
+		if (this.replayer) this.replayer.stop();
+	}
+
+	onRemoteShotDone() { this.updateReplayAction(); }
+
+	// ------------------------------------------------------------ online play
+	async playOnline() {
+		unlockAudio();
+		if (this.game) return;
+		const c = await playOnlineDialog(this);
+		if (!c) return;
+		if (c.action === 'host') return this.hostOnline();
+		if (c.action === 'join') {
+			const p = (getSettings().players || [])[0] || {};
+			const me = await askNameColor({ name: p.name || 'Player 1', color: p.color || 'yellow' });
+			if (!me) return;
+			return this.enterMatch(c.id, 'player', me);
+		}
+		return this.enterMatch(c.id, c.action === 'rejoin' ? 'player' : 'watch', null);
+	}
+
+	async hostOnline() {
+		const r = await newGameDialog({ enableCourses: true, online: true });
+		if (!r || !r.course) return;
+		const ref = r.course.ref;
+		const text = await courseText(ref).catch(() => null);
+		if (!text) { await errorBox('That course could not be loaded.'); return; }
+		const info = KolfGame.courseInfo(text);
+		const me = { name: r.players[0].name, color: colorName(r.players[0].color) };
+		let mid;
+		try {
+			mid = await createMatch({ course: { name: info.name, author: info.author, holes: info.holes, par: info.par, ref: /^(builtin|shared):/.test(ref) ? ref : null, text }, me });
+		} catch (e) {
+			await errorBox(e && e.code === 'quota_exceeded' ? 'There are too many online games stored right now. Try again later.' : 'The online game couldn’t be created. You may need Contributor access to this Kolf page.');
+			return;
+		}
+		return this.enterMatch(mid, 'player', me);
+	}
+
+	async enterMatch(mid, role, me) {
+		if (this.game) return;
+		const net = new NetMatch(this, mid, role, me);
+		this.statusMsg.textContent = 'Connecting…';
+		const ok = await net.connect();
+		this.statusMsg.textContent = '';
+		if (!ok || !net.data || net.data.status === 'cancelled') {
+			await net.leave();
+			await errorBox('That game is no longer available.');
+			return;
+		}
+		if (net.data.status === 'lobby') {
+			const v = await waitingRoom(net, net.data.course || {});
+			if (v !== 'start') { await net.leave(); return; }
+			if (net.role === 'watch' && role === 'player') toast('The game was full, so you’re watching.', 4000);
+		}
+		if (net.left) return;
+		await this.startOnlineGame(net);
+	}
+
+	rosterPlayers(net, st) {
+		return net.data.roster.map((r, i) => ({
+			name: r.name, color: parseColor(r.color) || Qt.white,
+			scores: st ? st.p[i].sc.slice(0, st.hole) : undefined,
+		}));
+	}
+
+	async startOnlineGame(net) {
+		const d = net.data;
+		const st = d.state && net.validState(d.state) ? d.state : null;
+		if (st) net.pendingState = st;
+		await this.startNewGame({ players: this.rosterPlayers(net, st), competition: true, courseRef: d.course.ref || null, text: d.course.text, firstHole: st ? st.hole : 1, net });
+		this.isTutorial = false;
+		this.loadedGameName = null;
+		net.maybeApplyState();
+		if (net.role === 'watch') toast('You’re watching this game.', 3000);
+	}
+
+	async rebuildOnlineGame(net, st) {
+		const before = this.game;
+		await this.startNewGame({ players: this.rosterPlayers(net, st), competition: true, courseRef: net.data.course.ref || null, text: net.data.course.text, firstHole: st.hole, net });
+		if (before && !st.over && this.game) {
+			const cur = net.data.roster[st.cur];
+			if (cur) toast(`Hole ${st.hole}: ${cur.name} will start off.`, 2600);
+		}
+	}
+
+	onlineGameOver() { this.gameOver(); }
+
+	async offerRejoin() {
+		const mid = lastMatchId();
+		if (!mid || this.game) return;
+		const st = await initOnline();
+		if (!st.db || !st.uid) return;
+		const snap = await st.db.doc(`matches/${mid}`).get().catch(() => null);
+		const d = snap && snap.exists ? snap.data() : null;
+		if (!d || d.status !== 'playing' || !Array.isArray(d.roster) || !d.roster.some((r) => r.uid === st.uid)) { try { localStorage.removeItem('kolf.netmatch'); } catch { /* ignore */ } return; }
+		const name = String(d.course?.name || 'a course').slice(0, 80);
+		if (this.game || isDialogOpen()) return;
+		const yes = await questionYesNo(`You’re in an online game of ${name}. Rejoin it?`, 'Online Game', '&Rejoin', '&Not Now');
+		if (yes && !this.game) await this.enterMatch(mid, 'player', null);
+		else if (!yes) { try { localStorage.removeItem('kolf.netmatch'); } catch { /* ignore */ } }
 	}
 
 	newStatusText(text) {
@@ -800,6 +1001,8 @@ class Kolf {
 
 	editingStarted() {
 		if (!this.game) return;
+		this.lastRec = null;
+		this.updateReplayAction();
 		this.editor = new Editor(this.game, (obj) => {
 			this.game.addNewObject(obj);
 			this.view.canvas.focus();
@@ -825,12 +1028,14 @@ class Kolf {
 	}
 
 	inPlayStart() {
+		this.updateReplayAction();
 		this.setEditingEnabled(false);
 		this.setHoleOtherEnabled(false);
 		this.setHoleMovementEnabled(false);
 	}
 
 	inPlayEnd() {
+		setTimeout(() => this.updateReplayAction(), 0);
 		this.setEditingEnabled(true);
 		this.setHoleOtherEnabled(true);
 		this.setHoleMovementEnabled(true);
@@ -847,6 +1052,7 @@ class Kolf {
 
 	setCurrentHole(hole) {
 		this.holeCombo.value = String(hole);
+		this.updateReplayAction();
 	}
 
 	setHoleMovementEnabled(yes) {
@@ -891,7 +1097,7 @@ async function boot() {
 	const root = document.getElementById('kolf') || document.body.appendChild(h('div', { id: 'kolf' }));
 	const app = new Kolf(root);
 	window.kolf = app;
-	initOnline().then(() => app.updateOnlineIndicator()).catch(() => {});
+	initOnline().then(() => { app.updateOnlineIndicator(); return app.offerRejoin(); }).catch(() => {});
 }
 
 boot();

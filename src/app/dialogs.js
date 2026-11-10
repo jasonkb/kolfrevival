@@ -67,7 +67,7 @@ export async function importCourseFiles() {
 
 // ---------------- New Game ----------------
 
-export async function newGameDialog({ enableCourses }) {
+export async function newGameDialog({ enableCourses, online = false }) {
 	const settings = getSettings();
 	const editors = [];
 	let unsubShared = () => {};
@@ -109,8 +109,15 @@ export async function newGameDialog({ enableCourses }) {
 		for (const p of settings.players.slice(0, START_COLORS.length)) addPlayer(p.name, parseColor(p.color));
 	}
 	if (!editors.length) { addPlayer(); addPlayer(); }
+	if (online) {
+		// you are one player; the others join from their own Kolf
+		for (const ed of editors.splice(1)) ed.row.remove();
+		addButton.hidden = true;
+		for (const b of editors[0].row.querySelectorAll('button')) b.hidden = true;
+	}
 
-	const playerPage = h('div', { class: 'page' }, h('h3', { text: 'Players' }), addButton, scroller);
+	const playerPage = h('div', { class: 'page' }, h('h3', { text: online ? 'You' : 'Players' }), addButton, scroller,
+		online ? h('p', { class: 'note', text: 'Other players join from their own Kolf with Game → Play Online, once you’ve created the game.' }) : null);
 
 	// ---- Course page ----
 	let currentCourse = null;
@@ -154,7 +161,7 @@ export async function newGameDialog({ enableCourses }) {
 		else shared.forEach((s) => add({ ref: `shared:${s.uid}/${s.cid}`, kind: 'shared', name: s.name, author: s.author, holes: s.holes, par: s.par, thumb: s.thumb, uid: s.uid, untranslatedName: s.name }));
 		group('Kolf Courses');
 		builtinEntries().forEach(add);
-		add(NEW);
+		if (!online) add(NEW);
 		if (!currentCourse || !entries.find((e) => e.ref === currentCourse.ref && e.kind === currentCourse.kind)) {
 			select(entries.find((e) => e.ref === settings.lastCourse) || entries.find((e) => e.kind === 'builtin') || NEW, true);
 		} else select(entries.find((e) => e.ref === currentCourse.ref && e.kind === currentCourse.kind), true);
@@ -217,7 +224,7 @@ export async function newGameDialog({ enableCourses }) {
 	// ---- tree list ----
 	const pages = [{ name: 'Players', icon: null, el: playerPage }];
 	if (enableCourses) pages.push({ name: 'Course', el: coursePage });
-	pages.push({ name: 'Options', el: optionsPage });
+	if (!online) pages.push({ name: 'Options', el: optionsPage });
 	const nav = h('div', { class: 'klist nav' });
 	const pageHolder = h('div', { class: 'page', style: { flex: '1' } });
 	const show = (p) => {
@@ -240,7 +247,7 @@ export async function newGameDialog({ enableCourses }) {
 	}
 
 	const ok = await dialog({
-		title: 'New Game', body: box, wide: '680px',
+		title: online ? 'Host Online Game' : 'New Game', body: box, wide: '680px',
 		buttons: [
 			{ text: '&OK', value: true, default: true, icon: 'ok', el: (b) => { box._ok = () => b.click(); } },
 			{ text: '&Cancel', value: false, cancel: true, icon: 'cancel' },
@@ -250,8 +257,8 @@ export async function newGameDialog({ enableCourses }) {
 	if (!ok) return null;
 
 	const players = editors.map((e) => ({ name: e.name.trim() || 'Player', color: e.color }));
-	setSetting('players', players.map((p) => ({ name: p.name, color: colorName(p.color) })));
-	setSetting('competition', mode.checked);
+	if (!online) setSetting('players', players.map((p) => ({ name: p.name, color: colorName(p.color) })));
+	if (!online) setSetting('competition', mode.checked);
 	if (enableCourses && currentCourse) setSetting('lastCourse', currentCourse.ref);
 	return {
 		players,

@@ -5,6 +5,7 @@
 //   courses/<uid>                      { courses: { <cid>: summary } }   (index of what <uid> shared)
 //   courses/<uid>/kourses/<cid>        { text, name, author, holes, par, updated }
 //   scores/<uid>                       { best: { <courseKey>: [entries] } }
+//   matches/<mid>                      a live online game (see net.js)
 // Rules (declared at publish): everyone reads; each person writes only their
 // own courses/<uid> and scores/<uid> subtrees; the owner can moderate.
 //
@@ -27,14 +28,30 @@ function withTimeout(p, ms, fallback = null) {
 
 // ---------- mock db (localStorage + BroadcastChannel) ----------
 function makeMockDb(uid) {
+	// In memory per page, persisted to localStorage, and kept in step across
+	// tabs by broadcasting each write (another tab's localStorage can lag).
 	const KEY = 'kolf.mockdb';
-	const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
-	const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* ignore */ } };
+	let mem;
+	try { mem = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { mem = {}; }
+	const load = () => mem;
+	let lastPath = null;
+	const save = (o) => { mem = o; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* ignore */ } };
 	const listeners = new Set();
 	let bc = null;
-	try { bc = new BroadcastChannel('kolf-mockdb'); bc.onmessage = () => fire(); } catch { /* ignore */ }
+	try {
+		bc = new BroadcastChannel('kolf-mockdb');
+		bc.onmessage = (ev) => {
+			const m = ev.data || {};
+			if (typeof m.path !== 'string') return;
+			if (m.data === null) delete mem[m.path]; else mem[m.path] = m.data;
+			fire();
+		};
+	} catch { /* ignore */ }
 	const fire = () => { for (const l of listeners) l(); };
-	const changed = () => { fire(); if (bc) bc.postMessage(1); };
+	const changed = () => {
+		fire();
+		if (bc && lastPath) bc.postMessage({ path: lastPath, data: mem[lastPath] === undefined ? null : mem[lastPath] });
+	};
 	const snap = (path, data) => ({
 		id: path.split('/').pop(), exists: data !== undefined,
 		data: () => (data === undefined ? undefined : JSON.parse(JSON.stringify(data))),
@@ -42,6 +59,7 @@ function makeMockDb(uid) {
 	});
 	const canWrite = (path) => {
 		const seg = path.split('/');
+		if (seg[0] === 'matches') return true; // live games: any contributor may write
 		return (seg[0] === 'courses' || seg[0] === 'scores') && seg[1] === uid;
 	};
 	const docRef = (path) => ({
@@ -49,7 +67,7 @@ function makeMockDb(uid) {
 		async get() { return snap(path, load()[path]); },
 		async set(data) {
 			if (!canWrite(path)) throw { code: 'invalid_argument', message: 'not allowed' };
-			const o = load(); o[path] = JSON.parse(JSON.stringify(data)); save(o); changed();
+			const o = load(); o[path] = JSON.parse(JSON.stringify(data)); save(o); lastPath = path; changed();
 		},
 		async update(data) {
 			const o = load();
@@ -63,11 +81,11 @@ function makeMockDb(uid) {
 				}
 			};
 			merge(o[path], JSON.parse(JSON.stringify(data)));
-			save(o); changed();
+			save(o); lastPath = path; changed();
 		},
 		async delete() {
 			if (!canWrite(path)) throw { code: 'invalid_argument', message: 'not allowed' };
-			const o = load(); delete o[path]; save(o); changed();
+			const o = load(); delete o[path]; save(o); lastPath = path; changed();
 		},
 		onSnapshot(next) {
 			const f = () => next(snap(path, load()[path]));

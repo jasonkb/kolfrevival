@@ -404,3 +404,14 @@ canvas.print-preview { display: block; width: 220px; height: auto; box-shadow: 2
 .print-options { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 6px; }
 .print-options .kgroup { padding-top: 12px; }
 label.print-row { display: flex; align-items: center; gap: 6px; }
+
+/* Online play */
+.netlobby .klist.netlist { height: 220px; overflow-y: auto; }
+.netrow { white-space: normal !important; padding: 4px 6px !important; }
+.netrow .nr-sub { color: #555; font-size: 11px; }
+.netrow.sel .nr-sub { color: inherit; }
+.klist .li.muted { color: #666; white-space: normal; }
+.netwait h4 { margin: 10px 0 4px; }
+.netplayers { min-height: 90px; }
+.netplayers .li { display: flex; align-items: center; gap: 6px; }
+.ballswatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #000; flex: none; }
