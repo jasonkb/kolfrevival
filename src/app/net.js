@@ -33,7 +33,7 @@
 //        topic "shot".
 
 import { h, dialog, toast, information, questionYesNo, errorBox, icon } from './ui.js';
-import { initOnline, onlineState, canShare } from './online.js';
+import { initOnline, onlineState, canShare, onlineWhere } from './online.js';
 import { getRoom } from './room.js';
 import { encodeFrame, decodeFrame, encodeRecording, decodeRecording, startChanges, exportState, applyState, allStill } from '../kolf/netstate.js';
 import { FramePlayer } from './replay.js';
@@ -53,7 +53,8 @@ const myUid = () => onlineState().uid;
 function deviceId() {
 	try {
 		const params = new URLSearchParams(location.search);
-		if (onlineState().mode === 'mock' && params.get('seat')) return params.get('seat').slice(0, 24);
+		const testing = onlineState().mode === 'mock' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+		if (testing && params.get('seat')) return params.get('seat').slice(0, 24);
 		let d = localStorage.getItem('kolf.device');
 		if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('kolf.device', d); }
 		return d;
@@ -280,7 +281,24 @@ export class NetMatch {
 		if (!players.find((p) => p.seat === this.seat)) players.unshift({ seat: this.seat, uid: this.uid, name: this.me?.name || 'Player', color: this.me?.color || PALETTE[0] });
 		const roster = assignColors(players.slice(0, MAX_PLAYERS)).map((p) => ({ seat: p.seat, uid: p.uid, name: p.name, color: p.color }));
 		const now = Date.now();
-		await this.ref().update({ status: 'playing', roster, started: now, updated: now, state: null, lastShot: null });
+		const upd = { status: 'playing', roster, started: now, updated: now, state: null, lastShot: null };
+		await this.ref().update(upd);
+		// our own write may come back after we start building the game: use it now
+		if (!this.data || this.data.status === 'lobby') this.onDoc({ ...(this.data || {}), ...upd });
+	}
+
+	// resolves once this Kolf has seen the game start (or leave)
+	whenStarted(ms = 10000) {
+		return new Promise((resolve) => {
+			const t0 = Date.now();
+			const check = () => {
+				if (this.left || !this.data) return resolve(false);
+				if (this.data.status === 'playing' || this.data.status === 'over') return resolve(true);
+				if (Date.now() - t0 > ms) return resolve(false);
+				setTimeout(check, 50);
+			};
+			check();
+		});
 	}
 	async cancel() {
 		if (this.data && this.isHost() && this.data.status === 'lobby') await this.ref().update({ status: 'cancelled', updated: Date.now() }).catch(() => {});
@@ -587,7 +605,7 @@ export async function playOnlineDialog(app) {
 	await initOnline();
 	const st = onlineState();
 	if (!st.db) {
-		await information('Online play works when Kolf is opened from its claude.ai link. Share that link with friends, then everyone picks Game → Play Online.', 'Play Online');
+		await information(window.KOLF_SITE ? 'Kolf can’t reach its server right now, so online play isn’t available. Check your connection and try again.' : 'Online play works when Kolf is opened from its claude.ai link. Share that link with friends, then everyone picks Game → Play Online.', 'Play Online');
 		return null;
 	}
 	const list = h('div', { class: 'klist netlist', role: 'listbox', 'aria-label': 'Online games' });

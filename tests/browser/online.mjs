@@ -6,9 +6,13 @@ const S = process.argv[2] || '.';
 const COURSE = process.env.COURSE || 'Net Test';
 // SAME=1: one person on two devices (same account, different seats), like a phone and a laptop
 const SAME = !!process.env.SAME;
-const A_URL = SAME ? 'u_jason&seat=phone' : 'u_alice';
-const B_URL = SAME ? 'u_jason&seat=laptop' : 'u_bob';
-const B_REJOIN = SAME ? 'u_jason&seat=tablet' : 'u_bob';
+// SITE=1: against the real Worker (npm run site:dev) instead of the ?mockdb stand-in
+const SITE = !!process.env.SITE;
+const BASE = SITE ? 'http://127.0.0.1:8787/?' : 'http://localhost:8642/?mockdb&';
+const who = (name, seat) => (SITE ? `as=${name}` : `uid=u_${name}`) + (seat ? `&seat=${seat}` : '');
+const A_URL = SAME ? who('jason', 'phone') : who('alice');
+const B_URL = SAME ? who('jason', 'laptop') : who('bob');
+const B_REJOIN = SAME ? who('jason', 'tablet') : who('bob');
 const b = await launch();
 const ctx = await b.newContext({ viewport: { width: 1000, height: 1000 } });
 // a short course with stroke limits, a windmill and a puddle
@@ -81,7 +85,7 @@ async function open(uid, extra = '') {
 	const p = await ctx.newPage();
 	p.on('pageerror', (e) => errs.push(`[${uid}] ${e.message}\n${e.stack}`));
 	p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) errs.push(`[${uid}] ${m.text()}`); });
-	await p.goto(`http://localhost:8642/?mockdb&uid=${uid}${extra}`);
+	await p.goto(`${BASE}${uid}${extra}`);
 	await p.waitForTimeout(600);
 	return p;
 }
@@ -101,8 +105,8 @@ await alice.waitForSelector('.netwaitdlg');
 
 // Bob finds it and joins
 await bob.click('text=Play Online...');
-await bob.waitForSelector('.netrow');
-await bob.click('.netrow');
+await bob.waitForSelector('.netrow:has-text("Waiting for players")');
+await bob.click('.netrow:has-text("Waiting for players") >> nth=0');
 await bob.click('.kdialog button:has-text("Join")');
 await bob.waitForSelector('.player-editor input.kedit');
 await bob.fill('.player-editor input.kedit', 'Bob');
@@ -121,8 +125,8 @@ try { await alice.waitForFunction(() => window.kolf.game && window.kolf.net, nul
 	throw e;
 }
 await bob.waitForFunction(() => window.kolf.game && window.kolf.net, null, { timeout: 8000 });
-const names = await bob.evaluate(() => window.kolf.game.players.map((x) => x.name()));
-ok(JSON.stringify(names) === '["Alice","Bob"]', 'both Kolfs start the same game ' + JSON.stringify(names));
+const names = await Promise.all([alice, bob].map((p) => p.evaluate(() => window.kolf.game.players.map((x) => x.name()))));
+ok(names.every((n) => JSON.stringify(n) === '["Alice","Bob"]'), 'both Kolfs start the same game ' + JSON.stringify(names));
 
 let hazards = 0, staleBoxes = 0, expectAuto = 0, closedEarlier = 0;
 // press the default button of the topmost dialog, like a person would
@@ -159,8 +163,9 @@ async function shootFrom(p, other, deg, strength, watchMove = false) {
 	try {
 		await other.waitForFunction((seq) => window.kolf.net.appliedSeq >= seq && !window.kolf.net.player, want, { timeout: 15000 });
 	} catch (e) {
-		const dbg = (q) => q.evaluate(() => { const n = window.kolf.net, g = window.kolf.game; return { seq: n.appliedSeq, latest: n.latestSeq, player: !!n.player, pl: n.player && { applied: n.player.applied, last: n.player.lastIndex, ended: n.player.ended, started: n.player.started, t: n.player.t }, pending: !!n.pendingState, pendingHole: n.pendingState && n.pendingState.hole, hole: g.currentHole(), rebuilding: n.rebuilding, queued: n.queuedShotMsgs.length, rec: window.kolf.recorder.active, paused: g.isPaused(), inPlay: g.inPlay }; });
+		const dbg = (q) => q.evaluate(() => { const n = window.kolf.net, g = window.kolf.game; return { seq: n.appliedSeq, latest: n.latestSeq, player: !!n.player, pl: n.player && { applied: n.player.applied, last: n.player.lastIndex, ended: n.player.ended, started: n.player.started, t: n.player.t }, pending: !!n.pendingState, pendingHole: n.pendingState && n.pendingState.hole, hole: g.currentHole(), rebuilding: n.rebuilding, queued: n.queuedShotMsgs.length, valid: n.data && n.data.state && n.validState(n.data.state), st: n.data && n.data.state && JSON.stringify(n.data.state).slice(0, 300), roster: n.data && n.data.roster && n.data.roster.length, rec: window.kolf.recorder.active, paused: g.isPaused(), inPlay: g.inPlay }; });
 		console.log('want', want, 'shooter', JSON.stringify(await dbg(p)), 'other', JSON.stringify(await dbg(other)));
+		console.log(errs.join('\n'));
 		throw e;
 	}
 	return sawMove;

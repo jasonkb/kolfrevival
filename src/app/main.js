@@ -16,7 +16,7 @@ import { Editor } from './editor.js';
 import { newGameDialog, showHighScores, pickSavedGame, aboutKolf, aboutKDE, handbook, showPlugins, importCourseFiles, validateCourseText } from './dialogs.js';
 import { courseText, infoFor, isReadOnlyRef, scoreKeyFor, invalidateInfo } from './catalog.js';
 import { getSettings, setSetting, putLocalCourse, newLocalId, getLocalCourse, putSavedGame, addLocalScore } from './storage.js';
-import { initOnline, isOnline, canShare, shareCourse, unshareCourse, submitScores, onlineState } from './online.js';
+import { initOnline, isOnline, canShare, shareCourse, unshareCourse, submitScores, onlineState, onlineWhere } from './online.js';
 import { unlockAudio, playSound } from './sound.js';
 import { registerPixmap } from '../kolf/pixmaps.js';
 import { setTextMeasurer } from '../engine/qcanvas.js';
@@ -211,7 +211,7 @@ class Kolf {
 		this.onlineEl.replaceChildren();
 		if (st.mode === 'none') {
 			this.onlineEl.append(h('span', { class: 'online-dot off' }), 'Offline');
-			this.onlineEl.title = 'Course sharing and global high scores work when Kolf is opened from its claude.ai link.';
+			this.onlineEl.title = `Course sharing, online play and global high scores work ${onlineWhere()}.`;
 		} else {
 			this.onlineEl.append(h('span', { class: 'online-dot' }), st.readOnly ? 'Online (view only)' : 'Online');
 			this.onlineEl.title = st.readOnly ? 'You can play shared courses; sharing needs edit access to this page.' : 'Shared courses and global high scores are available.';
@@ -704,7 +704,7 @@ class Kolf {
 		if (!this.game) return;
 		await initOnline();
 		if (!isOnline()) {
-			await information('Course sharing works when Kolf is opened from its claude.ai link. You can still use Game → Export Course File to send a course to a friend.', 'Share Course Online');
+			await information(`Course sharing works ${onlineWhere()}. You can still use Game → Export Course File to send a course to a friend.`, 'Share Course Online');
 			return;
 		}
 		if (!canShare()) {
@@ -971,7 +971,7 @@ class Kolf {
 		}
 		if (net.data.status === 'lobby') {
 			const v = await waitingRoom(net, net.data.course || {});
-			if (v !== 'start') { await net.leave(); return; }
+			if (v !== 'start' || !(await net.whenStarted())) { await net.leave(); return; }
 			if (net.role === 'watch' && role === 'player') toast('The game was full, so you’re watching.', 4000);
 		}
 		if (net.left) return;

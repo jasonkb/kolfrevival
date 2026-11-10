@@ -1,0 +1,34 @@
+# kolf.golf — standalone Kolf on Cloudflare.
+#   npm run site:dev      local server with the real Worker (http://localhost:8787)
+#   npm run site:deploy   build dist-site/ and deploy
+name = "kolf"
+main = "worker/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = false
+
+routes = [
+  { pattern = "kolf.golf", custom_domain = true },
+  { pattern = "www.kolf.golf", custom_domain = true },
+]
+
+[assets]
+directory = "./dist-site"
+binding = "ASSETS"
+# the Worker sees every request first (so www.kolf.golf can redirect)
+run_worker_first = true
+
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "Store"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Store", "Room"]
+
+[vars]
+# comma-separated player ids allowed to moderate (delete shared courses/scores)
+ADMIN_UIDS = ""

@@ -11,6 +11,7 @@ export function getRoom() {
 	roomPromise = (async () => {
 		const st = await initOnline();
 		if (st.mode === 'mock') return makeMockRoom(st.uid);
+		if (st.mode === 'site') { const { makeSiteRoom } = await import('./site.js'); return makeSiteRoom(st.uid); }
 		const claude = window.claude;
 		if (st.mode !== 'claude' || !claude || typeof claude.use !== 'function') return null;
 		return await Promise.race([

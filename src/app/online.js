@@ -16,7 +16,7 @@ const state = {
 	db: null,
 	user: null,
 	uid: null,
-	mode: 'none', // 'claude' | 'mock' | 'none'
+	mode: 'none', // 'claude' | 'site' (kolf.golf) | 'mock' | 'none'
 	readOnly: false,
 	ready: null,
 	profiles: {},
@@ -127,6 +127,17 @@ export function initOnline() {
 			state.mode = 'mock';
 			return state;
 		}
+		if (window.KOLF_SITE) {
+			// standalone Kolf: our own Worker (worker/index.js) via site.js
+			const { connectSite } = await import('./site.js');
+			const site = await connectSite();
+			if (!site) return state;
+			state.db = site.db;
+			state.uid = site.uid;
+			state.admin = site.admin;
+			state.mode = 'site';
+			return state;
+		}
 		const claude = window.claude;
 		if (!claude || typeof claude.use !== 'function') return state;
 		const [db, user] = await Promise.all([
@@ -151,6 +162,8 @@ export function initOnline() {
 }
 
 export function onlineState() { return state; }
+// where online features come from, for messages shown when they're unavailable
+export function onlineWhere() { return window.KOLF_SITE ? 'when Kolf can reach its server' : 'when Kolf is opened from its claude.ai link'; }
 export function isOnline() { return !!state.db; }
 export function canShare() { return !!state.db && !!state.uid && !state.readOnly; }
 

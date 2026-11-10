@@ -30,6 +30,26 @@ high scores locally, using a localStorage-backed stand-in for the shared databas
 | Kolf | `src/kolf/*.js` | `game.cpp`, `ball.cpp`, `slope.cpp`, `floater.cpp`, the poolball plugin |
 | App | `src/app/*.js` | `kolf.cpp` main window, New Game dialog, editor and config panels, scoreboard, saved games, high scores, sharing |
 
+## kolf.golf
+
+The standalone site runs on Cloudflare: one Worker (`worker/index.js`, config in
+`wrangler.toml`) serves the game from `dist-site/` and provides what claude.ai provides the
+Artifact version. A **Store** Durable Object is the shared database (shared courses, high
+scores, online games) with live subscriptions; one **Room** Durable Object per online game
+carries presence and the streamed shots. `src/app/site.js` gives the game the same `db` and
+`room` shapes it uses on claude.ai, so the same build runs in both places. Players are
+anonymous: each browser keeps a random token, and the Worker turns it into a public id.
+
+```sh
+npm run site:dev                      # the real Worker locally, http://127.0.0.1:8787
+SITE=1 node tests/browser/online.mjs  # a full online game against it (?as=<name> per tab)
+node tests/browser/site.mjs           # share a course, play it, global high scores
+npm run site:deploy                   # build and deploy to kolf.golf
+```
+
+Set `ADMIN_UIDS` in `wrangler.toml` to player ids allowed to moderate (write anywhere).
+Online games untouched for a week are deleted automatically.
+
 ## Verified against the original
 
 `tools/oracle` builds the original C++ Kolf (the Trinity Desktop build of the same KDE 3.5

@@ -8,7 +8,7 @@ import { KConfig } from '../engine/kconfig.js';
 import { KolfGame, Player } from '../kolf/game.js';
 import { builtinEntries, localEntries, courseText, infoFor, invalidateInfo, scoreKeyFor } from './catalog.js';
 import { getSettings, setSetting, putLocalCourse, newLocalId, deleteLocalCourse, getLocalScores, listSavedGames, deleteSavedGame } from './storage.js';
-import { isOnline, canShare, subscribeSharedCourses, fetchScores, onlineState, profiles } from './online.js';
+import { isOnline, canShare, subscribeSharedCourses, fetchScores, onlineState, profiles, onlineWhere } from './online.js';
 import { renderThumbnail } from './view.js';
 
 // "lots o' colors :)"
@@ -154,7 +154,7 @@ export async function newGameDialog({ enableCourses, online = false }) {
 		};
 		if (locals.length) { group('Your Courses'); locals.forEach(add); }
 		group('Shared Online');
-		if (sharedStatus === 'offline') courseList.append(h('div', { class: 'li', style: { whiteSpace: 'normal', color: '#666' }, text: 'Open Kolf from its claude.ai link to play courses other people shared.' }));
+		if (sharedStatus === 'offline') courseList.append(h('div', { class: 'li', style: { whiteSpace: 'normal', color: '#666' }, text: `Courses other people shared are available ${onlineWhere()}.` }));
 		else if (sharedStatus === 'loading') courseList.append(h('div', { class: 'li', style: { color: '#666' }, text: 'Loading…' }));
 		else if (sharedStatus === 'error') courseList.append(h('div', { class: 'li', style: { color: '#666' }, text: 'Shared courses can’t be reached right now.' }));
 		else if (!shared.length) courseList.append(h('div', { class: 'li', style: { color: '#666', whiteSpace: 'normal' }, text: 'Nobody has shared a course yet. Make one and use Game → Share Course Online!' }));
@@ -288,7 +288,7 @@ export async function showHighScores(ref, info, highlight = null) {
 	const showLocal = () => { tLocal.classList.add('on'); tOnline.classList.remove('on'); content.replaceChildren(tableFor(local, false)); };
 	const showOnline = async () => {
 		tOnline.classList.add('on'); tLocal.classList.remove('on');
-		if (!isOnline()) { content.replaceChildren(h('div', { style: { padding: '14px 4px', color: '#555' }, text: 'Global high scores are kept when Kolf is opened from its claude.ai link.' })); return; }
+		if (!isOnline()) { content.replaceChildren(h('div', { style: { padding: '14px 4px', color: '#555' }, text: `Global high scores are kept ${onlineWhere()}.` })); return; }
 		content.replaceChildren(h('div', { style: { padding: '14px 4px' }, text: 'Loading…' }));
 		try {
 			const rows = await fetchScores(key);
@@ -387,7 +387,7 @@ export async function handbook() {
 		H('Windmills, Black Holes, Floaters, Bridges, Bumpers'),
 		P('Windmills have a black arm sweeping the opening. Black holes teleport the ball to their exit (same color rim) and eject it at the exit’s angle. Floaters carry the ball along their path. Bridges lift the ball above whatever is under them. Bumpers kick the ball away.'),
 		H('Strict Mode & High Scores'),
-		P('In strict mode, undo, editing, and switching holes are not allowed. Only in strict mode are high scores kept — on this computer and, when opened from its claude.ai link, on a global board for each course.'),
+		P('In strict mode, undo, editing, and switching holes are not allowed. Only in strict mode are high scores kept — on this computer and, when online, on a global board for each course.'),
 		H('Editing Courses'),
 		P('Start a game on any course (or Create New), then toggle Hole → Edit (', K('Ctrl+E'), '). Click an object in the "Add object" list to drop it in the middle of the hole. Drag objects to move them; drag the small circle at the lower-right corner to resize; drag wall end points to reshape walls. Click an object to see its settings; click the grass for hole settings (course name, author, par, maximum strokes, border walls). Press ', K('Delete'), ' to remove the selected object. Hole → New adds a hole, Hole → Clear empties one. Save with Game → Save Course.'),
 		H('Sharing Courses'),

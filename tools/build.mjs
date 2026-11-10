@@ -28,3 +28,16 @@ fs.writeFileSync(path.join(root, 'dist/kolf.html'), html);
 const full = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>${html}</body></html>`;
 fs.writeFileSync(path.join(root, 'dist/index.html'), full);
 console.log('dist/kolf.html', (html.length / 1024).toFixed(0) + ' KiB');
+
+// kolf.golf: the same game, with online features from our own Worker (worker/index.js)
+const site = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Kolf, the miniature golf game from KDE, back in your browser: the original courses, a course editor, and online play with friends.">
+<meta property="og:title" content="Kolf">
+<meta property="og:description" content="The miniature golf game from KDE, back in your browser. Play the original courses, build your own, and play online with friends.">
+<meta name="theme-color" content="#2a5d9f">
+<script>window.KOLF_SITE = 1;</script>
+</head><body>${html}</body></html>`;
+fs.mkdirSync(path.join(root, 'dist-site'), { recursive: true });
+fs.writeFileSync(path.join(root, 'dist-site/index.html'), site);
+console.log('dist-site/index.html', (site.length / 1024).toFixed(0) + ' KiB');
