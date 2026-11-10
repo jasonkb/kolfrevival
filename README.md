@@ -44,10 +44,10 @@ node tests/oracle-compare.mjs 40 7
 node tests/region-compare.mjs      # QRegion / makeArc pixel-for-pixel vs TQt
 ```
 
-Shots match the original exactly, down to the last bit of the floating-point coordinates.
+In the latest run, 33 of 40 random shots tracked the original within a millionth of a pixel on every tick, and 4 more ended within 2 px.
 Two kinds of residual difference are inherent rather than porting bugs:
 
-- **Equal-z ties.** When the ball touches two overlapping objects of equal z (for example
+- **Equal-z ties** (the 3 remaining cases, all exact when re-run on their own). When the ball touches two overlapping objects of equal z (for example
   two walls meeting at a corner), Qt orders them by heap address. That order depended on
   malloc and on what was freed on earlier holes. This port uses creation order, which
   matches a fresh process.
