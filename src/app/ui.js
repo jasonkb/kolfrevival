@@ -223,7 +223,8 @@ export function dialog({ title, body, buttons = [], icon: ic, onKey, wide, class
 		document.addEventListener('keydown', keyh, true);
 		document.body.append(ov);
 		const f = box.querySelector('[autofocus]') || defBtn || box.querySelector('button');
-		if (f) setTimeout(() => f.focus(), 0);
+		// like a KDE line edit: a text field that gets focus starts with its text selected, ready to type over
+		if (f) setTimeout(() => { f.focus(); if (f.tagName === 'INPUT' && f.type === 'text' && f.select) f.select(); }, 0);
 		box._finish = finish;
 	});
 }
