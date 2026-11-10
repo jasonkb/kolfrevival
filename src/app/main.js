@@ -359,6 +359,14 @@ class Kolf {
 
 		this.view.canvas.focus({ preventScroll: true });
 		await game.startFirstHole(opts.firstHole || 1);
+		if (!text) {
+			// "Create New": start on hole 1 the way Hole -> New would, ready to edit
+			for (const obj of OBJECTS) if (obj.addOnNewHole) game.addNewObject(obj);
+			game.toggleEditMode();
+			this.editingAction.setChecked(true);
+			this.updateHoleMenu(1);
+			toast('New course: add objects from the list, then Game \u2192 Save Course.', 4500);
+		}
 		this.applyZoom();
 	}
 

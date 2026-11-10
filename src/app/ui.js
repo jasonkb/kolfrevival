@@ -343,6 +343,7 @@ export async function getText(caption, label, value = '', opts = {}) {
 }
 
 export function toast(text, ms = 2600) {
+	for (const old of document.querySelectorAll('.toast')) old.remove();
 	const t = h('div', { class: 'toast', role: 'status', text });
 	document.body.append(t);
 	setTimeout(() => t.remove(), ms);

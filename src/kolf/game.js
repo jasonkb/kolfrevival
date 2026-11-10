@@ -903,7 +903,8 @@ export class KolfGame {
 	async holeDone() {
 		for (const p of this.players) p.ball().setVisible(false);
 		await this.startNextHole();
-		await this.sayWhosGoing();
+		// (the original also announced who starts after the last hole)
+		if (!this.roundOver) await this.sayWhosGoing();
 	}
 
 	// this function is WAY too smart for it's own good; ie, bad design :-(
@@ -1131,6 +1132,7 @@ export class KolfGame {
 			// we're done, let's quit
 			this.curHole--;
 			this.pause();
+			this.roundOver = true;
 			this.emit('holesDone');
 
 			// tidy things up
