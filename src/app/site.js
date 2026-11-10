@@ -27,6 +27,33 @@ function wsUrl(path) {
 	return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${path}${path.includes('?') ? '&' : '?'}t=${encodeURIComponent(token())}`;
 }
 
+// Heartbeats: phones drop connections when they sleep, often without either side
+// noticing. Ping every 15 s (the server answers without waking up); if nothing
+// comes back for 40 s, or within 6 s of the page waking up, reconnect.
+function keepAlive(getWs) {
+	let heard = Date.now();
+	const check = (patience) => {
+		const ws = getWs();
+		if (!ws || ws.readyState !== 1) return;
+		const sent = Date.now();
+		try { ws.send('ping'); } catch { /* closing */ }
+		setTimeout(() => { if (getWs() === ws && heard < sent && Date.now() - heard > patience) { try { ws.close(); } catch { /* ignore */ } } }, Math.min(patience, 6000));
+	};
+	const timer = setInterval(() => {
+		const ws = getWs();
+		if (ws && ws.readyState === 1 && Date.now() - heard > 40000) { try { ws.close(); } catch { /* ignore */ } return; }
+		check(40000);
+	}, 15000);
+	const wake = () => { if (document.visibilityState !== 'hidden') check(5000); };
+	document.addEventListener('visibilitychange', wake);
+	addEventListener('online', wake);
+	addEventListener('pageshow', wake);
+	return {
+		heard() { heard = Date.now(); },
+		stop() { clearInterval(timer); document.removeEventListener('visibilitychange', wake); removeEventListener('online', wake); removeEventListener('pageshow', wake); },
+	};
+}
+
 const copy = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 const docSnap = (id, exists, data) => ({ id, exists: !!exists, data: () => (exists ? copy(data) : undefined), metadata: { fromCache: false, hasPendingWrites: false } });
 const querySnap = (docs) => {
@@ -46,9 +73,12 @@ export function connectSite() {
 		let backoff = 500;
 
 		const sendRaw = (msg) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); };
+		const alive = keepAlive(() => ws);
 		const open = () => {
 			ws = new WebSocket(wsUrl('/api/store'));
 			ws.onmessage = (ev) => {
+				alive.heard();
+				if (ev.data === 'pong') return;
 				let m;
 				try { m = JSON.parse(ev.data); } catch { return; }
 				if (m.hello) {
@@ -158,6 +188,7 @@ export function makeSiteRoom(uid) {
 				for (const fn of connHandlers) { try { fn(y); } catch { /* ignore */ } }
 			};
 			const sendRaw = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+			const alive = keepAlive(() => ws);
 
 			const api = {
 				name,
@@ -189,6 +220,7 @@ export function makeSiteRoom(uid) {
 				onConnection(fn) { connHandlers.add(fn); setTimeout(() => fn(connected), 0); return () => connHandlers.delete(fn); },
 				async leave() {
 					left = true;
+					alive.stop();
 					rooms.delete(name);
 					if (ws) try { ws.close(); } catch { /* ignore */ }
 				},
@@ -198,6 +230,8 @@ export function makeSiteRoom(uid) {
 				if (left) return;
 				ws = new WebSocket(wsUrl('/api/room/' + encodeURIComponent(name)));
 				ws.onmessage = (ev) => {
+					alive.heard();
+					if (ev.data === 'pong') return;
 					let m;
 					try { m = JSON.parse(ev.data); } catch { return; }
 					if (m.t === 'hello') {

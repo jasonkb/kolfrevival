@@ -125,8 +125,11 @@ The shooter's Kolf is the authority for each shot, and nobody else simulates it:
    Online, or the prompt when Kolf reopens) loads the game exactly where it is.
 
 Players are seats, not accounts: a seat is an account plus a device, so one person on a
-phone and a laptop is two players. Two tabs in one browser share a seat (the first one
-plays). If a device goes away, the same account on another device can take its seat back.
+phone and a laptop is two players. Two tabs in one browser share a seat (the most recently
+opened one plays). If a device goes away, the same account on another device can take its
+seat back. On kolf.golf, connections send a heartbeat every 15 s: phones drop connections
+when they sleep, so the server forgets silent ones after 45 s, and a page that reconnects
+replaces its own earlier connection (`tests/browser/ghost.mjs`).
 
 The shooter's aim (putter angle, backswing, the advanced-putting circle) travels in room
 presence, so everyone watches the putter move. Online games use strict mode; each Kolf records

@@ -83,6 +83,8 @@ export class Store extends DurableObject {
 		this.sql.exec('CREATE TABLE IF NOT EXISTS docs (path TEXT PRIMARY KEY, coll TEXT NOT NULL, data TEXT NOT NULL, updated INTEGER NOT NULL)');
 		this.sql.exec('CREATE INDEX IF NOT EXISTS docs_coll ON docs(coll, updated)');
 		this.admins = new Set(String(env.ADMIN_UIDS || '').split(',').map((s) => s.trim()).filter(Boolean));
+		// heartbeats are answered without waking this object
+		ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
 	}
 
 	async fetch(request) {
@@ -242,7 +244,36 @@ export class Store extends DurableObject {
 }
 
 // ------------------------------------------------------------------ Room
+const STALE_MS = 45000;
+
 export class Room extends DurableObject {
+	constructor(ctx, env) {
+		super(ctx, env);
+		ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+	}
+
+	// when this socket was last heard from: a message, or a heartbeat ping
+	lastHeard(ws, a) {
+		const ping = this.ctx.getWebSocketAutoResponseTimestamp(ws);
+		return Math.max(a ? (a.at || a.j || 0) : 0, ping ? ping.getTime() : 0);
+	}
+
+	drop(ws, a) {
+		try { ws.close(1000, 'replaced or gone quiet'); } catch { /* already */ }
+		if (a) this.broadcast({ t: 'leave', peer: a.peer }, ws);
+	}
+
+	// Phones drop connections without saying goodbye; forget anyone silent too long.
+	async alarm() {
+		const now = Date.now();
+		const sockets = this.ctx.getWebSockets();
+		for (const ws of sockets) {
+			const a = ws.deserializeAttachment();
+			if (now - this.lastHeard(ws, a) > STALE_MS) this.drop(ws, a);
+		}
+		if (this.ctx.getWebSockets().length) await this.ctx.storage.setAlarm(Date.now() + 20000);
+	}
+
 	async fetch(request) {
 		const uid = request.headers.get('X-Kolf-Uid');
 		const pair = new WebSocketPair();
@@ -253,6 +284,7 @@ export class Room extends DurableObject {
 		const peers = this.ctx.getWebSockets().map((ws) => ws.deserializeAttachment()).filter(Boolean).map(publicPeer);
 		send(pair[1], { t: 'hello', peer, by: uid, peers });
 		this.broadcast({ t: 'join', peer: publicPeer(me) }, pair[1]);
+		if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 20000);
 		return new Response(null, { status: 101, webSocket: pair[0] });
 	}
 
@@ -279,6 +311,14 @@ export class Room extends DurableObject {
 			if (JSON.stringify(next).length > MAX_PRESENCE) { send(ws, { t: 'error', code: 'invalid_argument', message: 'presence too large' }); return; }
 			a.presence = next;
 			ws.serializeAttachment(a);
+			// a tab that reconnected replaces its own earlier connection
+			if (typeof next.tab === 'string' && next.tab) {
+				for (const other of this.ctx.getWebSockets()) {
+					if (other === ws) continue;
+					const o = other.deserializeAttachment();
+					if (o && o.by === a.by && o.presence && o.presence.tab === next.tab) this.drop(other, o);
+				}
+			}
 			this.broadcast({ t: 'presence', peer: a.peer, presence: next }, ws);
 		} else if (m.t === 'emit' && /^[a-z][a-z0-9_.-]{0,47}$/.test(m.topic || '')) {
 			ws.serializeAttachment(a);

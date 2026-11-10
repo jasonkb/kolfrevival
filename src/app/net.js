@@ -63,6 +63,10 @@ function deviceId() {
 export function mySeatId() { return `${myUid()}~${deviceId()}`; }
 const str = (s, n = 60) => String(s ?? '').replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
 
+// this page load; survives reconnects, so a dead connection's leftover presence
+// is recognisably ours (not "another tab")
+const TAB_ID = 't' + Math.random().toString(36).slice(2, 10);
+
 export function lastMatchId() { try { return localStorage.getItem('kolf.netmatch'); } catch { return null; } }
 function rememberMatch(mid) { try { if (mid) localStorage.setItem('kolf.netmatch', mid); else localStorage.removeItem('kolf.netmatch'); } catch { /* ignore */ } }
 
@@ -170,7 +174,7 @@ export class NetMatch {
 		if (this.room) {
 			this.listeners.push(this.room.on('shot', (m) => this.onShotMsg(m)));
 			this.listeners.push(this.room.onPeers(() => { this.onPeersChanged(); }));
-			await this.room.presence({ mid: this.mid, seat: this.seat, uid: this.uid, role: this.role, nm: str(this.me?.name, 40), col: this.me?.color || '', j: this.joinedAt }).catch(() => {});
+			await this.room.presence({ mid: this.mid, seat: this.seat, uid: this.uid, role: this.role, nm: str(this.me?.name, 40), col: this.me?.color || '', j: this.joinedAt, tab: TAB_ID }).catch(() => {});
 		}
 		await new Promise((resolve) => {
 			let first = true;
@@ -219,11 +223,14 @@ export class NetMatch {
 	hostSeat() { return this.data ? (this.data.hostSeat || this.data.host) : null; }
 	isHost() { return this.hostSeat() === this.seat; }
 	isPrimaryTab() {
-		// with Kolf open in two tabs of one browser (one seat), only the earliest plays
-		const mine = this.presentPeers().filter((p) => this.peerSeat(p) === this.seat && p.presence.role === 'player');
-		if (mine.length < 2) return true;
-		mine.sort((a, b) => (a.presence.j || 0) - (b.presence.j || 0) || (a.peer < b.peer ? -1 : 1));
-		return mine[0].sameTab;
+		// With one seat open in two places (two tabs of one browser), the most
+		// recently opened plays. Phones drop connections when they sleep, and
+		// can reload a sleeping tab, leaving a dead copy of us in the room for a
+		// while: one from this page's earlier connection carries our tab id and is
+		// still us; one from before a reload is older, so we win anyway.
+		const others = this.presentPeers().filter((p) => !p.sameTab && this.peerSeat(p) === this.seat && p.presence.role === 'player' && p.presence.tab !== TAB_ID);
+		if (!others.length) return true;
+		return others.every((p) => this.joinedAt > (Number(p.presence.j) || 0) || (this.joinedAt === Number(p.presence.j) && TAB_ID > String(p.presence.tab || '')));
 	}
 	lobbyPlayers() {
 		const seen = new Map();
@@ -547,7 +554,7 @@ export class NetMatch {
 			else if (acting) text = mine ? 'Your turn' : `Your turn — putting for ${cur.name}, who's away`;
 			else if (who === null) text = `${cur.name}'s turn — waiting for them to come back…`;
 			else if (who !== cur.seat) text = `${cur.name}'s turn — ${roster.find((r) => r.seat === who)?.name || 'someone'} is putting for them`;
-			else if (mine && !this.isPrimaryTab()) text = 'Your turn — you’re playing in another tab';
+			else if (mine && !this.isPrimaryTab()) text = 'Your turn — you’re playing in a newer tab or window';
 			else if (mine) text = 'Your turn';
 			else text = `${cur.name}'s turn`;
 		}
