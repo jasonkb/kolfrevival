@@ -301,6 +301,7 @@ class Kolf {
 		if (this.net && this.net !== opts.net) { this.net.leave(); this.net = null; }
 		this.net = opts.net || null;
 		this.stopReplay();
+		this.closeStartOff();
 		this.lastRec = null;
 		this.gameOverShown = false;
 		this.competition = !!opts.competition;
@@ -327,6 +328,7 @@ class Kolf {
 		const game = new KolfGame(players, text || '', { filename: this.courseRef, host: this.gameHost() });
 		this.game = game;
 		game.setStrict(this.competition);
+		game.golfRules = true; // farthest from the hole putts next; knocked-in balls are replaced
 		this.view.setGame(game);
 
 		game.on('newHole', (par) => this.scoreboard.newHole(par));
@@ -340,6 +342,11 @@ class Kolf {
 		game.on('editingEnded', () => this.editingEnded());
 		game.on('inPlayStart', () => this.inPlayStart());
 		game.on('inPlayEnd', () => this.inPlayEnd());
+		game.on('ballReplaced', (p) => {
+			const text = `${p.name()}'s ball was knocked into a hazard, so it goes back where it was — no penalty.`;
+			toast(text, 4000);
+			if (this.net && this.game === game) this.net.pendingNote = text; // the others see it too
+		});
 		game.on('maxStrokesReached', (name) => sorry(`${name}'s score has reached the maximum for this hole.`));
 		game.on('largestHole', (n) => this.updateHoleMenu(n));
 		game.on('titleChanged', (t) => this.titleChanged(t));
@@ -407,7 +414,15 @@ class Kolf {
 
 	gameHost() {
 		return {
-			information: (text, caption, dsa) => information(text, caption, dsa),
+			information: (text, caption, dsa) => {
+				const p = information(text, caption, dsa);
+				// "X will start off." goes stale once play moves on; remember it so it can close itself
+				if (caption === 'New Hole') {
+					const box = [...document.querySelectorAll('.kdialog')].pop();
+					if (box && box.textContent.includes(text)) this.startOffBox = box;
+				}
+				return p;
+			},
 			comboBoxDialog: (text, caption, items, value, name) => comboBoxDialog(text, caption, items, value, name),
 			warningYesNoCancel: (text, caption, yes, no, name) => warningYesNoCancel(text, caption, yes, no, name),
 			playSound: (f, vol, opts) => playSound(f, vol, opts),
@@ -834,10 +849,20 @@ class Kolf {
 
 	// ------------------------------------------------------------ slots
 	newPlayersTurn(player) {
-		this.tempStatusBarText = `${player.name()}'s turn`;
+		this.closeStartOff();
+		const g = this.game;
+		const why = g && g.golfRules && !player.ball().beginningOfHole() && g.players.filter((p) => p.ball().curState() !== 2).length > 1 ? ' — farthest from the hole' : '';
+		this.tempStatusBarText = `${player.name()}'s turn${why}`;
 		this.statusMsg.textContent = this.tempStatusBarText;
 		if (this.scoreboard && this.game) this.scoreboard.setCurrentCell(player.id() - 1, this.game.currentHole() - 1);
 		if (this.net) { this.net.statusText = ''; this.net.updateControl(); }
+	}
+
+	// Close a "X will start off." box that play has moved past.
+	closeStartOff() {
+		const box = this.startOffBox;
+		this.startOffBox = null;
+		if (box && box._finish && document.body.contains(box)) { box._finish(undefined); this.startOffClosed = (this.startOffClosed || 0) + 1; }
 	}
 
 	setNetStatus(text) {
@@ -896,6 +921,7 @@ class Kolf {
 	}
 
 	onRemoteShotDone() { this.updateReplayAction(); }
+	onRemoteShotStart() { this.closeStartOff(); }
 
 	// ------------------------------------------------------------ online play
 	async playOnline() {
@@ -1029,6 +1055,7 @@ class Kolf {
 	}
 
 	inPlayStart() {
+		this.closeStartOff();
 		this.updateReplayAction();
 		this.setEditingEnabled(false);
 		this.setHoleOtherEnabled(false);

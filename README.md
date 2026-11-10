@@ -79,6 +79,11 @@ Two kinds of residual difference are inherent rather than porting bugs:
   played back with physics paused, then everything is put back exactly.
 - **Play Online** (Game menu): up to six people, each on their own Kolf, play one game. See
   below.
+- Turn order follows golf: everyone tees off (lowest score on the last hole first, as Kolf
+  already did), then whoever is farthest from the hole putts next. Kolf went round robin.
+- A ball at rest that someone else's shot knocks into a hazard goes back where it was, with
+  no penalty; Kolf asked the shooter whether to drop or rehit it. "X will start off" closes
+  itself once play has moved on.
 - Quit ends the game.
 
 ## Online play

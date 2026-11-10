@@ -334,6 +334,7 @@ export class NetMatch {
 		}
 		applyState(this.game, st);
 		this.release();
+		if (typeof st.note === 'string' && st.by !== this.seat) toast(str(st.note, 160), 4000);
 		this.appliedSeq = Number(st.seq) || 0;
 		this.appliedT = st.t;
 		this.lastShooterIsMe = st.by === this.seat;
@@ -431,6 +432,7 @@ export class NetMatch {
 		if (!this.player || this.remoteShotId !== d.id) {
 			if (this.player) { this.player.opts.onDone = null; this.player.stop(); }
 			this.app.stopReplay();
+			this.app.onRemoteShotStart();
 			this.remoteShotId = d.id;
 			const start = d.s && Array.isArray(d.s.c) ? { c: d.s.c.map((n, i) => (i % 3 === 0 ? n | 0 : Number(n) / 8)), v: Array.isArray(d.s.v) ? d.s.v : [] } : null;
 			this.player = new FramePlayer(this.game, {
@@ -477,6 +479,7 @@ export class NetMatch {
 		this.lastPublished = json;
 		const seq = Math.max(this.appliedSeq, this.latestSeq) + 1;
 		st.seq = seq; st.by = this.seat; st.t = Date.now();
+		if (this.pendingNote) { st.note = this.pendingNote; this.pendingNote = null; }
 		this.appliedSeq = seq; this.appliedT = st.t; this.latestSeq = seq;
 		const upd = { state: st, updated: st.t, status: st.over ? 'over' : 'playing' };
 		if (this.myLastShot) {

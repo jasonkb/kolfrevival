@@ -124,7 +124,7 @@ await bob.waitForFunction(() => window.kolf.game && window.kolf.net, null, { tim
 const names = await bob.evaluate(() => window.kolf.game.players.map((x) => x.name()));
 ok(JSON.stringify(names) === '["Alice","Bob"]', 'both Kolfs start the same game ' + JSON.stringify(names));
 
-let hazards = 0;
+let hazards = 0, staleBoxes = 0, expectAuto = 0, closedEarlier = 0;
 // press the default button of the topmost dialog, like a person would
 const clickTop = (p) => p.evaluate(() => { const o = [...document.querySelectorAll('.overlay')].pop(); const b = o && o.querySelector('button.default'); if (b) b.click(); return !!b; });
 const dismissAll = async (p) => { for (let i = 0; i < 5 && await p.evaluate(() => !!document.querySelector('.overlay')); i++) await clickTop(p); };
@@ -187,6 +187,15 @@ while (guard++ < 400) {
 	const actor = pages.find((_, i) => states[i].acting);
 	if (!actor) { await alice.waitForTimeout(150); continue; }
 	const other = actor === alice ? bob2 : alice;
+	const stale = await actor.evaluate(() => {
+		const d = [...document.querySelectorAll('.kdialog')].find((k) => /will start off/.test(k.textContent));
+		if (!d) return null;
+		const cur = window.kolf.game.curPlayer();
+		return cur.ball().beginningOfHole() && d.textContent.includes(cur.name() + ' will start off') ? null : d.textContent;
+	});
+	if (stale) staleBoxes++;
+	// a "will start off" box still open on the waiting Kolf should close itself when this shot starts
+	if (await other.evaluate(() => [...document.querySelectorAll('.kdialog')].some((k) => /will start off/.test(k.textContent)))) expectAuto++;
 	await dismissAll(actor);
 	// aim at the cup
 	const aimDeg = await actor.evaluate(() => {
@@ -207,6 +216,7 @@ while (guard++ < 400) {
 	// Midway: Bob closes his tab; Alice should putt for him after 10 s, then Bob rejoins.
 	if (!leftOnce && s1.hole === 2 && s1.cur === 1) {
 		leftOnce = true;
+		closedEarlier += await bob2.evaluate(() => window.kolf.startOffClosed || 0);
 		await bob2.close();
 		const t0 = Date.now();
 		await alice.waitForFunction(() => window.kolf.net.isActing, null, { timeout: 20000 });
@@ -222,6 +232,10 @@ while (guard++ < 400) {
 	}
 }
 const fa = await info(alice), fb = await info(bob2);
+const autoClosed = closedEarlier + (await alice.evaluate(() => window.kolf.startOffClosed || 0)) + (await bob2.evaluate(() => window.kolf.startOffClosed || 0));
+if (expectAuto) ok(autoClosed >= expectAuto, `“will start off” closed itself when play moved on (${autoClosed} of ${expectAuto})`);
+else console.log('SKIP “will start off” auto-close: this game never left one open on the waiting Kolf');
+ok(!staleBoxes, `no stale “will start off” box left in front of the player whose turn it is (${staleBoxes})`);
 ok(fa.over && fb.over, `game over on both after ${shots} shots (${hazards} hazard choices)`);
 ok(JSON.stringify(fa.scores) === JSON.stringify(fb.scores), 'final scores agree ' + JSON.stringify(fa.scores));
 await alice.screenshot({ path: S + '/over-alice.png' });

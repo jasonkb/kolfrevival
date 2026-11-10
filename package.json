@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Kolf (KDE 3.5 era) miniature golf, faithfully revived for the browser",
   "scripts": {
-    "test": "node tests/smoke.mjs && node tests/sounds.mjs",
+    "test": "node tests/smoke.mjs && node tests/sounds.mjs && node tests/turns.mjs",
     "build": "node tools/build.mjs",
     "dev": "node tools/serve.mjs"
   },

@@ -118,6 +118,11 @@ export class KolfGame {
 		this.m_useAdvancedPutting = true;
 		this.m_sound = true;
 		this.m_ignoreEvents = false;
+		// (browser addition) the app turns this on: golf's turn order (farthest from the
+		// hole goes next) instead of round robin, and a ball knocked into a hazard by
+		// someone else's shot goes back where it was, with no penalty
+		this.golfRules = false;
+		this.preShot = null;
 		this.highestHole = 0;
 		this.recalcHighestHole = false;
 		this.items = [];
@@ -759,6 +764,8 @@ export class KolfGame {
 
 		this.dontAddStroke = false;
 
+		if (this.golfRules) this.replaceKnockedBalls();
+
 		// do hack stuff, shouldn't be done here
 		for (const p of this.players) {
 			if (p.ball().addStroke()) {
@@ -843,11 +850,15 @@ export class KolfGame {
 		}
 
 		// change player to next player; skip player if he's Holed
-		let guard = 0;
-		do {
-			this.curPlayerIdx++;
-			if (this.curPlayerIdx >= this.players.length) this.curPlayerIdx = 0;
-		} while (this.curBall().curState() === BallState.Holed && guard++ < 100);
+		const next = this.golfRules ? this.farthestPlayer() : -1;
+		if (next >= 0) this.curPlayerIdx = next;
+		else {
+			let guard = 0;
+			do {
+				this.curPlayerIdx++;
+				if (this.curPlayerIdx >= this.players.length) this.curPlayerIdx = 0;
+			} while (this.curBall().curState() === BallState.Holed && guard++ < 100);
+		}
 
 		this.emit('newPlayersTurn', this.curPlayer());
 
@@ -862,6 +873,52 @@ export class KolfGame {
 	}
 
 	emitMax() { this.emit('maxStrokesReached', this.playerWhoMaxed); }
+
+	// (browser addition) A ball at rest that another player's shot knocked into a
+	// hazard is put back where it was, and its owner takes no penalty.
+	replaceKnockedBalls() {
+		const shooter = this.curPlayer();
+		this.players.forEach((p, i) => {
+			const b = p.ball();
+			if (p === shooter || !b.placeOnGround() || !this.preShot || !this.preShot[i]) return;
+			b.setPlaceOnGround(false);
+			b.setAddStroke(0);
+			b.setDoDetect(false);
+			b.setVelocity(0, 0);
+			b.setState(BallState.Stopped);
+			b.move(this.preShot[i].x, this.preShot[i].y);
+			b.setVisible(true);
+			b.setDoDetect(true);
+			this.emit('ballReplaced', p);
+		});
+	}
+
+	// (browser addition) The rules of golf: everyone tees off first, in turn;
+	// after that, whoever is farthest from the hole plays next. Ties go in turn
+	// order. Returns -1 to fall back to round robin.
+	farthestPlayer() {
+		const n = this.players.length;
+		const live = [];
+		for (let k = 1; k <= n; k++) {
+			const i = (this.curPlayerIdx + k) % n;
+			if (this.players[i].ball().curState() !== BallState.Holed) live.push(i);
+		}
+		if (!live.length) return -1;
+		const teeing = live.find((i) => this.players[i].ball().beginningOfHole());
+		if (teeing !== undefined) return teeing;
+		const cups = this.items.filter((it) => it instanceof Cup);
+		if (!cups.length) return -1;
+		const dist = (i) => {
+			const b = this.players[i].ball();
+			return Math.min(...cups.map((c) => Math.hypot(c.x() - b.x(), c.y() - b.y())));
+		};
+		let best = live[0], bestD = dist(best);
+		for (const i of live) {
+			const d = dist(i);
+			if (d > bestD) { best = i; bestD = d; }
+		}
+		return best;
+	}
 
 	startBall(vector) {
 		this.emit('beforeShot');
@@ -883,6 +940,7 @@ export class KolfGame {
 
 		// save state
 		this.recreateStateList();
+		this.preShot = this.players.map((p) => ({ x: p.ball().x(), y: p.ball().y() }));
 
 		this.putter.saveAngle(this.curBall());
 		this.strength /= 8;
