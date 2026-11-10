@@ -1,0 +1,75 @@
+# Kolf Revival
+
+Kolf 1.1.1, the miniature golf game from KDE 3.5 (kdegames, 2002–2006), running in a browser.
+
+This is a line-by-line port of the KDE 3.5 sources (`reference/kolf-kde3.5`, from the
+`KDE/3.5` branch of invent.kde.org/games/kolf), from before the 2006 Qt 4 rewrite. The
+courses, graphics, sounds and physics are the originals. The window looks like KDE 3.5:
+Plastik style and Crystal icons.
+
+## Run it
+
+```sh
+npm install          # dev tools only (esbuild, playwright-core)
+npm run dev          # http://localhost:8642/
+npm run build        # dist/kolf.html — one self-contained page (also the claude.ai Artifact)
+npm test             # headless smoke test: every hole of every bundled course
+```
+
+Add `?mockdb` to the URL (`?mockdb&uid=u_alice`) to try course sharing and global
+high scores locally, using a localStorage-backed stand-in for the shared database.
+
+## How it's built
+
+| Layer | Files | What it reproduces |
+|---|---|---|
+| Qt 3 canvas | `src/engine/qcanvas.js`, `geometry.js` | QCanvas items, z-sorting with pointer tie-breaks, 16 px chunks, collisions tested at the item's *next* position, `QRegion(QPointArray)` scan conversion (Qt's copy of Xlib PolyReg.c, including its off-by-one merge quirk), `QPointArray::makeArc` |
+| Painting | `src/engine/raster.js` | X11-style aliased fills, flat-capped wide lines, tiled pixmap brushes |
+| kdelibs | `src/engine/kimageeffect.js`, `qcolor.js`, `kconfig.js` | `KImageEffect::gradient/blend/intensity` for slopes, `QColor::light/dark`, KConfig course files |
+| Timers | `src/engine/timers.js` | QTimer on a virtual clock: 11 ms physics ticks, canvas advance every other tick, 300 ms shot check, 20 ms then 2 ms putter |
+| Kolf | `src/kolf/*.js` | `game.cpp`, `ball.cpp`, `slope.cpp`, `floater.cpp`, the poolball plugin |
+| App | `src/app/*.js` | `kolf.cpp` main window, New Game dialog, editor and config panels, scoreboard, saved games, high scores, sharing |
+
+## Verified against the original
+
+`tools/oracle` builds the original C++ Kolf (the Trinity Desktop build of the same KDE 3.5
+code, identical game logic) in Docker, and drives it headless and tick by tick.
+`tests/oracle-compare.mjs` fires the same random shots through both engines and compares
+every ball position on every tick:
+
+```sh
+docker build -t kolf-oracle-base -f tools/oracle/Dockerfile tools/oracle
+docker build -t kolf-oracle -f tools/oracle/Dockerfile.oracle tools/oracle
+node tests/oracle-compare.mjs 40 7
+node tests/region-compare.mjs      # QRegion / makeArc pixel-for-pixel vs TQt
+```
+
+Shots match the original exactly, down to the last bit of the floating-point coordinates.
+Two kinds of residual difference are inherent rather than porting bugs:
+
+- **Equal-z ties.** When the ball touches two overlapping objects of equal z (for example
+  two walls meeting at a corner), Qt orders them by heap address. That order depended on
+  malloc and on what was freed on earlier holes. This port uses creation order, which
+  matches a fresh process.
+- **Trig rounding.** glibc's and V8's trig functions occasionally differ in the last bit,
+  which can flip an integer truncation many ticks later.
+
+## Differences from the original, on purpose
+
+- Saving a built-in or shared course makes a copy in your own library ("Save Course As").
+  The original tried to write to the system install directory.
+- "Create New" starts with a cup on hole 1 and edit mode on.
+- "Player X will start off" is no longer announced after the last hole.
+- Sharing is new: Game → Share Course Online publishes a saved course to everyone using the
+  same Kolf link. They find it under **Shared Online** in the New Game dialog, and global
+  strict-mode high scores sit beside the local ones. Game → Export/Import Course File
+  works with ordinary `.kolf` files.
+- Print is gone, and Quit ends the game.
+
+## Credits
+
+Kolf © 2002–2005 Jason Katz-Brown, with Niklas Knutsson (advanced putting), Rik Hemsley,
+Ryan Cumming (vector class), Daniel Matza-Brown (wall bouncing), Timo A. Hummel (sounds),
+Rob Renaud and Aaron Seigo. Courses by Jason Katz-Brown, Niklas Knutsson (Classic), Neil
+Stevens (Really Easy) and Rob Kaper (USA Pro). Crystal SVG icons by Everaldo and the KDE
+artists (LGPL). GNU General Public License v2 or later.

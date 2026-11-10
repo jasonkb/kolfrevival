@@ -766,7 +766,7 @@ class Kolf {
 	updateHoleMenu(largest) {
 		this.holeItems = [];
 		for (let i = 1; i <= largest; i++) this.holeItems.push(i);
-		const cur = this.holeCombo.value;
+		const cur = this.game ? String(this.game.currentHole()) : this.holeCombo.value;
 		this.holeCombo.replaceChildren(...this.holeItems.map((n) => h('option', { value: n, text: String(n) })));
 		if (cur) this.holeCombo.value = cur;
 		this.holeCombo.disabled = !this.holeAction.enabled || !largest;
