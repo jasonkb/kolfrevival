@@ -4,6 +4,11 @@
 import { launch } from './launch.mjs';
 const S = process.argv[2] || '.';
 const COURSE = process.env.COURSE || 'Net Test';
+// SAME=1: one person on two devices (same account, different seats), like a phone and a laptop
+const SAME = !!process.env.SAME;
+const A_URL = SAME ? 'u_jason&seat=phone' : 'u_alice';
+const B_URL = SAME ? 'u_jason&seat=laptop' : 'u_bob';
+const B_REJOIN = SAME ? 'u_jason&seat=tablet' : 'u_bob';
 const b = await launch();
 const ctx = await b.newContext({ viewport: { width: 1000, height: 1000 } });
 // a short course with stroke limits, a windmill and a puddle
@@ -80,8 +85,8 @@ async function open(uid, extra = '') {
 	await p.waitForTimeout(600);
 	return p;
 }
-const alice = await open('u_alice', '&fresh');
-const bob = await open('u_bob');
+const alice = await open(A_URL, '&fresh');
+const bob = await open(B_URL);
 
 // Alice hosts
 await alice.click('text=Play Online...');
@@ -106,6 +111,8 @@ await bob.waitForSelector('.netwaitdlg');
 await alice.waitForFunction(() => document.querySelectorAll('.netplayers .li').length === 2, null, { timeout: 8000 });
 await alice.screenshot({ path: S + '/waiting.png' });
 ok(true, 'Bob appears in Alice’s waiting room');
+const hosts = await Promise.all([alice, bob].map((p) => p.evaluate(() => window.kolf.lobbyNet.isHost())));
+ok(hosts[0] && !hosts[1], 'only Alice’s Kolf is the host ' + JSON.stringify(hosts));
 await alice.click('.netwaitdlg button:has-text("Start Game")');
 try { await alice.waitForFunction(() => window.kolf.game && window.kolf.net, null, { timeout: 8000 }); } catch (e) {
 	await alice.screenshot({ path: S + '/fail-alice.png' }); await bob.screenshot({ path: S + '/fail-bob.png' });
@@ -206,10 +213,10 @@ while (guard++ < 400) {
 		const st = await info(alice);
 		ok(Date.now() - t0 > 8000 && /putting for Bob/.test(st.status), `Alice putts for Bob after he leaves (“${st.status}”, ${Date.now() - t0} ms)`);
 		await shootFrom(alice, alice, 90, 10, false);
-		bob2 = await open('u_bob');
+		bob2 = await open(B_REJOIN);
 		await bob2.waitForSelector('.kdialog:has-text("Rejoin")', { timeout: 8000 });
 		await bob2.click('.kdialog button:has-text("Rejoin")');
-		await bob2.waitForFunction(() => window.kolf.game && window.kolf.net && window.kolf.net.appliedSeq > 0, null, { timeout: 10000 });
+		await bob2.waitForFunction(() => window.kolf.game && window.kolf.net && window.kolf.net.appliedSeq > 0 && window.kolf.net.mySeat() === 1, null, { timeout: 15000 });
 		const r1 = await info(alice), r2 = await info(bob2);
 		ok(r1.hole === r2.hole && JSON.stringify(r1.balls) === JSON.stringify(r2.balls) && JSON.stringify(r1.scores) === JSON.stringify(r2.scores), 'Bob rejoins exactly where the game is');
 	}

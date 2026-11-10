@@ -99,13 +99,18 @@ The shooter's Kolf is the authority for each shot, and nobody else simulates it:
    other player still there putts for them until they come back. Rejoining (Game → Play
    Online, or the prompt when Kolf reopens) loads the game exactly where it is.
 
+Players are seats, not accounts: a seat is an account plus a device, so one person on a
+phone and a laptop is two players. Two tabs in one browser share a seat (the first one
+plays). If a device goes away, the same account on another device can take its seat back.
+
 The shooter's aim (putter angle, backswing, the advanced-putting circle) travels in room
 presence, so everyone watches the putter move. Online games use strict mode; each Kolf records
 only its own player's high score.
 
 `tests/browser/online.mjs` plays a whole game between two browser tabs through the local
 stand-in (`?mockdb`, BroadcastChannel). After every shot it checks that both Kolfs agree
-exactly. It also covers a player leaving and rejoining mid-game.
+exactly. It also covers a player leaving and rejoining mid-game. `SAME=1` runs the same game as one
+account on two devices.
 
 ## Credits
 

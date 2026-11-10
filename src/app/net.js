@@ -23,8 +23,13 @@
 //
 // Data:  matches/<mid>  { v, host, hostName, course: {name, author, holes, par, ref, text},
 //                         status: lobby|playing|over|cancelled, created, updated,
-//                         roster: [{uid, name, color}], state: {...seq, by, t}, lastShot }
-// Room:  named room "kolf-<mid>"; presence { mid, uid, role, nm, col, j, aim };
+//                         hostSeat, roster: [{seat, uid, name, color}], state: {...seq, by (seat), t}, lastShot }
+// Room:  named room "kolf-<mid>"; presence { mid, seat, uid, role, nm, col, j, aim };
+//
+// Players are SEATS, not accounts: one person on their phone and their laptop
+// is two players. A seat is "<account id>~<device id>"; two tabs in one
+// browser share a seat, and only the first one plays. If your device goes
+// away, the same account on another device can take its seat back.
 //        topic "shot".
 
 import { h, dialog, toast, information, questionYesNo, errorBox, icon } from './ui.js';
@@ -44,6 +49,17 @@ const MSG_BUDGET = 3800;
 
 const db = () => onlineState().db;
 const myUid = () => onlineState().uid;
+
+function deviceId() {
+	try {
+		const params = new URLSearchParams(location.search);
+		if (onlineState().mode === 'mock' && params.get('seat')) return params.get('seat').slice(0, 24);
+		let d = localStorage.getItem('kolf.device');
+		if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('kolf.device', d); }
+		return d;
+	} catch { return 'tab' + Math.random().toString(36).slice(2, 8); }
+}
+export function mySeatId() { return `${myUid()}~${deviceId()}`; }
 const str = (s, n = 60) => String(s ?? '').replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
 
 export function lastMatchId() { try { return localStorage.getItem('kolf.netmatch'); } catch { return null; } }
@@ -71,7 +87,7 @@ export function subscribeMatches(cb, onError) {
 }
 
 function summarize(m) {
-	const roster = Array.isArray(m.roster) ? m.roster.slice(0, MAX_PLAYERS).map((r) => ({ uid: str(r.uid, 80), name: str(r.name, 40), color: str(r.color, 20) })) : [];
+	const roster = Array.isArray(m.roster) ? m.roster.slice(0, MAX_PLAYERS).map((r) => ({ seat: str(r.seat || r.uid, 120), uid: str(r.uid, 80), name: str(r.name, 40), color: str(r.color, 20) })) : [];
 	return {
 		host: str(m.host, 80), hostName: str(m.hostName, 40), status: str(m.status, 12), updated: Number(m.updated) || 0,
 		course: { name: str(m.course?.name, 80), author: str(m.course?.author, 60), holes: Number(m.course?.holes) || 0 },
@@ -81,12 +97,13 @@ function summarize(m) {
 
 export async function createMatch({ course, me }) {
 	const uid = myUid();
+	const seat = mySeatId();
 	const mid = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 	const now = Date.now();
 	await db().doc(`matches/${mid}`).set({
-		v: 1, host: uid, hostName: str(me.name, 40), status: 'lobby', created: now, updated: now,
+		v: 1, host: uid, hostSeat: seat, hostName: str(me.name, 40), status: 'lobby', created: now, updated: now,
 		course: { name: str(course.name, 80), author: str(course.author, 60), holes: course.holes | 0, par: course.par | 0, ref: course.ref || null, text: course.text },
-		roster: [{ uid, name: str(me.name, 40), color: me.color }],
+		roster: [{ seat, uid, name: str(me.name, 40), color: me.color }],
 	});
 	return mid;
 }
@@ -110,6 +127,7 @@ export class NetMatch {
 		this.role = role; // 'player' | 'watch'
 		this.me = me || null; // { name, color } while in the lobby
 		this.uid = myUid();
+		this.seat = mySeatId();
 		this.data = null;
 		this.room = null;
 		this.game = null;
@@ -151,7 +169,7 @@ export class NetMatch {
 		if (this.room) {
 			this.listeners.push(this.room.on('shot', (m) => this.onShotMsg(m)));
 			this.listeners.push(this.room.onPeers(() => { this.onPeersChanged(); }));
-			await this.room.presence({ mid: this.mid, uid: this.uid, role: this.role, nm: str(this.me?.name, 40), col: this.me?.color || '', j: this.joinedAt }).catch(() => {});
+			await this.room.presence({ mid: this.mid, seat: this.seat, uid: this.uid, role: this.role, nm: str(this.me?.name, 40), col: this.me?.color || '', j: this.joinedAt }).catch(() => {});
 		}
 		await new Promise((resolve) => {
 			let first = true;
@@ -161,7 +179,7 @@ export class NetMatch {
 				if (first) { first = false; clearTimeout(t); resolve(); }
 			}, () => { if (first) { first = false; clearTimeout(t); resolve(); } }));
 		});
-		this.tickTimer = setInterval(() => this.updateControl(), 1000);
+		this.tickTimer = setInterval(() => { this.maybeTakeBackSeat(); this.updateControl(); }, 1000);
 		rememberMatch(this.role === 'player' ? this.mid : null);
 		return !!this.data;
 	}
@@ -184,14 +202,24 @@ export class NetMatch {
 		if (!this.room) return [];
 		return this.room.peers().filter((p) => p.presence && p.presence.mid === this.mid);
 	}
-	presentUids() {
-		const s = new Set(this.presentPeers().map((p) => p.by || p.presence.uid).filter(Boolean));
-		s.add(this.uid);
+	// a peer's seat, if its presence names one that belongs to its account
+	peerSeat(p) {
+		const s = p.presence && p.presence.seat;
+		if (typeof s !== 'string' || !s) return null;
+		if (p.by && !s.startsWith(p.by + '~')) return null;
 		return s;
 	}
+	presentSeats() {
+		const s = new Set(this.presentPeers().map((p) => this.peerSeat(p)).filter(Boolean));
+		s.add(this.seat);
+		return s;
+	}
+	roster() { return (this.data?.roster || []).map((r) => ({ ...r, seat: r.seat || r.uid })); }
+	hostSeat() { return this.data ? (this.data.hostSeat || this.data.host) : null; }
+	isHost() { return this.hostSeat() === this.seat; }
 	isPrimaryTab() {
-		// with Kolf open in two tabs, only the earliest one plays
-		const mine = this.presentPeers().filter((p) => p.isMe && p.presence.role === 'player');
+		// with Kolf open in two tabs of one browser (one seat), only the earliest plays
+		const mine = this.presentPeers().filter((p) => this.peerSeat(p) === this.seat && p.presence.role === 'player');
 		if (mine.length < 2) return true;
 		mine.sort((a, b) => (a.presence.j || 0) - (b.presence.j || 0) || (a.peer < b.peer ? -1 : 1));
 		return mine[0].sameTab;
@@ -200,47 +228,62 @@ export class NetMatch {
 		const seen = new Map();
 		for (const p of this.presentPeers()) {
 			if (p.presence.role !== 'player') continue;
-			const uid = p.by || p.presence.uid;
-			if (!uid || seen.has(uid)) continue;
-			seen.set(uid, { uid, name: str(p.presence.nm, 40) || 'Player', color: str(p.presence.col, 20), j: Number(p.presence.j) || 0 });
+			const seat = this.peerSeat(p);
+			if (!seat || seen.has(seat)) continue;
+			seen.set(seat, { seat, uid: p.by || str(p.presence.uid, 80), name: str(p.presence.nm, 40) || 'Player', color: str(p.presence.col, 20), j: Number(p.presence.j) || 0 });
 		}
-		const host = this.data?.host;
-		return [...seen.values()].sort((a, b) => (a.uid === host ? -1 : b.uid === host ? 1 : a.j - b.j));
+		const host = this.hostSeat();
+		return [...seen.values()].sort((a, b) => (a.seat === host ? -1 : b.seat === host ? 1 : a.j - b.j));
 	}
 	onPeersChanged() {
-		const present = this.presentUids();
+		const present = this.presentSeats();
 		const now = Date.now();
-		for (const r of this.data?.roster || []) {
-			if (present.has(r.uid)) this.absentSince.delete(r.uid);
-			else if (!this.absentSince.has(r.uid)) this.absentSince.set(r.uid, now);
+		for (const r of this.roster()) {
+			if (present.has(r.seat)) this.absentSince.delete(r.seat);
+			else if (!this.absentSince.has(r.seat)) this.absentSince.set(r.seat, now);
 		}
+		this.maybeTakeBackSeat();
 		if (this.onLobbyChange) this.onLobbyChange();
 		this.updateControl();
 	}
 	// Whose Kolf putts for roster seat `idx`.
 	authorityFor(idx) {
-		const roster = this.data?.roster || [];
+		const roster = this.roster();
 		const owner = roster[idx];
 		if (!owner) return null;
-		const present = this.presentUids();
-		if (present.has(owner.uid)) return owner.uid;
-		const since = this.absentSince.get(owner.uid) ?? Date.now();
+		const present = this.presentSeats();
+		if (present.has(owner.seat)) return owner.seat;
+		const since = this.absentSince.get(owner.seat) ?? Date.now();
 		if (Date.now() - since < SUBSTITUTE_MS) return null;
-		for (const r of roster) if (present.has(r.uid)) return r.uid;
+		for (const r of roster) if (present.has(r.seat)) return r.seat;
 		return null;
 	}
-	mySeat() { return (this.data?.roster || []).findIndex((r) => r.uid === this.uid); }
+	mySeat() { return this.roster().findIndex((r) => r.seat === this.seat); }
+	// Rejoining from a different device: take back this account's seat once it
+	// has been empty for a few seconds.
+	maybeTakeBackSeat() {
+		if (this.wantsSeat !== true || !this.data || this.data.status !== 'playing' || this.mySeat() >= 0) return;
+		const present = this.presentSeats();
+		const now = Date.now();
+		const r = this.roster().find((x) => x.uid === this.uid && !present.has(x.seat) && now - (this.absentSince.get(x.seat) ?? now) >= 3000);
+		if (!r) return;
+		this.seat = r.seat;
+		this.role = 'player';
+		if (this.room) this.room.presence({ seat: this.seat, role: 'player' }).catch(() => {});
+		toast(`You’re back in as ${r.name}.`, 3000);
+		this.updateControl();
+	}
 
 	// ---- lobby: host starts the game
 	async start() {
 		const players = this.lobbyPlayers().slice(0, MAX_PLAYERS);
-		if (!players.find((p) => p.uid === this.uid)) players.unshift({ uid: this.uid, name: this.me?.name || 'Player', color: this.me?.color || PALETTE[0] });
-		const roster = assignColors(players.slice(0, MAX_PLAYERS)).map((p) => ({ uid: p.uid, name: p.name, color: p.color }));
+		if (!players.find((p) => p.seat === this.seat)) players.unshift({ seat: this.seat, uid: this.uid, name: this.me?.name || 'Player', color: this.me?.color || PALETTE[0] });
+		const roster = assignColors(players.slice(0, MAX_PLAYERS)).map((p) => ({ seat: p.seat, uid: p.uid, name: p.name, color: p.color }));
 		const now = Date.now();
 		await this.ref().update({ status: 'playing', roster, started: now, updated: now, state: null, lastShot: null });
 	}
 	async cancel() {
-		if (this.data && this.data.host === this.uid && this.data.status === 'lobby') await this.ref().update({ status: 'cancelled', updated: Date.now() }).catch(() => {});
+		if (this.data && this.isHost() && this.data.status === 'lobby') await this.ref().update({ status: 'cancelled', updated: Date.now() }).catch(() => {});
 	}
 
 	// ---- the match document
@@ -248,13 +291,17 @@ export class NetMatch {
 		if (this.left) return;
 		if (!data || typeof data !== 'object') { this.data = null; if (this.onLobbyChange) this.onLobbyChange(); return; }
 		this.data = data;
-		if (this.role === 'player' && data.status !== 'lobby' && this.mySeat() < 0) this.role = 'watch';
+		if (this.role === 'player' && data.status !== 'lobby' && this.mySeat() < 0) {
+			this.role = 'watch';
+			// same account, different device: may take its seat back (see maybeTakeBackSeat)
+			if (this.wantsSeat === undefined) this.wantsSeat = this.roster().some((r) => r.uid === this.uid);
+		}
 		this.onPeersChanged();
 		const st = data.state;
 		if (st && typeof st === 'object') {
 			const seq = Number(st.seq) || 0;
 			if (seq > this.latestSeq) this.latestSeq = seq;
-			const newer = seq > this.appliedSeq || (seq === this.appliedSeq && st.by !== this.uid && st.t !== this.appliedT);
+			const newer = seq > this.appliedSeq || (seq === this.appliedSeq && st.by !== this.seat && st.t !== this.appliedT);
 			if (newer && this.validState(st)) {
 				this.pendingState = st;
 				if (data.lastShot && Number(data.lastShot.seq) === seq) this.pendingShot = data.lastShot;
@@ -280,7 +327,7 @@ export class NetMatch {
 		this.pendingState = null;
 		const shot = this.pendingShot; this.pendingShot = null;
 		const g = this.game;
-		this.lastShooterIsMe = st.by === this.uid;
+		this.lastShooterIsMe = st.by === this.seat;
 		if (st.hole !== g.currentHole() || (!!st.over !== !!g.roundOver && !st.over)) {
 			this.rebuilding = true;
 			try { await this.app.rebuildOnlineGame(this, st); } finally { this.rebuilding = false; }
@@ -289,7 +336,7 @@ export class NetMatch {
 		this.release();
 		this.appliedSeq = Number(st.seq) || 0;
 		this.appliedT = st.t;
-		this.lastShooterIsMe = st.by === this.uid;
+		this.lastShooterIsMe = st.by === this.seat;
 		this.lastPublished = JSON.stringify(exportState(this.game));
 		if (shot) {
 			const rec = decodeRecording(shot);
@@ -322,7 +369,7 @@ export class NetMatch {
 	onShotStart(rec) {
 		if (!this.room || this.role !== 'player') return;
 		this.lastShooterIsMe = true;
-		this.stream = { id: `${this.appliedSeq}.${this.uid}.${Date.now().toString(36)}`, rec, sent: 0, part: 0, hole: rec.hole, start: startChanges(this.game, rec) };
+		this.stream = { id: `${this.appliedSeq}.${this.seat}.${Date.now().toString(36)}`, rec, sent: 0, part: 0, hole: rec.hole, start: startChanges(this.game, rec) };
 		this.flushStream(false);
 		this.streamTimer = setInterval(() => this.flushStream(false), STREAM_MS);
 	}
@@ -429,7 +476,7 @@ export class NetMatch {
 		this.publishing = true;
 		this.lastPublished = json;
 		const seq = Math.max(this.appliedSeq, this.latestSeq) + 1;
-		st.seq = seq; st.by = this.uid; st.t = Date.now();
+		st.seq = seq; st.by = this.seat; st.t = Date.now();
 		this.appliedSeq = seq; this.appliedT = st.t; this.latestSeq = seq;
 		const upd = { state: st, updated: st.t, status: st.over ? 'over' : 'playing' };
 		if (this.myLastShot) {
@@ -460,7 +507,7 @@ export class NetMatch {
 		if (this.publishing || this.unpublished) return false;
 		if (this.appliedSeq < this.latestSeq) return false;
 		if (g.curBall().curState() === BallState.Holed) return false; // the hole is wrapping up
-		return this.authorityFor(g.curPlayerIdx) === this.uid && this.isPrimaryTab();
+		return this.authorityFor(g.curPlayerIdx) === this.seat && this.isPrimaryTab();
 	}
 	updateControl() {
 		const g = this.game;
@@ -468,18 +515,20 @@ export class NetMatch {
 		const acting = this.acting() || (g.inPlay && this.recorderBusy());
 		g.ignoreEvents(!acting);
 		this.isActing = acting;
-		const roster = this.data?.roster || [];
+		const roster = this.roster();
 		const cur = roster[g.curPlayerIdx];
 		let text = '';
 		if (g.roundOver) text = 'Game over';
 		else if (cur) {
 			const who = this.authorityFor(g.curPlayerIdx);
-			const mine = cur.uid === this.uid;
+			const mine = cur.seat === this.seat;
 			if (this.player) text = `${mine ? 'Your' : `${cur.name}'s`} shot`;
 			else if (acting) text = mine ? 'Your turn' : `Your turn — putting for ${cur.name}, who's away`;
 			else if (who === null) text = `${cur.name}'s turn — waiting for them to come back…`;
-			else if (who !== cur.uid) text = `${cur.name}'s turn — ${roster.find((r) => r.uid === who)?.name || 'someone'} is putting for them`;
-			else text = mine ? 'Your turn' : `${cur.name}'s turn`;
+			else if (who !== cur.seat) text = `${cur.name}'s turn — ${roster.find((r) => r.seat === who)?.name || 'someone'} is putting for them`;
+			else if (mine && !this.isPrimaryTab()) text = 'Your turn — you’re playing in another tab';
+			else if (mine) text = 'Your turn';
+			else text = `${cur.name}'s turn`;
 		}
 		if (this.role === 'watch') text = 'Watching — ' + text;
 		if (text !== this.statusText) {
@@ -509,8 +558,8 @@ export class NetMatch {
 			}
 		} else if (!this.isActing && !this.player && !g.inPlay) {
 			const who = this.authorityFor(g.curPlayerIdx);
-			if (!who || who === this.uid) return;
-			const peer = this.presentPeers().find((p) => (p.by || p.presence.uid) === who && p.presence.aim);
+			if (!who || who === this.seat) return;
+			const peer = this.presentPeers().find((p) => this.peerSeat(p) === who && p.presence.aim);
 			const aim = peer && peer.presence.aim;
 			if (!aim || aim.p !== g.curPlayer().id() || aim.h !== g.currentHole()) return;
 			const b = g.curBall();
@@ -599,7 +648,7 @@ export async function askNameColor(defaults, title = 'Join Online Game') {
 
 // Waiting room: resolves 'start' once the game begins, or null if left.
 export function waitingRoom(net, courseInfo) {
-	const isHost = () => net.data && net.data.host === net.uid;
+	const isHost = () => net.isHost();
 	const list = h('div', { class: 'klist netplayers', 'aria-label': 'Players' });
 	const status = h('p', { class: 'note' });
 	let startBtn = null;
@@ -607,7 +656,7 @@ export function waitingRoom(net, courseInfo) {
 		const players = assignColors(net.lobbyPlayers());
 		list.replaceChildren(...players.map((p, i) => h('div', { class: 'li' },
 			h('span', { class: 'ballswatch', style: { background: colorCss(parseColor(p.color) || Qt.white) } }),
-			h('span', { text: p.name + (p.uid === net.uid ? ' (you)' : '') + (p.uid === net.data?.host ? ' — host' : '') }),
+			h('span', { text: p.name + (p.seat === net.seat ? ' (you)' : '') + (p.seat === net.hostSeat() ? ' — host' : '') }),
 			i >= MAX_PLAYERS ? h('span', { class: 'sub', text: ' (watching: game is full)' }) : null)));
 		if (!players.length) list.append(h('div', { class: 'li muted', text: 'Connecting…' }));
 		if (startBtn) startBtn.disabled = !isHost() || !players.length;

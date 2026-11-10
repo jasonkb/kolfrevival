@@ -934,6 +934,7 @@ class Kolf {
 	async enterMatch(mid, role, me) {
 		if (this.game) return;
 		const net = new NetMatch(this, mid, role, me);
+		this.lobbyNet = net; // the match being joined, before its game starts
 		this.statusMsg.textContent = 'Connecting…';
 		const ok = await net.connect();
 		this.statusMsg.textContent = '';
