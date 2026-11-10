@@ -1,0 +1,36 @@
+import { launch } from './launch.mjs';
+const S = process.argv[2];
+const b = await launch();
+const p = await b.newPage({ viewport: { width: 1100, height: 950 } });
+const logs = [];
+p.on('console', (m) => logs.push(`[${m.type()}] ${m.text()}`));
+p.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}\n${e.stack}`));
+await p.goto('http://localhost:8642/');
+await p.waitForTimeout(800);
+await p.click('text=New Game...');
+await p.waitForTimeout(300);
+await p.click('.kdialog button.default');
+await p.waitForTimeout(800);
+// close "who starts" etc dialogs if any
+const info = await p.evaluate(() => { const g = window.kolf.game; const b = g.curBall(); const cup = g.items.find((i) => i.typeName() === 'cup'); return { bx: b.x(), by: b.y(), cx: cup.x(), cy: cup.y(), zoom: window.kolf.view.zoom }; });
+console.log(info);
+const box = await p.locator('canvas.kolf').boundingBox();
+const z = info.zoom;
+const toPage = (x, y) => [box.x + (x + 10) * z, box.y + (y + 10) * z];
+// aim: mouse on opposite side of the cup
+const dx = info.cx - info.bx, dy = info.cy - info.by, len = Math.hypot(dx, dy);
+const [mx, my] = toPage(info.bx - dx / len * 40, info.by - dy / len * 40);
+await p.mouse.move(mx, my);
+await p.waitForTimeout(100);
+await p.screenshot({ path: S + '/p1.png' });
+await p.mouse.down();
+await p.waitForTimeout(700);
+await p.screenshot({ path: S + '/p2.png' });
+await p.mouse.up();
+await p.waitForTimeout(500);
+await p.screenshot({ path: S + '/p3.png' });
+await p.waitForTimeout(4000);
+await p.screenshot({ path: S + '/p4.png' });
+console.log(await p.evaluate(() => { const g = window.kolf.game; const b = g.curBall(); return { bx: b.x(), by: b.y(), state: b.curState(), inPlay: g.inPlay, status: document.querySelector('.statusbar .msg').textContent, score: g.players.map(p => p.scores()) }; }));
+console.log(logs.join('\n'));
+await b.close();

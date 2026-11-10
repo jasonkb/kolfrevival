@@ -54,8 +54,11 @@ export class QCanvas {
 	}
 
 	// Chunk rectangle of an item (clipped to canvas), or null.
-	chunkRect(item) {
-		if (!item.isVisible()) return null;
+	// QCanvasItem::chunks() is empty for invisible items, but
+	// QCanvasPolygonalItem::chunks() (non-rectangles) ignores visibility, so an
+	// invisible ball still sees what it overlaps when it asks.
+	chunkRect(item, asking = false) {
+		if (!item.isVisible() && !(asking && item.isPolygonal && !item.isRect)) return null;
 		const br = item.boundingRect();
 		let x0 = Math.max(br.x, 0), y0 = Math.max(br.y, 0);
 		let x1 = Math.min(br.x + br.w - 1, this.w - 1), y1 = Math.min(br.y + br.h - 1, this.h - 1);
@@ -65,7 +68,7 @@ export class QCanvas {
 	}
 
 	collisionsOf(item, exact) {
-		const mine = this.chunkRect(item);
+		const mine = this.chunkRect(item, true);
 		const result = [];
 		if (!mine) return result;
 		for (const g of this.items) {

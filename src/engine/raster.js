@@ -2,7 +2,7 @@
 // X11: no anti-aliasing for shapes, X11 polygon fill rules, flat-capped wide
 // lines, tiled pixmap brushes. Text is anti-aliased (KDE 3.5 used Xft).
 
-import { polygonRegion, linePolygon, bresenham, ti } from './geometry.js';
+import { polygonRegionFloat as polygonRegion, linePolygon, bresenham, ti } from './geometry.js';
 import { cssFont } from '../kolf/fonts.js';
 
 let textCanvas = null;
@@ -88,15 +88,27 @@ export class Raster {
 
 	fillAll(c) { this.u32.fill(this.pack(c)); }
 
+	// A copy of `tex` tiled over the whole buffer, origin (ox, oy). Cached.
+	_tiled(tex, ox = 0, oy = 0) {
+		const key = ox + ',' + oy + ',' + this.w + 'x' + this.h;
+		if (!tex._tiledCache) tex._tiledCache = new Map();
+		let t = tex._tiledCache.get(key);
+		if (t) return t;
+		const { w, h } = this;
+		t = new Uint32Array(w * h);
+		const s = tex.u32 || (tex.u32 = new Uint32Array(tex.data.buffer, tex.data.byteOffset, tex.w * tex.h));
+		for (let y = 0; y < h; y++) {
+			const ty = (((y - oy) % tex.h) + tex.h) % tex.h;
+			const row = y * w;
+			for (let x = 0; x < w; x++) t[row + x] = s[ty * tex.w + ((((x - ox) % tex.w) + tex.w) % tex.w)] | 0xff000000;
+		}
+		tex._tiledCache.set(key, t);
+		return t;
+	}
+
 	// tile an image over the whole buffer (QCanvas background pixmap)
 	tileBackground(img) {
-		const { w, h } = this;
-		const s = new Uint32Array(img.data.buffer, img.data.byteOffset, img.w * img.h);
-		for (let y = 0; y < h; y++) {
-			const ty = y % img.h;
-			const row = y * w;
-			for (let x = 0; x < w; x++) this.u32[row + x] = s[ty * img.w + (x % img.w)] | 0xff000000;
-		}
+		this.u32.set(this._tiled(img));
 	}
 
 	_span(y, xa, xb, brush) {
@@ -106,15 +118,8 @@ export class Raster {
 		if (xb <= xa) return;
 		const row = y * this.w;
 		if (brush.tex) {
-			const t = brush.tex;
-			const s = t.u32 || (t.u32 = new Uint32Array(t.data.buffer, t.data.byteOffset, t.w * t.h));
-			const ox = brush.ox || 0, oy = brush.oy || 0;
-			const ty = (((y - oy) % t.h) + t.h) % t.h;
-			const base = ty * t.w;
-			for (let x = xa; x < xb; x++) {
-				const tx = (((x - ox) % t.w) + t.w) % t.w;
-				this.u32[row + x] = s[base + tx] | 0xff000000;
-			}
+			const t = this._tiled(brush.tex, brush.ox || 0, brush.oy || 0);
+			this.u32.set(t.subarray(row + xa, row + xb), row + xa);
 		} else {
 			const p = brush.packed ?? this.pack(brush);
 			this.u32.fill(p, row + xa, row + xb);
@@ -196,9 +201,51 @@ export class Raster {
 		}
 	}
 
+	// per-row runs of fully opaque pixels, cached on the image
+	_opaqueRuns(img) {
+		if (img._runs && img._runsFor === img.data) return img._runs;
+		const runs = new Array(img.h);
+		let anyTranslucent = false;
+		const s = img.data;
+		for (let y = 0; y < img.h; y++) {
+			const r = [];
+			let start = -1;
+			for (let x = 0; x <= img.w; x++) {
+				const a = x < img.w ? s[(y * img.w + x) * 4 + 3] : 0;
+				if (a === 255) { if (start < 0) start = x; }
+				else {
+					if (start >= 0) { r.push(start, x); start = -1; }
+					if (x < img.w && a > 0) anyTranslucent = true;
+				}
+			}
+			runs[y] = r;
+		}
+		img._runs = runs;
+		img._runsFor = img.data;
+		img._translucent = anyTranslucent;
+		img.u32 = new Uint32Array(img.data.buffer, img.data.byteOffset, img.w * img.h);
+		return runs;
+	}
+
 	// alpha-blended image draw; img = {w,h,data RGBA}
 	drawImage(img, x, y, alphaMul = 1) {
 		x = ti(x); y = ti(y);
+		if (alphaMul === 1) {
+			const runs = this._opaqueRuns(img);
+			if (!img._translucent) {
+				const cx0 = this._cx0(), cx1 = this._cx1(), cy0 = this._cy0(), cy1 = this._cy1();
+				const y0 = Math.max(y, cy0), y1 = Math.min(y + img.h, cy1);
+				for (let yy = y0; yy < y1; yy++) {
+					const r = runs[yy - y];
+					const srow = (yy - y) * img.w, drow = yy * this.w;
+					for (let k = 0; k < r.length; k += 2) {
+						const xa = Math.max(x + r[k], cx0), xb = Math.min(x + r[k + 1], cx1);
+						if (xb > xa) this.u32.set(img.u32.subarray(srow + xa - x, srow + xb - x), drow + xa);
+					}
+				}
+				return;
+			}
+		}
 		const d = this.data, s = img.data;
 		const x0 = Math.max(x, this._cx0()), y0 = Math.max(y, this._cy0());
 		const x1 = Math.min(x + img.w, this._cx1()), y1 = Math.min(y + img.h, this._cy1());

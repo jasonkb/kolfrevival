@@ -3,7 +3,7 @@
 import { QCanvasRectangle } from '../engine/qcanvas.js';
 import { parseColor, light, dark, Qt } from '../engine/qcolor.js';
 import { Vector } from '../engine/vector.js';
-import { makeEllipse, ti, polygonRegion, bresenham } from '../engine/geometry.js';
+import { makeEllipse, ti, polygonRegionFloat as polygonRegion, bresenham } from '../engine/geometry.js';
 import { gradient, intensity, blend, tiled, GradientType, copyImage } from '../engine/kimageeffect.js';
 import { fmtDouble } from '../engine/kconfig.js';
 import { CanvasItemMixin, Rtti } from './canvasitem.js';

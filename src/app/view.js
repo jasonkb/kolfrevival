@@ -1,0 +1,137 @@
+// QCanvasView equivalent: draws a KolfGame's canvas into an HTML canvas and
+// feeds mouse/touch/keyboard events back, in canvas coordinates.
+
+import { Raster } from '../engine/raster.js';
+import { getPixmap } from '../kolf/pixmaps.js';
+
+const MARGIN = 10;
+const BG = { r: 0xef, g: 0xef, b: 0xef };
+
+export function renderGameTo(raster, game) {
+	const bg = game.course.backgroundPixmap || getPixmap('grass');
+	raster.tileBackground(bg);
+	for (const item of game.drawList()) {
+		try { item.draw(raster); } catch (e) { if (!renderGameTo.warned) { console.error(e); renderGameTo.warned = true; } }
+	}
+}
+
+export class GameView {
+	constructor() {
+		this.canvas = document.createElement('canvas');
+		this.canvas.className = 'kolf';
+		this.canvas.tabIndex = 0;
+		this.canvas.width = 400 + MARGIN * 2;
+		this.canvas.height = 400 + MARGIN * 2;
+		this.canvas.setAttribute('aria-label', 'Kolf course');
+		this.ctx = this.canvas.getContext('2d', { alpha: false });
+		this.raster = new Raster(400, 400);
+		this.game = null;
+		this.zoom = 1;
+		this.pointerDown = false;
+		this.lastFrame = 0;
+		this._paintMargins();
+
+		const c = this.canvas;
+		c.addEventListener('contextmenu', (e) => e.preventDefault());
+		c.addEventListener('pointerdown', (e) => this._onDown(e));
+		c.addEventListener('pointermove', (e) => this._onMove(e));
+		c.addEventListener('pointerup', (e) => this._onUp(e));
+		c.addEventListener('pointercancel', (e) => this._onUp(e));
+		c.addEventListener('dblclick', (e) => {
+			if (!this.game) return;
+			const p = this._pos(e);
+			this.game.mouseDoubleClick({ ...p, button: e.button });
+		});
+		c.addEventListener('focus', () => { if (this.game) this.game.focused = true; });
+		c.addEventListener('blur', () => { if (this.game) this.game.focused = false; });
+	}
+
+	setGame(g) {
+		this.game = g;
+		if (g) g.focused = document.activeElement === this.canvas;
+	}
+
+	setZoom(z) {
+		this.zoom = z;
+		const w = (400 + MARGIN * 2) * z;
+		this.canvas.style.width = w + 'px';
+		this.canvas.style.height = w + 'px';
+	}
+
+	_paintMargins() {
+		this.ctx.fillStyle = `rgb(${BG.r},${BG.g},${BG.b})`;
+		this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+	}
+
+	_pos(e) {
+		const r = this.canvas.getBoundingClientRect();
+		const sx = this.canvas.width / r.width, sy = this.canvas.height / r.height;
+		return {
+			x: Math.floor((e.clientX - r.left) * sx) - MARGIN,
+			y: Math.floor((e.clientY - r.top) * sy) - MARGIN,
+		};
+	}
+
+	_onDown(e) {
+		if (!this.game) return;
+		if (this.onUserGesture) this.onUserGesture();
+		this.canvas.focus({ preventScroll: true });
+		const p = this._pos(e);
+		const button = e.pointerType === 'touch' || e.pointerType === 'pen' ? 0 : e.button;
+		this.pointerDown = true;
+		try { this.canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+		// touch has no hover: aim first, then press
+		if (e.pointerType !== 'mouse') this.game.mouseMove({ ...p, buttons: 0 });
+		this.game.mousePress({ ...p, button });
+		e.preventDefault();
+	}
+	_onMove(e) {
+		if (!this.game) return;
+		const p = this._pos(e);
+		this.game.mouseMove({ ...p, buttons: e.buttons });
+	}
+	_onUp(e) {
+		if (!this.game || !this.pointerDown) return;
+		this.pointerDown = false;
+		const p = this._pos(e);
+		const button = e.pointerType === 'touch' || e.pointerType === 'pen' ? 0 : e.button;
+		this.game.mouseRelease({ ...p, button });
+	}
+
+	render() {
+		const g = this.game;
+		if (!g) return;
+		renderGameTo(this.raster, g);
+		this.ctx.putImageData(this.raster.toImageData(), MARGIN, MARGIN);
+	}
+}
+
+// Render a hole of a course to a small PNG data URL (for previews/sharing).
+export async function renderThumbnail(KolfGame, Player, courseText, hole = 1, size = 200) {
+	const p = new Player();
+	p.setName('preview');
+	p.setId(1);
+	const g = new KolfGame([p], courseText, { filename: 'preview', host: {} });
+	g.setSound(false);
+	try {
+		await g.startFirstHole(hole);
+		g.pause();
+		g.hidePutter();
+		p.ball().setVisible(false);
+		g.whiteBall.setVisible(true);
+		const r = new Raster(400, 400);
+		renderGameTo(r, g);
+		const c = document.createElement('canvas');
+		c.width = 400; c.height = 400;
+		c.getContext('2d').putImageData(r.toImageData(), 0, 0);
+		const t = document.createElement('canvas');
+		t.width = size; t.height = size;
+		const tc = t.getContext('2d');
+		tc.imageSmoothingEnabled = true;
+		tc.imageSmoothingQuality = 'high';
+		tc.drawImage(c, 0, 0, size, size);
+		return t.toDataURL('image/png');
+	} finally {
+		g.destroy();
+	}
+}

@@ -1,0 +1,30 @@
+// Bundle Kolf into a single self-contained HTML page: dist/kolf.html
+// (also used as the claude.ai Artifact source).
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import * as esbuild from 'esbuild';
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+execFileSync('node', [path.join(root, 'tools/gen-assets.mjs')], { stdio: 'inherit' });
+const res = await esbuild.build({
+	entryPoints: [path.join(root, 'src/app/main.js')],
+	bundle: true, format: 'iife', minify: true, write: false, target: ['es2020'], legalComments: 'none',
+});
+const js = res.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+const css = fs.readFileSync(path.join(root, 'src/app/style.css'), 'utf8');
+const html = `<title>Kolf</title>
+<style>${css}</style>
+<!--
+  Kolf 1.1.1 (KDE 3.5) — browser edition.
+  (c) 2002-2005 Jason Katz-Brown and the Kolf authors. GNU GPL v2 or later.
+  Original courses, graphics and sounds from KDE 3.5 kdegames; Crystal SVG icons (LGPL).
+  Source: kolfrevival (faithful JavaScript port of kdegames/kolf).
+-->
+<div id="kolf"></div>
+<script>${js}</script>
+`;
+fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
+fs.writeFileSync(path.join(root, 'dist/kolf.html'), html);
+const full = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>${html}</body></html>`;
+fs.writeFileSync(path.join(root, 'dist/index.html'), full);
+console.log('dist/kolf.html', (html.length / 1024).toFixed(0) + ' KiB');

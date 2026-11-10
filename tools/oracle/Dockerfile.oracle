@@ -1,0 +1,9 @@
+FROM kolf-oracle-base
+RUN apt-get install -y -qq x11-xserver-utils >/dev/null 2>&1 || (apt-get -o Acquire::AllowInsecureRepositories=true update -qq && apt-get install -y -qq x11-xserver-utils)
+COPY tdekolf /src/tdekolf
+COPY oracle.cpp build.sh /src/
+RUN /src/build.sh
+# pre-answer modal dialogs (KComboBoxDialog hazard choice, "X will start off")
+RUN mkdir -p /tmp/.trinity/share/config && printf '[Notification Messages]\nhazardOptions=Drop Outside of Hazard\nnewHole=false\n' > /tmp/.trinity/share/config/kolforaclerc && cp /tmp/.trinity/share/config/kolforaclerc /tmp/.trinity/share/config/tdeglobals_extra
+COPY regions.cpp /src/regions.cpp
+RUN g++ -O1 -o /usr/local/bin/regions /src/regions.cpp -I/usr/include/tqt $(pkg-config --cflags --libs tqt-mt)

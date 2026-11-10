@@ -38,7 +38,7 @@ export class Player {
 	scores() { return this.m_scores.slice(); }
 	setScores(s) { this.m_scores = s.slice(); }
 	score(hole) { return this.m_scores[hole - 1] ?? 0; }
-	lastScore() { return this.m_scores[this.m_scores.length - 1]; }
+	lastScore() { return this.m_scores.length ? this.m_scores[this.m_scores.length - 1] : 0; }
 	addStrokeToHole(hole) { this.m_scores[hole - 1] = (this.m_scores[hole - 1] ?? 0) + 1; }
 	setScoreForHole(score, hole) { this.m_scores[hole - 1] = score; }
 	subtractStrokeFromHole(hole) { this.m_scores[hole - 1]--; }

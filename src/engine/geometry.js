@@ -104,8 +104,8 @@ export function rectRegion(x, y, w, h) {
 	return { y0: y, rows, minX: x, maxX: x + w - 1 };
 }
 
-// Scan-convert a polygon with the X11 fill rule. winding=false is even-odd.
-export function polygonRegion(pts, winding = false) {
+// (old floating-point scan converter, kept for reference/tests)
+export function polygonRegionFloat(pts, winding = false) {
 	const n = pts.length >> 1;
 	if (n < 3) return EMPTY_REGION;
 	let ymin = Infinity, ymax = -Infinity;
@@ -241,4 +241,189 @@ export function bresenham(x0, y0, x1, y1, cb) {
 		if (e2 >= dy) { err += dy; x0 += sx; }
 		if (e2 <= dx) { err += dx; y0 += sy; }
 	}
+}
+
+// Exact port of Xlib's XPolygonRegion (libX11 PolyReg.c), which is what
+// QRegion(QPointArray) used on X11. Integer Bresenham edge walking.
+export function polygonRegion(pts, winding = false) {
+	const count = pts.length >> 1;
+	const X = (i) => pts[i * 2], Y = (i) => pts[i * 2 + 1];
+	// special case a rectangle
+	if (count === 4 &&
+		((Y(0) === Y(1) && X(1) === X(2) && Y(2) === Y(3) && X(3) === X(0)) ||
+		 (X(0) === X(1) && Y(1) === Y(2) && X(2) === X(3) && Y(3) === Y(0)))) {
+		// Qt's copy of this code uses QRect (inclusive right/bottom), so the
+		// region is one pixel wider and taller than Xlib's
+		const x1 = Math.min(X(0), X(2)), y1 = Math.min(Y(0), Y(2));
+		const x2 = Math.max(X(0), X(2)), y2 = Math.max(Y(0), Y(2));
+		return rectRegion(x1, y1, x2 - x1 + 1, y2 - y1 + 1);
+	}
+	if (count < 2) return EMPTY_REGION;
+
+	// CreateETandAET
+	const ET = []; // { scanline, edges: [] } sorted by scanline
+	let ymin = 2147483647, ymax = -2147483648;
+	let prev = count - 1;
+	for (let cur = 0; cur < count; cur++) {
+		let top, bottom, clockWise;
+		if (Y(prev) > Y(cur)) { bottom = prev; top = cur; clockWise = 0; }
+		else { bottom = cur; top = prev; clockWise = 1; }
+		if (Y(bottom) !== Y(top)) {
+			const e = { ymax: Y(bottom) - 1, clockWise, minor: 0, d: 0, m: 0, m1: 0, incr1: 0, incr2: 0 };
+			const dy = Y(bottom) - Y(top);
+			// BRESINITPGON
+			e.minor = X(top);
+			const dx = X(bottom) - e.minor;
+			if (dx < 0) {
+				e.m = Math.trunc(dx / dy);
+				e.m1 = e.m - 1;
+				e.incr1 = -2 * dx + 2 * dy * e.m1;
+				e.incr2 = -2 * dx + 2 * dy * e.m;
+				e.d = 2 * e.m * dy - 2 * dx - 2 * dy;
+			} else {
+				e.m = Math.trunc(dx / dy);
+				e.m1 = e.m + 1;
+				e.incr1 = 2 * dx - 2 * dy * e.m1;
+				e.incr2 = 2 * dx - 2 * dy * e.m;
+				e.d = -2 * e.m * dy + 2 * dx;
+			}
+			// InsertEdgeInET
+			const scan = Y(top);
+			let k = 0;
+			while (k < ET.length && ET[k].scanline < scan) k++;
+			if (k === ET.length || ET[k].scanline > scan) ET.splice(k, 0, { scanline: scan, edges: [] });
+			const list = ET[k].edges;
+			let j = 0;
+			while (j < list.length && list[j].minor < e.minor) j++;
+			list.splice(j, 0, e);
+			if (Y(prev) > ymax) ymax = Y(prev);
+			if (Y(prev) < ymin) ymin = Y(prev);
+		}
+		prev = cur;
+	}
+	if (!ET.length) return EMPTY_REGION;
+
+	const bresIncr = (e) => {
+		if (e.m1 > 0) {
+			if (e.d > 0) { e.minor += e.m1; e.d += e.incr1; }
+			else { e.minor += e.m; e.d += e.incr2; }
+		} else if (e.d >= 0) { e.minor += e.m1; e.d += e.incr1; }
+		else { e.minor += e.m; e.d += e.incr2; }
+	};
+	const loadAET = (aet, edges) => {
+		// merge-insert keeping sorted by minor (ties: new edge after existing smaller only)
+		let i = 0;
+		for (const e of edges) {
+			while (i < aet.length && aet[i].minor < e.minor) i++;
+			aet.splice(i, 0, e);
+			i++;
+		}
+	};
+	const insertionSort = (aet) => {
+		let changed = false;
+		for (let i = 1; i < aet.length; i++) {
+			const e = aet[i];
+			let j = i;
+			while (j > 0 && aet[j - 1].minor > e.minor) j--;
+			if (j !== i) {
+				aet.splice(i, 1);
+				aet.splice(j, 0, e);
+				changed = true;
+			}
+		}
+		return changed;
+	};
+	const computeWAET = (aet) => {
+		const w = [];
+		let inside = 1, isInside = 0;
+		for (const e of aet) {
+			if (e.clockWise) isInside++; else isInside--;
+			if ((!inside && !isInside) || (inside && isInside)) {
+				w.push(e);
+				inside = !inside ? 1 : 0;
+			}
+		}
+		return new Set(w);
+	};
+
+	const outPts = []; // x, y pairs in emission order
+
+	let aet = [];
+	let si = 0;
+	let wset = null;
+	let fixWAET = false;
+	for (let y = ymin; y < ymax; y++) {
+		if (si < ET.length && y === ET[si].scanline) {
+			loadAET(aet, ET[si].edges);
+			if (winding) wset = computeWAET(aet);
+			si++;
+		}
+		const xs = [];
+		const next = [];
+		for (const e of aet) {
+			if (!winding || wset.has(e)) xs.push(e.minor);
+			if (e.ymax === y) { fixWAET = true; continue; }
+			bresIncr(e);
+			next.push(e);
+		}
+		aet = next;
+		for (const x of xs) outPts.push(x, y);
+		if (winding) {
+			if (insertionSort(aet) || fixWAET) { wset = computeWAET(aet); fixWAET = false; }
+		} else insertionSort(aet);
+	}
+
+	// PtsToRegion, as copied into qregion_x11.cpp -- including its merge test
+	// `pts[1].x() == rects->right()`, which compares against an inclusive
+	// right edge and so widens some rows by a pixel.
+	const NUMPTSTOBUFFER = 200;
+	const rects = []; // [left, top, right(incl), bottom(incl)]
+	const npts = outPts.length >> 1;
+	for (let blockStart = 0; blockStart < npts; blockStart += NUMPTSTOBUFFER) {
+		const blockPts = Math.min(NUMPTSTOBUFFER, npts - blockStart);
+		let i = blockPts >> 1;
+		for (let p = blockStart; i--; p += 2) {
+			const x0 = outPts[p * 2], y0 = outPts[p * 2 + 1], x1 = outPts[p * 2 + 2], y1 = outPts[p * 2 + 3];
+			if (x0 === x1) continue;
+			const last = rects[rects.length - 1];
+			if (rects.length && x0 === last[0] && y0 === last[3] + 1 && x1 === last[2] &&
+				(rects.length === 1 || rects[rects.length - 2][1] !== last[1]) &&
+				(i && outPts[p * 2 + 5] > y1)) {
+				last[3] = y1;
+				continue;
+			}
+			rects.push([x0, y0, x1 - 1, y1]);
+		}
+	}
+	const rowsMap = new Map();
+	for (const [l, t, r, b] of rects) {
+		for (let y = t; y <= b; y++) {
+			let row = rowsMap.get(y);
+			if (!row) rowsMap.set(y, (row = []));
+			if (r >= l) row.push(l, r + 1);
+			else row.push(r + 1, l);
+		}
+	}
+	if (!rowsMap.size) return EMPTY_REGION;
+	const ys = [...rowsMap.keys()].sort((a, b) => a - b);
+	const y0 = ys[0], y1 = ys[ys.length - 1];
+	const rows = [];
+	let minX = Infinity, maxX = -Infinity;
+	for (let y = y0; y <= y1; y++) {
+		const r = rowsMap.get(y);
+		if (!r) { rows.push([]); continue; }
+		// sort + merge spans
+		const sp = [];
+		for (let k = 0; k < r.length; k += 2) sp.push([r[k], r[k + 1]]);
+		sp.sort((a, b) => a[0] - b[0]);
+		const out = [];
+		for (const [a, b] of sp) {
+			if (out.length && a <= out[out.length - 1]) out[out.length - 1] = Math.max(out[out.length - 1], b);
+			else out.push(a, b);
+		}
+		if (out[0] < minX) minX = out[0];
+		if (out[out.length - 1] - 1 > maxX) maxX = out[out.length - 1] - 1;
+		rows.push(out);
+	}
+	return { y0, rows, minX, maxX };
 }

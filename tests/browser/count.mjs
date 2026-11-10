@@ -1,0 +1,20 @@
+import { launch } from './launch.mjs';
+const b = await launch();
+const p = await b.newPage({ viewport: { width: 1100, height: 900 } });
+await p.goto('http://localhost:8642/');
+await p.waitForTimeout(1500);
+console.log(await p.evaluate(async () => {
+	const g = window.kolf.spacer;
+	const { Ball } = await import('/src/kolf/ball.js');
+	let cd = 0, mb = 0, depth = 0, maxDepth = 0;
+	const ocd = Ball.prototype.collisionDetect, omb = Ball.prototype.moveBy;
+	Ball.prototype.collisionDetect = function (...a) { cd++; depth++; maxDepth = Math.max(maxDepth, depth); try { return ocd.apply(this, a); } finally { depth--; } };
+	Ball.prototype.moveBy = function (...a) { mb++; return omb.apply(this, a); };
+	const t = performance.now();
+	g.clock.advanceTo(g.clock.now + 1000);
+	const el = performance.now() - t;
+	Ball.prototype.collisionDetect = ocd; Ball.prototype.moveBy = omb;
+	const b = g.curBall();
+	return { el, cd, mb, maxDepth, timers: g.clock.timers.length, x: b.x(), y: b.y(), vis: b.isVisible(), state: b.curState(), mag: b.curVector().magnitude(), balls: [...g.course.items].filter(i => i instanceof Ball).length };
+}));
+await b.close();
