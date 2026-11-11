@@ -4,6 +4,7 @@
   "description": "Kolf (KDE 3.5 era) miniature golf, faithfully revived for the browser",
   "scripts": {
     "test": "node tests/smoke.mjs && node tests/sounds.mjs && node tests/turns.mjs",
+    "test:physics": "node tests/physics.mjs 10",
     "build": "node tools/build.mjs",
     "dev": "node tools/serve.mjs",
     "site:dev": "node tools/build.mjs && wrangler dev",

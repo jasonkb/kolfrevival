@@ -117,6 +117,7 @@ export class KolfGame {
 		this.m_useMouse = true;
 		this.m_useAdvancedPutting = true;
 		this.m_sound = true;
+		this.newPhysics = false; // (browser) solid walls and round balls: see Ball.sweepSolids
 		this.m_ignoreEvents = false;
 		// (browser addition) the app turns this on: golf's turn order (farthest from the
 		// hole goes next) instead of round robin, and a ball knocked into a hazard by

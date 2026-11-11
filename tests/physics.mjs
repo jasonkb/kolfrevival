@@ -1,0 +1,243 @@
+// Solid walls and round balls (game.newPhysics) against Kolf's original physics.
+//
+//   node tests/physics.mjs [shotsPerHole]
+//
+// 1. Random shots on every hole of every built-in course. After every frame,
+//    every rolling ball is checked against every visible wall: it must not be
+//    inside it (closer than its radius plus the wall's half-thickness, less a
+//    pixel of slack), and its path that frame must not cross it (moving walls:
+//    see "squeezed" below). Kolf's
+//    physics breaks both, mostly in corners and windmills; the new physics
+//    should break neither.
+// 2. Balls hitting balls: head-on, a cut, and a glancing hit, checked against
+//    what billiard-ball physics says (direction along the line of centres,
+//    near-right-angle split, momentum conserved).
+import { newGame, runShot, shoot, BallState } from './sim.mjs';
+import { KolfGame, Player } from '../src/kolf/game.js';
+import { Rtti } from '../src/kolf/canvasitem.js';
+import { BALL_R } from '../src/kolf/ball.js';
+import { parseColor } from '../src/engine/qcolor.js';
+
+let fails = 0;
+const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+const PER_HOLE = Number(process.argv[2] || 6);
+const COURSES = ['Easy.kolf', 'Medium.kolf', 'Hard.kolf', 'Classic.kolf', 'ReallyEasy', 'Practice', 'Impossible', 'USApro'];
+
+function segDist(px, py, ax, ay, bx, by) {
+	const lx = bx - ax, ly = by - ay, l2 = lx * lx + ly * ly;
+	let k = l2 ? ((px - ax) * lx + (py - ay) * ly) / l2 : 0;
+	k = Math.max(0, Math.min(1, k));
+	return Math.hypot(px - ax - lx * k, py - ay - ly * k);
+}
+function crosses(ax, ay, bx, by, cx, cy, dx, dy) {
+	const o = (px, py, qx, qy, rx, ry) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
+	return o(ax, ay, bx, by, cx, cy) * o(ax, ay, bx, by, dx, dy) < 0 && o(cx, cy, dx, dy, ax, ay) * o(cx, cy, dx, dy, bx, by) < 0;
+}
+const wallR = (w) => Math.max(1, (w.pen ? w.pen().width : 3) / 2 - 0.5);
+
+// a small deterministic random
+let seed = 12345;
+const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+
+async function wallRun(newPhysics) {
+	seed = 12345;
+	const stats = { shots: 0, inside: 0, crossed: 0, squeezed: 0, worst: [], holes: 0 };
+	for (const course of COURSES) {
+		for (let hole = 1; hole <= 18; hole++) {
+			let g;
+			try { g = await newGame(course, 1, hole, {}); } catch { break; }
+			if (g.currentHole() !== hole || g.roundOver) { g.destroy?.(); break; }
+			stats.holes++;
+			g.newPhysics = newPhysics;
+			g.setSound(false);
+			const ball = g.players[0].ball();
+			let prev = null;
+			let badThisShot = false;
+			const lastSeen = new Map();
+			let frame = 0, squeezedAt = -99;
+			g.onTick = () => {
+				frame++;
+				if (!ball.isVisible() || ball.curState() === BallState.Holed) { prev = null; return; }
+				const x = ball.x(), y = ball.y();
+				for (const w of g.canvas().allItems()) {
+					if (w.rtti !== Rtti.Wall || !w.isVisible()) continue;
+					const sp = w.startPoint(), ep = w.endPoint();
+					const ax = sp.x + w.x(), ay = sp.y + w.y(), bx = ep.x + w.x(), by = ep.y + w.y();
+					const d = segDist(x, y, ax, ay, bx, by);
+					const moving = !!(w.xVelocity() || w.yVelocity() || (w.carrier && w.carrier.xVelocity && (w.carrier.xVelocity() || w.carrier.yVelocity())));
+					if (d < BALL_R + wallR(w) - 1 && moving) {
+						// a floater can pin a ball against a fixed wall in a gap narrower
+						// than the ball: there's no right answer, and the fixed wall wins
+						stats.squeezed++;
+						squeezedAt = frame;
+					} else if (d < BALL_R + wallR(w) - 1) {
+						stats.inside++;
+						badThisShot = true;
+						if (stats.worst.length < 6) stats.worst.push(`${course} #${hole}: inside a ${moving ? 'moving ' : ''}${w.constructor.name}${w.carrier ? ' of a ' + w.carrier.constructor.name : ''} by ${(BALL_R + wallR(w) - d).toFixed(1)} px at (${x.toFixed(1)}, ${y.toFixed(1)}) from (${prev ? prev.map((v) => v.toFixed(1)).join(', ') : '-'}), state ${ball.curState()}, wall (${ax},${ay})-(${bx},${by})`);
+					}
+					// a moving wall (a windmill's guard, a floater's side): through it if the
+					// path crosses both where it was last frame and where it is now
+					const was = lastSeen.get(w);
+					lastSeen.set(w, [ax, ay, bx, by]);
+					const through = moving ? !!(was && crosses(...was, prev?.[0], prev?.[1], x, y) && crosses(ax, ay, bx, by, prev?.[0], prev?.[1], x, y)) : crosses(ax, ay, bx, by, prev?.[0], prev?.[1], x, y);
+					// (once a floater has passed over a ball it pinned, the ball is on its far side)
+					if (prev && Math.hypot(x - prev[0], y - prev[1]) < 25 && through && !(moving && frame - squeezedAt <= 3)) {
+						stats.crossed++;
+						badThisShot = true;
+						if (stats.worst.length < 6) stats.worst.push(`${course} #${hole}: went through a ${w.constructor.name}${w.carrier ? ' of a ' + w.carrier.constructor.name : ''} from (${prev.map((v) => v.toFixed(1)).join(', ')}) to (${x.toFixed(1)}, ${y.toFixed(1)}), state ${ball.curState()}, wall (${ax},${ay})-(${bx},${by})`);
+					}
+				}
+				prev = [x, y];
+			};
+			for (let s = 0; s < PER_HOLE && !g.roundOver && g.currentHole() === hole; s++) {
+				prev = null;
+				badThisShot = false;
+				if (ball.curState() === BallState.Holed) break;
+				shoot(g, rnd() * Math.PI * 2, 20 + rnd() * 60);
+				await runShot(g, 40000);
+				stats.shots++;
+			}
+			g.onTick = null;
+			g.destroy?.();
+		}
+	}
+	return stats;
+}
+
+const classic = await wallRun(false);
+const solid = await wallRun(true);
+console.log(`Kolf's physics:  ${classic.shots} shots on ${classic.holes} holes, ${classic.inside} frames inside a wall, ${classic.crossed} crossings (and ${classic.squeezed} frames under a moving wall)`);
+for (const w of classic.worst) console.log('   ', w);
+console.log(`solid walls:     ${solid.shots} shots on ${solid.holes} holes, ${solid.inside} frames inside a wall, ${solid.crossed} crossings (and ${solid.squeezed} frames squeezed under a moving wall)`);
+for (const w of solid.worst) console.log('   ', w);
+ok(solid.crossed === 0, 'with solid walls, no ball ever goes through a wall');
+ok(solid.inside === 0, 'with solid walls, no ball ever ends a frame inside a wall');
+ok(classic.crossed + classic.inside > 0, 'Kolf’s physics does let balls into and through walls (what we fixed)');
+
+// ---- a box: shots into its corners
+{
+	const box = `[0-course@-50,-50]
+author=Test
+name=Box
+
+[1-ball@200,200]
+dummykey=true
+
+[1-cup@380,380|1]
+dummykey=true
+
+[1-hole@-50,-50|0]
+borderWalls=false
+hasFinalLoad=false
+maxstrokes=0
+par=3
+
+[1-wall@-50,-50|2]
+startPoint=120,120
+endPoint=280,120
+
+[1-wall@-50,-50|3]
+startPoint=280,120
+endPoint=280,280
+
+[1-wall@-50,-50|4]
+startPoint=280,280
+endPoint=120,280
+
+[1-wall@-50,-50|5]
+startPoint=120,280
+endPoint=120,120
+`;
+	for (const np of [false, true]) {
+		let escaped = 0, n = 0, insideFrames = 0;
+		for (let k = 0; k < 4 * 41; k++) {
+			const p = new Player(); p.setName('A'); p.setId(1); p.ball().setColor(parseColor('yellow'));
+			const g = new KolfGame([p], box, { filename: 'box', host: {} });
+			await g.startFirstHole(1);
+			g.newPhysics = np;
+			g.setSound(false);
+			const b = p.ball();
+			// aim at a corner, give or take a few degrees, hard
+			const corner = [[120, 120], [280, 120], [280, 280], [120, 280]][k % 4];
+			const ang = Math.atan2(-(corner[1] - 200), corner[0] - 200) + ((k >> 2) - 20) * 0.5 * Math.PI / 180;
+			const box4 = [[120, 120, 280, 120], [280, 120, 280, 280], [280, 280, 120, 280], [120, 280, 120, 120]];
+			g.onTick = () => {
+				if (!b.isVisible()) return;
+				if (box4.some(([ax, ay, bx, by]) => segDist(b.x(), b.y(), ax, ay, bx, by) < BALL_R + 1 - 1)) insideFrames++;
+			};
+			shoot(g, ang + Math.PI, 40 + ((k * 37) % 60));
+			await runShot(g, 60000);
+			n++;
+			if (b.x() < 120 || b.x() > 280 || b.y() < 120 || b.y() > 280) escaped++;
+			g.destroy?.();
+		}
+		console.log(`box corners, ${np ? 'solid walls' : 'Kolf’s physics'}: ${escaped} of ${n} hard shots into the corners escaped the box; ${insideFrames} frames inside its walls`);
+		if (np) ok(escaped === 0 && insideFrames === 0, 'no ball gets into or out through a box’s corners');
+	}
+}
+
+// ---- ball on ball
+async function collide(np, { offset, speed = 4 }) {
+	const course = `[0-course@-50,-50]
+author=Test
+name=Open
+
+[1-ball@100,200]
+dummykey=true
+
+[1-cup@380,380|1]
+dummykey=true
+
+[1-hole@-50,-50|0]
+borderWalls=false
+hasFinalLoad=false
+maxstrokes=0
+par=3
+`;
+	const ps = [1, 2].map((i) => { const p = new Player(); p.setName('P' + i); p.setId(i); p.ball().setColor(parseColor(i === 1 ? 'yellow' : 'blue')); return p; });
+	const g = new KolfGame(ps, course, { filename: 'open', host: {} });
+	await g.startFirstHole(1);
+	g.newPhysics = np;
+	g.setSound(false);
+	const [a, b] = ps.map((p) => p.ball());
+	b.setBeginningOfHole(false); b.setVisible(true);
+	b.setDoDetect(false); b.move(200, 200 + offset); b.setDoDetect(true);
+	b.setState(BallState.Stopped);
+	a.setDoDetect(false); a.move(100, 200); a.setDoDetect(true);
+	a.setVisible(true);
+	// roll A along +x at `speed` px per frame, no friction (to read the pure collision)
+	g.inPlay = true;
+	a.setState(BallState.Rolling);
+	a.setVelocity(speed, 0);
+	const fr = a.friction; a.friction = () => {}; b.friction = () => {};
+	let hitAt = null;
+	for (let i = 0; i < 400 && !hitAt; i++) {
+		g.clock.advanceTo(g.clock.now + 11);
+		if (b.xVelocity() || b.yVelocity()) hitAt = i;
+	}
+	const va = [a.xVelocity(), a.yVelocity()], vb = [b.xVelocity(), b.yVelocity()];
+	a.friction = fr;
+	g.destroy?.();
+	return { va, vb, hit: hitAt !== null };
+}
+const deg = (v) => Math.atan2(v[1], v[0]) * 180 / Math.PI;
+const mag = (v) => Math.hypot(v[0], v[1]);
+for (const np of [false, true]) {
+	const label = np ? 'round balls' : 'Kolf’s physics';
+	const head = await collide(np, { offset: 0.001 });
+	const cut = await collide(np, { offset: 3.5 }); // half a ball: a 30° cut
+	const thin = await collide(np, { offset: 6 });
+	const show = (r) => r.hit ? `A ${mag(r.va).toFixed(2)} @ ${deg(r.va).toFixed(0)}°, B ${mag(r.vb).toFixed(2)} @ ${deg(r.vb).toFixed(0)}°` : 'no contact';
+	console.log(`${label}: head-on ${show(head)} | half-ball ${show(cut)} | thin ${show(thin)}`);
+	if (!np) continue;
+	ok(head.hit && mag(head.vb) > 3.6 && mag(head.va) < 0.4 && Math.abs(deg(head.vb)) < 2, 'head-on: the struck ball takes nearly all the speed, straight on');
+	// the struck ball leaves along the line of centres: for an offset o, at asin(o / 7) below the line
+	const want = (o) => Math.asin(o / (2 * BALL_R)) * 180 / Math.PI; // (canvas y points down)
+	ok(cut.hit && Math.abs(deg(cut.vb) - want(3.5)) < 3, `half-ball hit: the struck ball leaves along the line of centres (${deg(cut.vb).toFixed(1)}°, expected ${want(3.5).toFixed(1)}°)`);
+	ok(thin.hit && Math.abs(deg(thin.vb) - want(6)) < 3, `thin hit: likewise (${deg(thin.vb).toFixed(1)}°, expected ${want(6).toFixed(1)}°)`);
+	const split = Math.abs(deg(cut.va) - deg(cut.vb));
+	ok(split > 80 && split < 100, `the two balls part at nearly a right angle, as billiard balls do (${split.toFixed(0)}°)`);
+	const px = cut.va[0] + cut.vb[0], py = cut.va[1] + cut.vb[1];
+	ok(Math.abs(px - 4) < 0.05 && Math.abs(py) < 0.05, `momentum is conserved (${px.toFixed(3)}, ${py.toFixed(3)})`);
+}
+process.exit(fails ? 1 : 0);

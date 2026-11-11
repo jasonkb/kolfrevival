@@ -348,6 +348,7 @@ class Kolf {
 		this.game = game;
 		game.setStrict(this.competition);
 		game.golfRules = true; // farthest from the hole putts next; knocked-in balls are replaced
+		game.newPhysics = true; // walls are solid (corners too) and balls collide as discs
 		this.view.setGame(game);
 
 		game.on('newHole', (par) => this.scoreboard.newHole(par));

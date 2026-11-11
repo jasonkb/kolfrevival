@@ -14,6 +14,7 @@ npm install          # dev tools only (esbuild, playwright-core)
 npm run dev          # http://localhost:8642/
 npm run build        # dist/kolf.html — one self-contained page (also the claude.ai Artifact)
 npm test             # headless smoke test: every hole of every bundled course
+npm run test:physics # solid walls and round balls vs Kolf's physics (a few minutes)
 ```
 
 Add `?mockdb` to the URL (`?mockdb&uid=u_alice`) to try course sharing and global
@@ -114,6 +115,23 @@ Two kinds of residual difference are inherent rather than porting bugs:
   player already out of the hole after every later shot, and also said "sorry" to someone who
   holed out on their last stroke.
 - The last ball into the cup lies on top. Kolf stacked balls in the cup by score.
+- **Solid walls and round balls** (`game.newPhysics`, on in the app; the engine defaults to
+  Kolf's physics, which the oracle comparison above checks). Kolf bounced a ball off a wall by
+  mirroring its direction whenever the two overlapped in a frame, never moved it back out,
+  and then ignored that wall for a few frames; in corners and windmills a ball could meet the
+  next wall during that pause, or overlap two at once, and skip through or ride on top. Now
+  each frame's path is swept against every wall as a solid segment with round ends: the ball
+  stops where it first touches, bounces off the true surface (a wall end's own round normal at
+  a corner), keeping the speed along the wall and 1/1.2 of the speed into it, and goes on for
+  the rest of the frame. A moving wall (windmill guard, floater) bounces the ball with its own
+  speed added, but never shoves it through a fixed wall; a ball crushed between the two stops.
+  Balls meet as discs at the instant they touch and trade momentum along the line between
+  their centres (restitution 0.9): the struck ball leaves along that line and the two part at
+  nearly a right angle, as billiard balls do. Kolf moved the striking ball back along its own
+  path and used rounded positions, so a half-ball hit sent the struck ball off at -18° instead
+  of +30°, and thin hits didn't connect at all. `tests/physics.mjs` plays about 950 random shots
+  over every hole of every built-in course and checks every frame: Kolf's physics leaves a ball
+  inside a wall in 500 to 800 frames and lets it through about 90 times; the new physics, none.
 - The editor has **Undo Edit** and **Redo Edit** (Hole menu, the arrows above "Add object",
   Ctrl+Z and Ctrl+Shift+Z / Ctrl+Y while editing). Each step (a drag, an added or deleted
   object, Clear Hole, a change in the settings panel) leaves a snapshot of the hole, the

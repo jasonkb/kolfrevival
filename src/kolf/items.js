@@ -143,6 +143,8 @@ export class Bridge extends CanvasItemMixin(QCanvasRectangle) {
 		this.leftWall.setAlwaysShow(true);
 		this.rightWall = new Wall(canvas);
 		this.rightWall.setAlwaysShow(true);
+		// (browser) a bridge's walls move with it (floaters): see Ball.sweepSolids
+		for (const w of [this.topWall, this.botWall, this.leftWall, this.rightWall]) w.carrier = this;
 
 		this.setWallZ(this.z() + 0.01);
 		this.setWallColor(color);
