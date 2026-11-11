@@ -13,7 +13,8 @@ await p.click('.treelist .nav .li:nth-child(2)');
 await p.click('.klist .li:has-text("Create New")');
 await p.click('.kdialog button.default');
 await p.waitForTimeout(600);
-await p.keyboard.press('Control+e');
+// Create New starts ready to edit (since 1b2f916)
+if (!(await p.evaluate(() => window.kolf.game.isEditing()))) await p.keyboard.press('Control+e');
 await p.waitForTimeout(300);
 await p.screenshot({ path: S + '/e1.png' });
 for (const name of ['Slope', 'Puddle', 'Wall', 'Windmill', 'Sign', 'Bumper']) {

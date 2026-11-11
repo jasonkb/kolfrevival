@@ -9,6 +9,14 @@ import { CanvasItemMixin, Rtti } from './canvasitem.js';
 import { appFont } from './fonts.js';
 
 export const BallState = { Rolling: 0, Stopped: 1, Holed: 2 };
+
+// Balls at rest sit at z 1000; each ball that drops in goes just above every
+// ball dropped in before it.
+let holedSeq = 0;
+export function raiseAboveHoled(ball) {
+	holedSeq = (holedSeq + 1) % 50000;
+	ball.setZ(1001 + holedSeq * 0.001);
+}
 const INT_MAX = 2147483647;
 
 // Lines::ccw / intersects, as written by Charles Samuels
@@ -64,6 +72,8 @@ export class Ball extends CanvasItemMixin(QCanvasEllipse) {
 	currentState() { return this.state; }
 	curState() { return this.state; }
 	setState(newState) {
+		// (browser) the latest ball into the cup lies on top of the ones already there
+		if (newState === BallState.Holed && this.state !== BallState.Holed) raiseAboveHoled(this);
 		this.state = newState;
 		if (this.state === BallState.Stopped) this.setZ(1000);
 		else this.setBeginningOfHole(false);

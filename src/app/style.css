@@ -415,3 +415,39 @@ label.print-row { display: flex; align-items: center; gap: 6px; }
 .netplayers { min-height: 90px; }
 .netplayers .li { display: flex; align-items: center; gap: 6px; }
 .ballswatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #000; flex: none; }
+
+/* waiting room: your own ball swatch is a color picker */
+.ballswatch.mine { position: relative; width: 14px; height: 14px; cursor: pointer; overflow: hidden; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #5d6c80; margin: 0 2px; }
+.ballswatch.mine input { position: absolute; inset: -4px; opacity: 0; width: 24px; height: 24px; cursor: pointer; padding: 0; border: 0; }
+.note.warn { color: #a3261d; }
+.note:empty { display: none; }
+
+/* New Game: on this computer, or online */
+.newgame { display: flex; flex-direction: column; gap: 8px; }
+.playmode { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0 2px 6px; border-bottom: 1px solid #c8c8c8; }
+.playmode .badge { color: #2a6b12; font-weight: bold; }
+.treelist .pane { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; }
+.treelist .pane[hidden] { display: none !important; }
+.players-scroller.me { flex: none; min-height: 0; }
+.netlobby h4 { margin: 4px 0 0; font-size: 12px; }
+.netlobby .klist.netlist { height: auto; min-height: 64px; max-height: 150px; flex: none; }
+.netrow .nr-sub .ballswatch { margin-right: 2px; vertical-align: -1px; }
+.netrow.done { color: #888; }
+.hostrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.newgame .note { color: #555; font-size: 11px; margin: 2px 0 0; }
+
+/* the turn cue is drawn over the course */
+.course-frame { position: relative; line-height: 0; }
+canvas.turncue { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* touch screens: aim on the course, putt with the button */
+.puttbar { display: flex; justify-content: center; align-items: stretch; gap: 10px; padding: 2px 6px 8px; }
+.puttbar[hidden] { display: none; }
+.puttbar .kbtn { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.puttbar .puttbtn { min-width: 170px; min-height: 52px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 22px; }
+.puttbtn .putt-label { font-size: 16px; font-weight: bold; }
+.puttbtn .putt-hint { font-size: 11px; color: #555; }
+.puttbtn .putt-hint:empty { display: none; }
+.puttbtn.pulling { background: linear-gradient(#ffe9a8, #f2c54b); border-color: #9a7a1a; }
+.puttbar .nudge { width: 52px; min-height: 52px; border-radius: 26px; font-size: 22px; padding: 0; justify-content: center; }
+.puttbar .kbtn:disabled .putt-hint { color: #aaa; }

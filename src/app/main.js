@@ -10,14 +10,16 @@ import { buildPdf, drawPage, printWithBrowser, defaultPaper, defaultTitle, paper
 import { Raster } from '../engine/raster.js';
 import { ShotRecorder, tagItems } from '../kolf/netstate.js';
 import { FramePlayer } from './replay.js';
-import { NetMatch, playOnlineDialog, askNameColor, waitingRoom, createMatch, lastMatchId } from './net.js';
+import { NetMatch, waitingRoom, createMatch, lastMatchId, STALE_GAME_MS } from './net.js';
 import { ScoreBoard } from './scoreboard.js';
 import { Editor } from './editor.js';
 import { newGameDialog, showHighScores, pickSavedGame, aboutKolf, aboutKDE, handbook, showPlugins, importCourseFiles, validateCourseText } from './dialogs.js';
 import { courseText, infoFor, isReadOnlyRef, scoreKeyFor, invalidateInfo } from './catalog.js';
 import { getSettings, setSetting, putLocalCourse, newLocalId, getLocalCourse, putSavedGame, addLocalScore } from './storage.js';
 import { initOnline, isOnline, canShare, shareCourse, unshareCourse, submitScores, onlineState, onlineWhere } from './online.js';
-import { unlockAudio, playSound } from './sound.js';
+import { unlockAudio, playSound, playTurnChime } from './sound.js';
+import { TurnCue } from './turncue.js';
+import { PuttBar } from './puttbar.js';
 import { registerPixmap } from '../kolf/pixmaps.js';
 import { setTextMeasurer } from '../engine/qcanvas.js';
 import { measureTextPx } from '../engine/raster.js';
@@ -62,6 +64,7 @@ class Kolf {
 
 		this.view = new GameView();
 		this.view.onUserGesture = () => unlockAudio();
+		this.view.canvas.addEventListener('pointerdown', () => { if (this.turnCue) this.turnCue.dismiss(); }, true);
 		this.view.canvas.addEventListener('pointerdown', (e) => { if (this.replayer) { e.stopImmediatePropagation(); this.stopReplay(); } }, true);
 
 		this.initGUI();
@@ -198,8 +201,12 @@ class Kolf {
 		this.statusMsg = h('span', { class: 'msg', role: 'status', 'aria-live': 'polite' });
 		this.onlineEl = h('span', { class: 'online', title: '' });
 		this.statusbar = h('div', { class: 'statusbar' }, this.statusMsg, this.onlineEl, h('span', { class: 'grip' }));
-		const holder = h('div', { class: 'game-holder' }, this.view.canvas);
-		this.central = h('div', { class: 'central' }, holder, this.lower);
+		this.turnCue = this.turnCue || new TurnCue(this.view.canvas);
+		const holder = h('div', { class: 'game-holder' }, h('div', { class: 'course-frame' }, this.view.canvas, this.turnCue.canvas));
+		this.puttBar = this.puttBar || new PuttBar(this);
+		this.view.aimOnly = () => this.puttBar.aimOnly;
+		this.view.onTouch = () => this.puttBar.noticeTouch();
+		this.central = h('div', { class: 'central' }, holder, this.puttBar.el, this.lower);
 		this.kwin = h('div', { class: 'kwin' }, titlebar,
 			h('div', { class: 'kwin-body' }, this.menubar.el, this.toolbar.el, this.central, this.statusbar));
 		this.root.replaceChildren(h('div', { class: 'desktop' }, this.kwin));
@@ -248,6 +255,8 @@ class Kolf {
 				if (this.replayer) this.replayer.tick(dt);
 				if (this.net && g === this.game) this.net.frame(dt);
 				this.view.render();
+				if (this.turnCue) this.turnCue.update(this);
+				if (this.puttBar) this.puttBar.update();
 			}
 			requestAnimationFrame(frame);
 		};
@@ -257,6 +266,7 @@ class Kolf {
 	// ------------------------------------------------------------ keyboard
 	onKeyDown(e) {
 		if (isDialogOpen()) return;
+		if (this.turnCue) this.turnCue.dismiss();
 		if (e.key === 'Escape' && document.querySelector('.popup')) { closeAllPopups(); return; }
 		if (this.replayer && (e.key === 'Escape' || e.key === ' ')) { e.preventDefault(); this.stopReplay(); return; }
 		const t = e.target;
@@ -345,9 +355,16 @@ class Kolf {
 		game.on('ballReplaced', (p) => {
 			const text = `${p.name()}'s ball was knocked into a hazard, so it goes back where it was — no penalty.`;
 			toast(text, 4000);
-			if (this.net && this.game === game) this.net.pendingNote = text; // the others see it too
+			if (this.net && this.game === game) this.net.pendingNote = this.net.pendingNote ? this.net.pendingNote + ' ' + text : text; // the others see it too
 		});
-		game.on('maxStrokesReached', (name) => sorry(`${name}'s score has reached the maximum for this hole.`));
+		const maxText = (name) => `${name}'s score has reached the maximum for this hole.`;
+		game.on('maxStrokesReached', (name) => { if (!(this.net && this.game === game)) sorry(maxText(name)); });
+		// online, everyone hears it with the shot's result, and nobody is left with a box to close
+		game.on('maxStrokesHit', (name) => {
+			if (!(this.net && this.game === game)) return;
+			toast(maxText(name), 4000);
+			this.net.pendingNote = this.net.pendingNote ? this.net.pendingNote + ' ' + maxText(name) : maxText(name);
+		});
 		game.on('largestHole', (n) => this.updateHoleMenu(n));
 		game.on('titleChanged', (t) => this.titleChanged(t));
 		game.on('newStatusText', (t) => this.newStatusText(t));
@@ -415,6 +432,8 @@ class Kolf {
 	gameHost() {
 		return {
 			information: (text, caption, dsa) => {
+				// "X will start off.": the turn cue on the course says it now
+				if (caption === 'New Hole' && this.turnCue) return Promise.resolve();
 				const p = information(text, caption, dsa);
 				// "X will start off." goes stale once play moves on; remember it so it can close itself
 				if (caption === 'New Hole') {
@@ -431,11 +450,16 @@ class Kolf {
 		};
 	}
 
-	async newGame() {
+	// New Game and Play Online open the same dialog, on its local or online side.
+	async newGame(online = false) {
 		this.isTutorial = false;
 		unlockAudio();
-		const r = await newGameDialog({ enableCourses: true });
-		if (!r) return;
+		if (this.game) return;
+		const r = await newGameDialog({ enableCourses: true, online });
+		if (!r || this.game) return;
+		if (r.kind === 'host') return this.hostOnline(r);
+		if (r.kind === 'join') return this.enterMatch(r.id, 'player', r.me);
+		if (r.kind === 'rejoin' || r.kind === 'watch') return this.enterMatch(r.id, r.kind === 'rejoin' ? 'player' : 'watch', null);
 		let text = '';
 		let ref = null;
 		if (r.course && r.course.kind !== 'new') {
@@ -460,10 +484,12 @@ class Kolf {
 
 	async closeGame(initial = false) {
 		if (this.net && this.game && !this.gameOverShown && !initial) {
-			const ok = await questionYesNo('Leave this online game? The others can keep playing — after a few seconds they’ll putt for you — and you can rejoin from Game → Play Online.', 'Leave Online Game', '&Leave', '&Stay');
+			const last = this.net.data && this.net.data.status === 'playing' && !this.net.othersPlaying();
+			const ok = await questionYesNo(last ? 'Leave this online game? Nobody else is still here, so leaving ends the game for good.'
+				: 'Leave this online game? The others can keep playing — after a few seconds they’ll putt for you — and you can rejoin from Game → Play Online.', 'Leave Online Game', last ? '&End Game' : '&Leave', '&Stay');
 			if (!ok) return;
 		}
-		if (this.net) { this.net.leave(); this.net = null; }
+		if (this.net) { this.net.leave({ explicit: !initial && !this.gameOverShown }); this.net = null; }
 		this.stopReplay();
 		this.lastRec = null;
 		this.updateReplayAction();
@@ -924,29 +950,15 @@ class Kolf {
 	onRemoteShotStart() { this.closeStartOff(); }
 
 	// ------------------------------------------------------------ online play
-	async playOnline() {
-		unlockAudio();
-		if (this.game) return;
-		const c = await playOnlineDialog(this);
-		if (!c) return;
-		if (c.action === 'host') return this.hostOnline();
-		if (c.action === 'join') {
-			const p = (getSettings().players || [])[0] || {};
-			const me = await askNameColor({ name: p.name || 'Player 1', color: p.color || '#ff1493' });
-			if (!me) return;
-			return this.enterMatch(c.id, 'player', me);
-		}
-		return this.enterMatch(c.id, c.action === 'rejoin' ? 'player' : 'watch', null);
-	}
+	playOnline() { return this.newGame(true); }
 
-	async hostOnline() {
-		const r = await newGameDialog({ enableCourses: true, online: true });
-		if (!r || !r.course) return;
+	async hostOnline(r) {
+		if (!r.course) return;
 		const ref = r.course.ref;
 		const text = await courseText(ref).catch(() => null);
 		if (!text) { await errorBox('That course could not be loaded.'); return; }
 		const info = KolfGame.courseInfo(text);
-		const me = { name: r.players[0].name, color: colorName(r.players[0].color) };
+		const me = r.me;
 		let mid;
 		try {
 			mid = await createMatch({ course: { name: info.name, author: info.author, holes: info.holes, par: info.par, ref: /^(builtin|shared):/.test(ref) ? ref : null, text }, me });
@@ -964,9 +976,9 @@ class Kolf {
 		this.statusMsg.textContent = 'Connecting…';
 		const ok = await net.connect();
 		this.statusMsg.textContent = '';
-		if (!ok || !net.data || net.data.status === 'cancelled') {
+		if (!ok || !net.data || net.data.status === 'cancelled' || net.data.status === 'ended') {
 			await net.leave();
-			await errorBox('That game is no longer available.');
+			await errorBox(net.data && net.data.status === 'ended' ? 'That game has ended: everyone left.' : 'That game is no longer available.');
 			return;
 		}
 		if (net.data.status === 'lobby') {
@@ -997,15 +1009,30 @@ class Kolf {
 	}
 
 	async rebuildOnlineGame(net, st) {
-		const before = this.game;
 		await this.startNewGame({ players: this.rosterPlayers(net, st), competition: true, courseRef: net.data.course.ref || null, text: net.data.course.text, firstHole: st.hole, net });
-		if (before && !st.over && this.game) {
-			const cur = net.data.roster[st.cur];
-			if (cur) toast(`Hole ${st.hole}: ${cur.name} will start off.`, 2600);
+	}
+
+	// online: it's your turn now (the course shows it; this is for when you're not looking)
+	onMyTurn(net) {
+		if (net !== this.net || !this.game || this.game.roundOver) return;
+		if (net.lastShooterIsMe && net.appliedSeq) return; // you just shot and you're up again: you're already looking
+		if (this.soundAction.checked) playTurnChime();
+		try { if (navigator.vibrate) navigator.vibrate([25, 70, 25]); } catch { /* ignore */ }
+		if (document.hidden) {
+			document.title = '● Your turn — ' + document.title.replace(/^● Your turn — /, '');
+			const back = () => { if (!document.hidden) { this.titleChanged(this.title); document.removeEventListener('visibilitychange', back); } };
+			document.addEventListener('visibilitychange', back);
 		}
 	}
 
 	onlineGameOver() { this.gameOver(); }
+
+	// everyone else left (or this device was away until the server ended it)
+	async onlineGameEnded(net) {
+		if (this.net !== net) return;
+		await information('Everyone else left, so this online game has ended.', 'Online Game');
+		if (this.net === net) { this.gameOverShown = true; await this.closeGame(); }
+	}
 
 	async offerRejoin() {
 		const mid = lastMatchId();
@@ -1014,7 +1041,7 @@ class Kolf {
 		if (!st.db || !st.uid) return;
 		const snap = await st.db.doc(`matches/${mid}`).get().catch(() => null);
 		const d = snap && snap.exists ? snap.data() : null;
-		if (!d || d.status !== 'playing' || !Array.isArray(d.roster) || !d.roster.some((r) => r.uid === st.uid)) { try { localStorage.removeItem('kolf.netmatch'); } catch { /* ignore */ } return; }
+		if (!d || d.status !== 'playing' || !(Number(d.updated) > Date.now() - STALE_GAME_MS) || !Array.isArray(d.roster) || !d.roster.some((r) => r.uid === st.uid)) { try { localStorage.removeItem('kolf.netmatch'); } catch { /* ignore */ } return; }
 		const name = String(d.course?.name || 'a course').slice(0, 80);
 		if (this.game || isDialogOpen()) return;
 		const yes = await questionYesNo(`You’re in an online game of ${name}. Rejoin it?`, 'Online Game', '&Rejoin', '&Not Now');

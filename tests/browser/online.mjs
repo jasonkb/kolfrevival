@@ -72,13 +72,15 @@ changeEvery=50
 height=40
 width=50
 `;
+// MAX=2: every hole's stroke limit, so players keep hitting it
+const COURSE_TEXT = process.env.MAX ? NET_TEST.replace(/maxstrokes=\d+/g, 'maxstrokes=' + process.env.MAX) : NET_TEST;
 await ctx.addInitScript((text) => {
 	if (location.search.includes('fresh')) {
 		localStorage.removeItem('kolf.mockdb');
 		localStorage.removeItem('kolf.netmatch');
 		localStorage.setItem('kolf.courses', JSON.stringify({ 'local:nettest': { id: 'local:nettest', text, name: 'Net Test', author: 'Test', holes: 3, par: 8, updated: Date.now() } }));
 	}
-}, NET_TEST);
+}, COURSE_TEXT);
 const errs = [];
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
 async function open(uid, extra = '') {
@@ -87,33 +89,42 @@ async function open(uid, extra = '') {
 	p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) errs.push(`[${uid}] ${m.text()}`); });
 	await p.goto(`${BASE}${uid}${extra}`);
 	await p.waitForTimeout(600);
+	await p.evaluate(() => { window.cues = []; window.kolf.turnCue.onCue = (c) => window.cues.push(c.text); });
 	return p;
 }
 const alice = await open(A_URL, '&fresh');
 const bob = await open(B_URL);
 
-// Alice hosts
+// Alice opens Play Online: nobody is hosting, so the New Game dialog's online
+// side is ready to host
 await alice.click('text=Play Online...');
-await alice.waitForSelector('.netlobby');
-await alice.click('.kdialog button:has-text("Host New Game")');
-await alice.waitForSelector('.kdialog .treelist');
-await alice.fill('.player-editor input.kedit', 'Alice');
+await alice.waitForFunction(() => { const l = document.querySelector('.netlobby .netlist'); return l && !/Looking for games/.test(l.textContent); });
+ok(await alice.evaluate(() => { const d = document.querySelector('.kdialog button.default'); return d && /Host Game/.test(d.textContent) && document.querySelector('.playmode input[type=radio]:checked')?.parentElement.textContent.includes('Online'); }), 'no open games: Play Online defaults to hosting one');
+await alice.fill('.netlobby .player-editor input.kedit', 'Alice');
 await alice.click('.treelist .nav .li:has-text("Course")');
 await alice.click(`.course-page .li:has-text("${COURSE === 'Practice' ? 'Slope Practice' : COURSE}")`);
-await alice.click('.kdialog button.default');
+await alice.click('.kdialog button:has-text("Host Game")');
 await alice.waitForSelector('.netwaitdlg');
 
-// Bob finds it and joins
-await bob.click('text=Play Online...');
-await bob.waitForSelector('.netrow:has-text("Waiting for players")');
-await bob.click('.netrow:has-text("Waiting for players") >> nth=0');
-await bob.click('.kdialog button:has-text("Join")');
-await bob.waitForSelector('.player-editor input.kedit');
-await bob.fill('.player-editor input.kedit', 'Bob');
-await bob.click('.kdialog button.default');
+// Bob opens New Game, switches to Online, finds Alice's game already chosen, and joins
+await bob.click('text=New Game...');
+await bob.click('.playmode label:has-text("Online")');
+await bob.waitForSelector('.netrow.sel:has-text("Waiting for players")');
+ok(await bob.evaluate(() => /Join/.test(document.querySelector('.kdialog button.default')?.textContent || '')), 'an open game is chosen for Bob, and Join is the default');
+ok(await bob.evaluate(() => /1 open/.test(document.querySelector('.playmode').textContent)), 'the Online choice says a game is open');
+await bob.fill('.netlobby .player-editor input.kedit', 'Bob');
+await bob.press('.netlobby .player-editor input.kedit', 'Enter');
 await bob.waitForSelector('.netwaitdlg');
 await alice.waitForFunction(() => document.querySelectorAll('.netplayers .li').length === 2, null, { timeout: 8000 });
 await alice.screenshot({ path: S + '/waiting.png' });
+{
+	// both pages share one browser, so Bob's Kolf remembered Alice's pink: he must get another color
+	const cols = await alice.evaluate(() => [...document.querySelectorAll('.netplayers .ballswatch')].map((e) => getComputedStyle(e).backgroundColor));
+	const { colorDistance } = await import('../../src/app/colors.js');
+	const hexOf = (rgb) => '#' + rgb.match(/\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
+	const d = colorDistance(hexOf(cols[0]), hexOf(cols[1]));
+	ok(d >= 20, `Bob’s ball doesn’t look like Alice’s (${cols.join(' vs ')}, ΔE ${d.toFixed(1)})`);
+}
 ok(true, 'Bob appears in Alice’s waiting room');
 const hosts = await Promise.all([alice, bob].map((p) => p.evaluate(() => window.kolf.lobbyNet.isHost())));
 ok(hosts[0] && !hosts[1], 'only Alice’s Kolf is the host ' + JSON.stringify(hosts));
@@ -128,7 +139,8 @@ await bob.waitForFunction(() => window.kolf.game && window.kolf.net, null, { tim
 const names = await Promise.all([alice, bob].map((p) => p.evaluate(() => window.kolf.game.players.map((x) => x.name()))));
 ok(names.every((n) => JSON.stringify(n) === '["Alice","Bob"]'), 'both Kolfs start the same game ' + JSON.stringify(names));
 
-let hazards = 0, staleBoxes = 0, expectAuto = 0, closedEarlier = 0;
+let hazards = 0, staleBoxes = 0;
+const bobCues = [];
 // press the default button of the topmost dialog, like a person would
 const clickTop = (p) => p.evaluate(() => { const o = [...document.querySelectorAll('.overlay')].pop(); const b = o && o.querySelector('button.default'); if (b) b.click(); return !!b; });
 const dismissAll = async (p) => { for (let i = 0; i < 5 && await p.evaluate(() => !!document.querySelector('.overlay')); i++) await clickTop(p); };
@@ -192,15 +204,7 @@ while (guard++ < 400) {
 	const actor = pages.find((_, i) => states[i].acting);
 	if (!actor) { await alice.waitForTimeout(150); continue; }
 	const other = actor === alice ? bob2 : alice;
-	const stale = await actor.evaluate(() => {
-		const d = [...document.querySelectorAll('.kdialog')].find((k) => /will start off/.test(k.textContent));
-		if (!d) return null;
-		const cur = window.kolf.game.curPlayer();
-		return cur.ball().beginningOfHole() && d.textContent.includes(cur.name() + ' will start off') ? null : d.textContent;
-	});
-	if (stale) staleBoxes++;
-	// a "will start off" box still open on the waiting Kolf should close itself when this shot starts
-	if (await other.evaluate(() => [...document.querySelectorAll('.kdialog')].some((k) => /will start off/.test(k.textContent)))) expectAuto++;
+	if (await pages[0].evaluate(() => [...document.querySelectorAll('.kdialog')].some((k) => /will start off/.test(k.textContent)))) staleBoxes++;
 	await dismissAll(actor);
 	// aim at the cup
 	const aimDeg = await actor.evaluate(() => {
@@ -213,7 +217,7 @@ while (guard++ < 400) {
 	await shootFrom(actor, other, aimDeg, Math.min(55, 8 + dist / 5), false);
 	shots++;
 	const s1 = await info(alice), s2 = await info(bob2);
-	if (process.env.VERBOSE) console.log('shot', shots, 'hole', s1.hole, 'cur', s1.cur, 'scores', JSON.stringify(s1.scores), s1.status, '|', s2.status);
+	if (process.env.VERBOSE) console.log('shot', shots, 'by', actor === alice ? 'A' : 'B', 'hole', s1.hole, 'cur', s1.cur, 'scores', JSON.stringify(s1.scores), 'states', JSON.stringify(s1.balls.map((x) => x[3] + (x[2] ? 'v' : 'h'))), s1.status, '|', s2.status, JSON.stringify(s2.balls.map((x) => x[3] + (x[2] ? 'v' : 'h'))));
 	if (s1.hole !== s2.hole || JSON.stringify(s1.balls) !== JSON.stringify(s2.balls) || JSON.stringify(s1.scores) !== JSON.stringify(s2.scores)) {
 		ok(false, `diverged after shot ${shots}: ${JSON.stringify(s1)} vs ${JSON.stringify(s2)}`);
 		break;
@@ -221,7 +225,7 @@ while (guard++ < 400) {
 	// Midway: Bob closes his tab; Alice should putt for him after 10 s, then Bob rejoins.
 	if (!leftOnce && s1.hole === 2 && s1.cur === 1) {
 		leftOnce = true;
-		closedEarlier += await bob2.evaluate(() => window.kolf.startOffClosed || 0);
+		bobCues.push(...await bob2.evaluate(() => window.cues));
 		await bob2.close();
 		const t0 = Date.now();
 		await alice.waitForFunction(() => window.kolf.net.isActing, null, { timeout: 20000 });
@@ -237,10 +241,12 @@ while (guard++ < 400) {
 	}
 }
 const fa = await info(alice), fb = await info(bob2);
-const autoClosed = closedEarlier + (await alice.evaluate(() => window.kolf.startOffClosed || 0)) + (await bob2.evaluate(() => window.kolf.startOffClosed || 0));
-if (expectAuto) ok(autoClosed >= expectAuto, `“will start off” closed itself when play moved on (${autoClosed} of ${expectAuto})`);
-else console.log('SKIP “will start off” auto-close: this game never left one open on the waiting Kolf');
-ok(!staleBoxes, `no stale “will start off” box left in front of the player whose turn it is (${staleBoxes})`);
+ok(!staleBoxes, `no “will start off” box to close: the turn cue on the course says it (${staleBoxes})`);
+const aliceCues = await alice.evaluate(() => window.cues);
+bobCues.push(...await bob2.evaluate(() => window.cues));
+if (process.env.VERBOSE) console.log('cues', JSON.stringify(aliceCues), JSON.stringify(bobCues));
+ok(aliceCues.some((t) => /^(Your turn!|You tee off!)$/.test(t)) && aliceCues.some((t) => /^Bob(’s turn| tees off)/.test(t)), `Alice’s Kolf shows whose turn it is (${aliceCues.slice(0, 4).join(' / ')}…)`);
+ok(bobCues.some((t) => /^(Your turn!|You tee off!)$/.test(t)) && bobCues.some((t) => /^Alice(’s turn| tees off)/.test(t)), `Bob’s Kolf shows whose turn it is (${bobCues.slice(0, 4).join(' / ')}…)`);
 ok(fa.over && fb.over, `game over on both after ${shots} shots (${hazards} hazard choices)`);
 ok(JSON.stringify(fa.scores) === JSON.stringify(fb.scores), 'final scores agree ' + JSON.stringify(fa.scores));
 await alice.screenshot({ path: S + '/over-alice.png' });

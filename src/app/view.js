@@ -80,6 +80,14 @@ export class GameView {
 		const button = e.pointerType === 'touch' || e.pointerType === 'pen' ? 0 : e.button;
 		this.pointerDown = true;
 		try { this.canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+		if (e.pointerType === 'touch' && this.onTouch) this.onTouch();
+		// touch screens: a finger on the course aims; the Putt button putts
+		this.aimingOnly = e.pointerType !== 'mouse' && !!(this.aimOnly && this.aimOnly());
+		if (this.aimingOnly) {
+			this.game.mouseMove({ ...p, buttons: 0 });
+			e.preventDefault();
+			return;
+		}
 		// touch has no hover: aim first, then press
 		if (e.pointerType !== 'mouse') this.game.mouseMove({ ...p, buttons: 0 });
 		this.game.mousePress({ ...p, button });
@@ -88,11 +96,12 @@ export class GameView {
 	_onMove(e) {
 		if (!this.game) return;
 		const p = this._pos(e);
-		this.game.mouseMove({ ...p, buttons: e.buttons });
+		this.game.mouseMove({ ...p, buttons: this.aimingOnly ? 0 : e.buttons });
 	}
 	_onUp(e) {
 		if (!this.game || !this.pointerDown) return;
 		this.pointerDown = false;
+		if (this.aimingOnly) { this.aimingOnly = false; return; }
 		const p = this._pos(e);
 		const button = e.pointerType === 'touch' || e.pointerType === 'pen' ? 0 : e.button;
 		this.game.mouseRelease({ ...p, button });

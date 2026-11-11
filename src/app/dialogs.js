@@ -10,6 +10,7 @@ import { builtinEntries, localEntries, courseText, infoFor, invalidateInfo, scor
 import { getSettings, setSetting, putLocalCourse, newLocalId, deleteLocalCourse, getLocalScores, listSavedGames, deleteSavedGame } from './storage.js';
 import { isOnline, canShare, subscribeSharedCourses, fetchScores, onlineState, profiles, onlineWhere } from './online.js';
 import { renderThumbnail } from './view.js';
+import { gameList, lookalike, distinctColor } from './net.js';
 
 // "lots o' colors :)"
 // Kolf 1.1 started with yellow and blue; the first two players now get bright pink and bright purple
@@ -69,37 +70,47 @@ export async function importCourseFiles() {
 
 // ---------------- New Game ----------------
 
-export async function newGameDialog({ enableCourses, online = false }) {
+// One dialog for every way to start: everyone on this computer (the original
+// New Game), or online, where you are one player and either host a game on
+// the chosen course or join one somebody else is hosting.
+export async function newGameDialog({ enableCourses, online: startOnline = false }) {
 	const settings = getSettings();
 	const editors = [];
 	let unsubShared = () => {};
+	let online = !!startOnline;
 
-	// ---- Players page ----
+	// ---- Players page: on this computer ----
 	const scroller = h('div', { class: 'players-scroller' });
 	scroller.style.backgroundImage = `url(${assets.graphics.grass})`;
-	const addButton = h('button', { class: 'kbtn' }, ' New Player');
+	const addButton = h('button', { class: 'kbtn' }, ' New Player');
 	const enableButtons = () => { addButton.disabled = editors.length >= START_COLORS.length; };
-	const addPlayer = (name, color) => {
-		if (editors.length >= START_COLORS.length) return;
-		const ed = { name: name || `Player ${editors.length + 1}`, color: color || START_COLORS[editors.length] };
+	const playerRow = (ed, { removable = true } = {}) => {
 		const nameInput = h('input', { class: 'kedit', 'aria-label': 'Player name', maxlength: 40 });
 		nameInput.value = ed.name;
 		nameInput.addEventListener('input', () => { ed.name = nameInput.value; });
 		const picker = h('input', { type: 'color', 'aria-label': 'Ball color' });
 		picker.value = colorName(ed.color);
 		const cbtn = h('span', { class: 'colorbtn', style: { background: colorCss(ed.color) }, title: 'Ball color' }, picker);
-		picker.addEventListener('input', () => { ed.color = parseColor(picker.value); cbtn.style.background = picker.value; });
-		const remove = h('button', { class: 'kbtn' }, 'Remove');
-		remove.addEventListener('click', () => {
-			if (editors.length < 2) return;
-			editors.splice(editors.indexOf(ed), 1);
-			row.remove();
-			enableButtons();
-		});
-		const row = h('div', { class: 'player-editor' }, nameInput, cbtn, remove);
-		ed.row = row;
+		picker.addEventListener('input', () => { ed.color = parseColor(picker.value); ed.colorTouched = true; cbtn.style.background = picker.value; });
+		ed.setColor = (c) => { ed.color = c; picker.value = colorName(c); cbtn.style.background = colorCss(c); };
+		let remove = null;
+		if (removable) {
+			remove = h('button', { class: 'kbtn' }, 'Remove');
+			remove.addEventListener('click', () => {
+				if (editors.length < 2) return;
+				editors.splice(editors.indexOf(ed), 1);
+				ed.row.remove();
+				enableButtons();
+			});
+		}
+		ed.row = h('div', { class: 'player-editor' }, nameInput, cbtn, remove);
+		return ed.row;
+	};
+	const addPlayer = (name, color) => {
+		if (editors.length >= START_COLORS.length) return;
+		const ed = { name: name || `Player ${editors.length + 1}`, color: color || START_COLORS[editors.length] };
 		editors.push(ed);
-		scroller.append(row);
+		scroller.append(playerRow(ed));
 		enableButtons();
 		return ed;
 	};
@@ -111,15 +122,37 @@ export async function newGameDialog({ enableCourses, online = false }) {
 		for (const p of settings.players.slice(0, START_COLORS.length)) addPlayer(p.name, parseColor(p.color));
 	}
 	if (!editors.length) { addPlayer(); addPlayer(); }
-	if (online) {
-		// you are one player; the others join from their own Kolf
-		for (const ed of editors.splice(1)) ed.row.remove();
-		addButton.hidden = true;
-		for (const b of editors[0].row.querySelectorAll('button')) b.hidden = true;
-	}
+	const localPane = h('div', { class: 'pane' }, addButton, scroller);
 
-	const playerPage = h('div', { class: 'page' }, h('h3', { text: online ? 'You' : 'Players' }), addButton, scroller,
-		online ? h('p', { class: 'note', text: 'Other players join from their own Kolf with Game → Play Online, once you’ve created the game.' }) : null);
+	// ---- Players page: online ----
+	const saved = settings.onlineMe || (settings.players || [])[0] || {};
+	const me = { name: saved.name || 'Player 1', color: parseColor(saved.color) || START_COLORS[0] };
+	const meScroller = h('div', { class: 'players-scroller me' }, playerRow(me, { removable: false }));
+	meScroller.style.backgroundImage = `url(${assets.graphics.grass})`;
+	if (startOnline) me.row.querySelector('input.kedit').setAttribute('autofocus', '');
+	const games = gameList({ onChange: () => updateButtons(), onActivate: () => joinBtn && !joinBtn.disabled && joinBtn.click() });
+	const hostCourse = h('b');
+	const chooseCourse = h('button', { class: 'kbtn' }, 'Choose Course...');
+	const onlinePane = h('div', { class: 'pane netlobby' },
+		meScroller,
+		h('h4', { text: 'Join a game' }), games.el,
+		h('h4', { text: 'Or host a new one' }),
+		h('div', { class: 'hostrow' }, h('span', {}, 'Course: ', hostCourse), chooseCourse),
+		h('p', { class: 'note', text: 'Up to 6 players, each on their own device. Friends join from Play Online.' }));
+
+	const playersTitle = h('h3');
+	const playerPage = h('div', { class: 'page' }, playersTitle, localPane, onlinePane);
+
+	// ---- Play: here or online ----
+	const modeName = `playmode${Math.random().toString(36).slice(2, 7)}`;
+	const hereRadio = h('input', { type: 'radio', name: modeName });
+	const onlineRadio = h('input', { type: 'radio', name: modeName });
+	const openBadge = h('span', { class: 'badge' });
+	const modeBar = h('div', { class: 'playmode', role: 'radiogroup', 'aria-label': 'Where to play' },
+		h('label', { class: 'kcheck' }, hereRadio, 'Everyone on this computer'),
+		h('label', { class: 'kcheck' }, onlineRadio, 'Online, each on their own device', openBadge));
+	hereRadio.addEventListener('change', () => setMode(false));
+	onlineRadio.addEventListener('change', () => setMode(true));
 
 	// ---- Course page ----
 	let currentCourse = null;
@@ -164,12 +197,14 @@ export async function newGameDialog({ enableCourses, online = false }) {
 		group('Kolf Courses');
 		builtinEntries().forEach(add);
 		if (!online) add(NEW);
+		updateButtons();
 		if (!currentCourse || !entries.find((e) => e.ref === currentCourse.ref && e.kind === currentCourse.kind)) {
 			select(entries.find((e) => e.ref === settings.lastCourse) || entries.find((e) => e.kind === 'builtin') || NEW, true);
 		} else select(entries.find((e) => e.ref === currentCourse.ref && e.kind === currentCourse.kind), true);
 	};
 	const select = async (e, quiet) => {
 		currentCourse = e;
+		updateButtons();
 		for (const x of entries) if (x.li) x.li.classList.toggle('sel', x === e);
 		if (!quiet && e.li) e.li.scrollIntoView({ block: 'nearest' });
 		dName.textContent = e.name;
@@ -224,12 +259,15 @@ export async function newGameDialog({ enableCourses, online = false }) {
 		h('div', { style: { maxWidth: '380px' }, text: 'In strict mode, undo, editing, and switching holes is not allowed. This is generally for competition. Only in strict mode are highscores kept.' }));
 
 	// ---- tree list ----
-	const pages = [{ name: 'Players', icon: null, el: playerPage }];
+	const pages = [{ name: 'Players', el: playerPage }];
 	if (enableCourses) pages.push({ name: 'Course', el: coursePage });
-	if (!online) pages.push({ name: 'Options', el: optionsPage });
+	const optionsEntry = { name: 'Options', el: optionsPage };
+	pages.push(optionsEntry);
 	const nav = h('div', { class: 'klist nav' });
 	const pageHolder = h('div', { class: 'page', style: { flex: '1' } });
+	let shown = pages[0];
 	const show = (p) => {
+		shown = p;
 		for (const x of pages) x.li.classList.toggle('sel', x === p);
 		pageHolder.replaceChildren(p.el);
 	};
@@ -239,34 +277,94 @@ export async function newGameDialog({ enableCourses, online = false }) {
 		nav.append(p.li);
 	}
 	show(pages[0]);
+	chooseCourse.addEventListener('click', () => show(pages[1]));
 	const box = h('div', { class: 'treelist' }, nav, pageHolder);
+	const coursePageTitle = coursePage.querySelector('h3');
+
+	// ---- buttons ----
+	let okBtn = null, joinBtn = null;
+	const setLabel = (b, text) => { if (b) b.lastChild.textContent = text; };
+	function updateButtons() {
+		if (!okBtn) return;
+		hostCourse.textContent = currentCourse && currentCourse.kind !== 'new' ? currentCourse.name : '—';
+		const n = games.openCount();
+		openBadge.textContent = n ? ` (${n} open)` : '';
+		if (!online) {
+			joinBtn.hidden = true;
+			okBtn.disabled = false;
+			setLabel(okBtn, 'OK');
+			okBtn.classList.add('default');
+			return;
+		}
+		const c = games.choice();
+		joinBtn.hidden = !games.state.visible.length;
+		joinBtn.disabled = !c;
+		setLabel(joinBtn, c ? { join: 'Join', rejoin: 'Rejoin', watch: 'Watch' }[c.action] : 'Join');
+		setLabel(okBtn, 'Host Game');
+		okBtn.disabled = !games.available() || games.state.readOnly || !currentCourse || currentCourse.kind === 'new';
+		// Enter joins the chosen game, or hosts when there isn't one
+		joinBtn.classList.toggle('default', !!c);
+		okBtn.classList.toggle('default', !c);
+	}
+	function setMode(on) {
+		online = on;
+		hereRadio.checked = !on;
+		onlineRadio.checked = on;
+		localPane.hidden = on;
+		onlinePane.hidden = !on;
+		playersTitle.textContent = on ? 'You' : 'Players';
+		if (coursePageTitle) coursePageTitle.textContent = on ? 'Choose Course to Host' : 'Choose Course to Play';
+		// online games are always strict (competition) games
+		optionsEntry.li.hidden = on;
+		if (on && shown === optionsEntry) show(pages[0]);
+		if (enableCourses) rebuild();
+		updateButtons();
+	}
 
 	if (enableCourses) {
-		rebuild();
 		if (isOnline()) {
 			unsubShared = subscribeSharedCourses((list) => { shared = list; sharedStatus = 'ok'; rebuild(); }, () => { sharedStatus = 'error'; rebuild(); });
 		}
 	}
 
-	const ok = await dialog({
-		title: online ? 'Host Online Game' : 'New Game', body: box, wide: '680px',
+	const pending = dialog({
+		title: 'New Game', body: h('div', { class: 'newgame' }, modeBar, box), wide: '680px',
+		onKey: (e) => {
+			if (e.key !== 'Enter' || (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'TEXTAREA'))) return false;
+			const b = online && !joinBtn.hidden && !joinBtn.disabled ? joinBtn : okBtn;
+			if (!b.disabled) b.click();
+			return true;
+		},
 		buttons: [
-			{ text: '&OK', value: true, default: true, icon: 'ok', el: (b) => { box._ok = () => b.click(); } },
-			{ text: '&Cancel', value: false, cancel: true, icon: 'cancel' },
+			{ text: '&Join', value: () => 'join', icon: 'forward', el: (b) => { joinBtn = b; } },
+			{ text: '&OK', value: () => 'ok', default: true, icon: 'ok', el: (b) => { okBtn = b; box._ok = () => b.click(); } },
+			{ text: '&Cancel', value: null, cancel: true, icon: 'cancel' },
 		],
 	});
+	setMode(online); // now that the buttons exist
+	const result = await pending;
 	unsubShared();
-	if (!ok) return null;
-
+	const joinChoice = games.choice();
+	games.destroy();
+	if (!result) return null;
+	if (enableCourses && currentCourse && !(online && result === 'join')) setSetting('lastCourse', currentCourse.ref);
+	if (online) {
+		const you = { name: me.name.trim() || 'Player', color: me.color };
+		if (result === 'join') {
+			if (!joinChoice) return null;
+			// a ball color nobody in that game already has (unless you picked yours)
+			const taken = joinChoice.row.roster;
+			if (!me.colorTouched && lookalike(colorName(you.color), taken)) you.color = parseColor(distinctColor(taken.map((p) => p.color)));
+		}
+		setSetting('onlineMe', { name: you.name, color: colorName(you.color) });
+		const out = { name: you.name, color: colorName(you.color) };
+		if (result === 'join') return { kind: joinChoice.action, id: joinChoice.id, me: out };
+		return { kind: 'host', me: out, course: currentCourse };
+	}
 	const players = editors.map((e) => ({ name: e.name.trim() || 'Player', color: e.color }));
-	if (!online) setSetting('players', players.map((p) => ({ name: p.name, color: colorName(p.color) })));
-	if (!online) setSetting('competition', mode.checked);
-	if (enableCourses && currentCourse) setSetting('lastCourse', currentCourse.ref);
-	return {
-		players,
-		competition: mode.checked,
-		course: enableCourses ? currentCourse : null,
-	};
+	setSetting('players', players.map((p) => ({ name: p.name, color: colorName(p.color) })));
+	setSetting('competition', mode.checked);
+	return { kind: 'local', players, competition: mode.checked, course: enableCourses ? currentCourse : null };
 }
 
 // ---------------- High scores ----------------

@@ -110,3 +110,24 @@ export function playSound(name, vol = 1, opts = {}) {
 		src.start();
 	} catch { /* ignore */ }
 }
+
+// Online, when it becomes your turn: two soft notes, like a little bell.
+export function playTurnChime() {
+	if (!ctx) return;
+	try {
+		const t = ctx.currentTime + 0.01;
+		for (const [f, at] of [[659.25, 0], [987.77, 0.11]]) {
+			const o = ctx.createOscillator();
+			const g = ctx.createGain();
+			o.type = 'sine';
+			o.frequency.value = f;
+			g.gain.setValueAtTime(0.0001, t + at);
+			g.gain.exponentialRampToValueAtTime(0.16, t + at + 0.012);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.55);
+			o.connect(g);
+			g.connect(master);
+			o.start(t + at);
+			o.stop(t + at + 0.6);
+		}
+	} catch { /* ignore */ }
+}

@@ -97,6 +97,18 @@ export class Store extends DurableObject {
 		return new Response(null, { status: 101, webSocket: pair[0] });
 	}
 
+	// A game's room has been empty for a while (everyone closed Kolf without
+	// pressing Leave): end it for good, so it stops being offered to rejoin.
+	async abandonMatch(mid) {
+		const path = `matches/${mid}`;
+		const cur = this.read(path);
+		if (!cur || (cur.status !== 'lobby' && cur.status !== 'playing')) return false;
+		const next = { ...cur, status: cur.status === 'lobby' ? 'cancelled' : 'ended', updated: Date.now() };
+		this.sql.exec('UPDATE docs SET data = ?, updated = ? WHERE path = ?', JSON.stringify(next), next.updated, path);
+		this.notify(path);
+		return true;
+	}
+
 	// tidy: online games untouched for a week
 	async alarm() {
 		this.sql.exec("DELETE FROM docs WHERE coll = 'matches' AND updated < ?", Date.now() - 7 * 86400 * 1000);
@@ -245,6 +257,9 @@ export class Store extends DurableObject {
 
 // ------------------------------------------------------------------ Room
 const STALE_MS = 45000;
+// how long a game's room may stay empty before the game ends (phones that
+// doze or reload come back well within this)
+const EMPTY_GRACE_MS = 5 * 60 * 1000; // EMPTY_GRACE_MS in [vars] overrides (tests)
 
 export class Room extends DurableObject {
 	constructor(ctx, env) {
@@ -259,6 +274,7 @@ export class Room extends DurableObject {
 	}
 
 	drop(ws, a) {
+		if (a) { a.open = false; try { ws.serializeAttachment(a); } catch { /* closed */ } }
 		try { ws.close(1000, 'replaced or gone quiet'); } catch { /* already */ }
 		if (a) this.broadcast({ t: 'leave', peer: a.peer }, ws);
 	}
@@ -271,17 +287,40 @@ export class Room extends DurableObject {
 			const a = ws.deserializeAttachment();
 			if (now - this.lastHeard(ws, a) > STALE_MS) this.drop(ws, a);
 		}
-		if (this.ctx.getWebSockets().length) await this.ctx.storage.setAlarm(Date.now() + 20000);
+		if (this.openSockets().length) {
+			await this.ctx.storage.delete('emptySince');
+			await this.ctx.storage.setAlarm(Date.now() + 20000);
+			return;
+		}
+		// nobody left: a game room ends its game after a grace period
+		const name = await this.ctx.storage.get('name');
+		const mid = /^kolf-(m[a-z0-9]{4,40})$/.exec(name || '')?.[1];
+		if (!mid) return;
+		const since = (await this.ctx.storage.get('emptySince')) || now;
+		if (now - since >= this.graceMs()) {
+			await this.ctx.storage.delete('emptySince');
+			try { await this.env.STORE.get(this.env.STORE.idFromName('global')).abandonMatch(mid); } catch { /* try again next time someone leaves */ }
+			return;
+		}
+		await this.ctx.storage.put('emptySince', since);
+		await this.ctx.storage.setAlarm(since + this.graceMs());
+	}
+	graceMs() { return Number(this.env.EMPTY_GRACE_MS) || EMPTY_GRACE_MS; }
+	openSockets() {
+		return this.ctx.getWebSockets().filter((ws) => ws.readyState === 1 && ws.deserializeAttachment()?.open !== false);
 	}
 
 	async fetch(request) {
 		const uid = request.headers.get('X-Kolf-Uid');
+		const name = decodeURIComponent(new URL(request.url).pathname.slice('/api/room/'.length));
+		if ((await this.ctx.storage.get('name')) !== name) await this.ctx.storage.put('name', name);
+		await this.ctx.storage.delete('emptySince');
 		const pair = new WebSocketPair();
 		const peer = 'p' + crypto.randomUUID().replace(/-/g, '').slice(0, 14);
 		this.ctx.acceptWebSocket(pair[1]);
 		const me = { peer, by: uid, presence: {}, j: Date.now(), bucket: 80, at: Date.now() };
 		pair[1].serializeAttachment(me);
-		const peers = this.ctx.getWebSockets().map((ws) => ws.deserializeAttachment()).filter(Boolean).map(publicPeer);
+		const peers = this.ctx.getWebSockets().map((ws) => ws.deserializeAttachment()).filter((a) => a && a.open !== false).map(publicPeer);
 		send(pair[1], { t: 'hello', peer, by: uid, peers });
 		this.broadcast({ t: 'join', peer: publicPeer(me) }, pair[1]);
 		if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 20000);
@@ -329,8 +368,11 @@ export class Room extends DurableObject {
 
 	leave(ws) {
 		const a = ws.deserializeAttachment();
+		if (a) { a.open = false; try { ws.serializeAttachment(a); } catch { /* closed */ } }
 		try { ws.close(); } catch { /* already */ }
 		if (a) this.broadcast({ t: 'leave', peer: a.peer }, ws);
+		// the last one out: check back soon rather than in 20 s
+		if (!this.openSockets().length) this.ctx.storage.setAlarm(Date.now() + 1000).catch(() => {});
 	}
 	webSocketClose(ws) { this.leave(ws); }
 	webSocketError(ws) { this.leave(ws); }

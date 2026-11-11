@@ -68,4 +68,26 @@ for (const rules of [true, false]) {
 		ok(asked.some((c) => c.startsWith(p2.name())), 'original rules: Kolf asks about Bob’s ball too, as it always did ' + JSON.stringify(asked));
 	}
 }
+// The last ball into the cup lies on top, whatever the scores (Kolf stacked by score).
+{
+	const g4 = await newGame('Easy.kolf', 3, 1, {});
+	g4.golfRules = true;
+	g4.setSound(false);
+	const cup4 = g4.items.find((i) => i.typeName() === 'cup');
+	const sinkIt = async (idx, strokes) => {
+		const p = g4.players[idx], b = p.ball();
+		b.setBeginningOfHole(false); b.setVisible(true);
+		b.setDoDetect(false); b.move(cup4.x() + 0.4, cup4.y() + 16); b.setDoDetect(true);
+		p.setScoreForHole(strokes, 1);
+		g4.curPlayerIdx = idx;
+		shoot(g4, Math.atan2(cup4.y() - b.y(), -(cup4.x() - b.x())), 6);
+		await runShot(g4, 30000);
+		return b.curState() === 2;
+	};
+	const [a4, b4] = g4.players.map((p) => p.ball());
+	const in1 = await sinkIt(0, 3); // Alice takes 4 in all
+	const in2 = await sinkIt(1, 1); // Bob takes 2, and drops in second
+	const order = g4.drawList().filter((i) => i === a4 || i === b4);
+	ok(in1 && in2 && b4.z() > a4.z() && order[order.length - 1] === b4, `second ball into the cup is on top (in: ${in1}, ${in2}; z ${a4.z().toFixed(3)} then ${b4.z().toFixed(3)})`);
+}
 process.exit(fails ? 1 : 0);

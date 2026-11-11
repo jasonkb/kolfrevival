@@ -97,13 +97,27 @@ Two kinds of residual difference are inherent rather than porting bugs:
 - **Replay Shot** (Hole menu) plays the last shot again. It was in Kolf's menus but commented
   out in `kolf.cpp` since 2002. Shots are recorded frame by frame (`src/kolf/netstate.js`) and
   played back with physics paused, then everything is put back exactly.
-- **Play Online** (Game menu): up to six people, each on their own Kolf, play one game. See
-  below.
+- **Play Online**: up to six people, each on their own Kolf, play one game. See below. New
+  Game and Play Online are one dialog: play *Everyone on this computer* (the original) or
+  *Online, each on their own device*, where you either join a game from the list or host one
+  on the chosen course. With no game open, it's ready to host.
+- **Whose turn**: when the turn passes, the course dims as a spotlight closes in on the ball
+  that's up, the ball sends out two ripples in its color, and a tag names the player ("Alice's
+  turn", "Bob tees off", online "Your turn!"); `src/app/turncue.js`. It replaces the "Player X
+  will start off" box. Online, your turn also plays a soft two-note chime, buzzes a phone, and
+  marks the tab title if you're looking elsewhere.
+- **Touch screens**: a finger on the course only aims (tap, or drag). A Putt button under the
+  course works like the space bar: hold and let go, or in advanced putting tap to start, tap
+  for strength, tap for accuracy; ◀ ▶ buttons nudge the aim half a degree
+  (`src/app/puttbar.js`, `tests/browser/mobile.mjs`).
+- Reaching a hole's stroke limit is announced once, for that player. Kolf re-announced every
+  player already out of the hole after every later shot, and also said "sorry" to someone who
+  holed out on their last stroke.
+- The last ball into the cup lies on top. Kolf stacked balls in the cup by score.
 - Turn order follows golf: everyone tees off (lowest score on the last hole first, as Kolf
   already did), then whoever is farthest from the hole putts next. Kolf went round robin.
 - A ball at rest that someone else's shot knocks into a hazard goes back where it was, with
-  no penalty; Kolf asked the shooter whether to drop or rehit it. "X will start off" closes
-  itself once play has moved on.
+  no penalty; Kolf asked the shooter whether to drop or rehit it.
 - Quit ends the game.
 
 ## Online play
@@ -130,6 +144,20 @@ opened one plays). If a device goes away, the same account on another device can
 seat back. On kolf.golf, connections send a heartbeat every 15 s: phones drop connections
 when they sleep, so the server forgets silent ones after 45 s, and a page that reconnects
 replaces its own earlier connection (`tests/browser/ghost.mjs`).
+
+When the last player leaves, the game ends for good: pressing Leave with nobody else there
+ends it at once, and on kolf.golf a game's room that has been empty for five minutes ends it
+(everyone just closed Kolf; a dozing phone comes back well within that). Ended games aren't
+listed or offered for rejoining (`tests/browser/leave.mjs`, `SITE=1` for the server's half).
+
+In the waiting room, earlier arrivals keep their ball colors, and a ball color that looks
+like someone else's (CIEDE2000 colour difference under 20, `src/app/colors.js`) is changed
+for the later arrival; click your own ball there to pick another. Joining picks a default
+color nobody in that game already has.
+
+A watchdog mends a stalled game: if the turn is ever left with a ball that's out of the hole
+while others still play, or the game clock is stopped on the Kolf whose turn it is, it's put
+right within a few seconds (`tests/browser/stall.mjs`).
 
 The shooter's aim (putter angle, backswing, the advanced-putting circle) travels in room
 presence, so everyone watches the putter move. Online games use strict mode; each Kolf records

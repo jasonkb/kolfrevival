@@ -223,7 +223,7 @@ export function exportState(game) {
 			const b = p.ball();
 			const ov = b.placeOnGroundVector();
 			return {
-				sc: p.scores(), x: b._x, y: b._y, st: b.curState(), v: b._vis ? 1 : 0,
+				sc: p.scores(), x: b._x, y: b._y, st: b.curState(), v: b._vis ? 1 : 0, z: b.z(),
 				boh: b.beginningOfHole() ? 1 : 0, pog: b.placeOnGround() ? 1 : 0, ov: [ov.magnitude(), ov.direction()], add: b.addStroke(),
 			};
 		}),
@@ -241,6 +241,7 @@ export function applyState(game, s) {
 		const b = p.ball();
 		b.setVelocity(0, 0);
 		b.setState(d.st);
+		if (Number.isFinite(d.z)) b.setZ(d.z); // which ball lies on top in the cup
 		b.setBeginningOfHole(!!d.boh);
 		setPos(b, d.x, d.y);
 		setVis(b, !!d.v);

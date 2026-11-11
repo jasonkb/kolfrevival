@@ -37,14 +37,16 @@ import { initOnline, onlineState, canShare, onlineWhere } from './online.js';
 import { getRoom } from './room.js';
 import { encodeFrame, decodeFrame, encodeRecording, decodeRecording, startChanges, exportState, applyState, allStill } from '../kolf/netstate.js';
 import { FramePlayer } from './replay.js';
-import { BallState } from '../kolf/ball.js';
+import { BallState, raiseAboveHoled } from '../kolf/ball.js';
 import { parseColor, colorName, colorCss, Qt } from '../engine/qcolor.js';
+import { colorDistance, TOO_CLOSE } from './colors.js';
 
 export const MAX_PLAYERS = 6;
 const SUBSTITUTE_MS = 10000;
 const STREAM_MS = 200;
 const LOBBY_WINDOW_MS = 6 * 3600 * 1000;
-const PALETTE = ['#ff1493', '#9b30ff', ...['yellow', 'blue', 'red', 'cyan'].map((n) => colorName(Qt[n]))]; // bright pink and purple first, like a new game
+// bright pink and purple first, like a new game; then colors far from both
+const PALETTE = ['#ff1493', '#9b30ff', '#ffff00', '#00ffff', '#ff0000', '#ffffff', '#ff8c00', '#0000ff'];
 const MSG_BUDGET = 3800;
 
 const db = () => onlineState().db;
@@ -83,7 +85,7 @@ export function subscribeMatches(cb, onError) {
 		for (const d of snap.docs) {
 			const m = d.data() || {};
 			if (!m || typeof m !== 'object' || !(Number(m.updated) > since)) continue;
-			if (m.status === 'cancelled') continue;
+			if (m.status === 'cancelled' || m.status === 'ended') continue;
 			out.push({ id: d.id, ...summarize(m) });
 		}
 		out.sort((a, b) => b.updated - a.updated);
@@ -113,13 +115,30 @@ export async function createMatch({ course, me }) {
 	return mid;
 }
 
-// Everyone keeps their chosen ball color unless someone earlier in the list has it.
+const hex = (c) => (parseColor(c) ? colorName(parseColor(c)) : '');
+// the player in `players` whose ball looks too much like `color`, if any
+export function lookalike(color, players) {
+	const c = hex(color);
+	return c ? players.find((p) => hex(p.color) && colorDistance(c, hex(p.color)) < TOO_CLOSE) || null : null;
+}
+// the palette color least like any of `taken`
+export function distinctColor(taken) {
+	const t = taken.map(hex).filter(Boolean);
+	let best = PALETTE[0], bestD = -1;
+	for (const c of PALETTE) {
+		const d = t.length ? Math.min(...t.map((x) => colorDistance(c, x))) : Infinity;
+		if (d > bestD) { best = c; bestD = d; }
+	}
+	return best;
+}
+// Everyone keeps their chosen ball color unless it looks like the ball of
+// someone earlier in the list.
 export function assignColors(players) {
-	const used = new Set();
+	const used = [];
 	return players.map((p) => {
-		let color = parseColor(p.color) ? colorName(parseColor(p.color)) : '';
-		if (!color || used.has(color)) color = PALETTE.find((c) => !used.has(c)) || '#ffffff';
-		used.add(color);
+		let color = hex(p.color);
+		if (!color || lookalike(color, used.map((c) => ({ color: c })))) color = distinctColor(used);
+		used.push(color);
 		return { ...p, color };
 	});
 }
@@ -184,12 +203,16 @@ export class NetMatch {
 				if (first) { first = false; clearTimeout(t); resolve(); }
 			}, () => { if (first) { first = false; clearTimeout(t); resolve(); } }));
 		});
-		this.tickTimer = setInterval(() => { this.maybeTakeBackSeat(); this.updateControl(); }, 1000);
+		this.tickTimer = setInterval(() => { this.maybeTakeBackSeat(); this.updateControl(); this.watchdog(); }, 1000);
 		rememberMatch(this.role === 'player' ? this.mid : null);
 		return !!this.data;
 	}
 
-	async leave() {
+	// Leaving on purpose: if nobody else is still playing, the game is over for good.
+	async leave({ explicit = false } = {}) {
+		if (explicit && !this.left && this.data && this.data.status === 'playing' && !this.othersPlaying()) {
+			await this.ref().update({ status: 'ended', updated: Date.now() }).catch(() => {});
+		}
 		this.left = true;
 		clearInterval(this.tickTimer);
 		clearTimeout(this.publishTimer);
@@ -206,6 +229,10 @@ export class NetMatch {
 	presentPeers() {
 		if (!this.room) return [];
 		return this.room.peers().filter((p) => p.presence && p.presence.mid === this.mid);
+	}
+	// anyone besides this page (and its own dead connections) still in as a player
+	othersPlaying() {
+		return this.presentPeers().some((p) => !p.sameTab && p.presence.tab !== TAB_ID && p.presence.role === 'player');
 	}
 	// a peer's seat, if its presence names one that belongs to its account
 	peerSeat(p) {
@@ -251,8 +278,28 @@ export class NetMatch {
 			else if (!this.absentSince.has(r.seat)) this.absentSince.set(r.seat, now);
 		}
 		this.maybeTakeBackSeat();
+		this.keepMyColorDistinct();
 		if (this.onLobbyChange) this.onLobbyChange();
 		this.updateControl();
+	}
+	// In the lobby, earlier arrivals keep their colors; if ours looks like one
+	// of theirs, switch to one that doesn't (and say so).
+	keepMyColorDistinct() {
+		if (!this.me || !this.data || this.data.status !== 'lobby' || this.role !== 'player') return;
+		const players = this.lobbyPlayers();
+		const i = players.findIndex((p) => p.seat === this.seat);
+		if (i <= 0) return;
+		const mine = assignColors(players)[i].color;
+		if (mine === hex(this.me.color)) return;
+		const like = lookalike(this.me.color, players.slice(0, i));
+		this.setMyColor(mine);
+		if (like) toast(`Your ball looked like ${like.name}’s, so it’s a new color. Click it to pick another.`, 4500);
+	}
+	setMyColor(color) {
+		if (!this.me) return;
+		this.me = { ...this.me, color: hex(color) };
+		if (this.room) this.room.presence({ col: this.me.color }).catch(() => {});
+		if (this.onLobbyChange) this.onLobbyChange();
 	}
 	// Whose Kolf putts for roster seat `idx`.
 	authorityFor(idx) {
@@ -316,6 +363,10 @@ export class NetMatch {
 		if (this.left) return;
 		if (!data || typeof data !== 'object') { this.data = null; if (this.onLobbyChange) this.onLobbyChange(); return; }
 		this.data = data;
+		if (data.status === 'ended' && this.game && !this.endedShown) {
+			this.endedShown = true;
+			this.app.onlineGameEnded(this);
+		}
 		if (this.role === 'player' && data.status !== 'lobby' && this.mySeat() < 0) {
 			this.role = 'watch';
 			// same account, different device: may take its seat back (see maybeTakeBackSeat)
@@ -376,6 +427,42 @@ export class NetMatch {
 		if (this.pendingState) this.maybeApplyState();
 	}
 	recorderBusy() { return this.app.recorder && this.app.recorder.active; }
+	// Belt and braces: if play ever stalls so that nobody can shoot, mend it.
+	//  - the turn sits with a ball that's out of the hole while others play on:
+	//    the Kolf that would putt next moves the turn along and shares it
+	//  - it's our turn but this Kolf's game clock is stopped: start it
+	watchdog() {
+		const g = this.game;
+		if (!g || this.left || g.roundOver || this.role !== 'player' || !this.data || this.data.status !== 'playing') { this.stallSince = 0; return; }
+		const idle = this.settled() && !this.busy() && !this.publishing && !this.unpublished && !this.app.replayer;
+		const strandedTurn = idle && g.curBall().curState() === BallState.Holed && !g.allPlayersDone();
+		const stoppedClock = this.isActing && g.isPaused() && !this.holdPaused && !this.player && !this.rebuilding && !this.app.replayer;
+		if (!strandedTurn && !stoppedClock) { this.stallSince = 0; return; }
+		const now = Date.now();
+		if (!this.stallSince) { this.stallSince = now; return; }
+		if (now - this.stallSince < 3000) return;
+		this.stallSince = 0;
+		if (stoppedClock) {
+			console.warn('Kolf online: it was our turn with the game paused; resuming');
+			g.unPause();
+			return;
+		}
+		let next = g.farthestPlayer();
+		if (next < 0) next = g.players.findIndex((p) => p.ball().curState() !== BallState.Holed);
+		if (next < 0 || this.authorityFor(next) !== this.seat) return;
+		console.warn('Kolf online: the turn was stuck on a ball out of the hole; passing it to', g.players[next].name());
+		g.curPlayerIdx = next;
+		const b = g.curBall();
+		b.setVisible(true);
+		g.putter.setAngleFor(b);
+		g.putter.setOrigin(b.x(), b.y());
+		g.emit('newPlayersTurn', g.curPlayer());
+		this.lastShooterIsMe = true;
+		this.schedulePublish();
+		this.updateControl();
+	}
+	// still catching up on a shot: positions on screen aren't final yet
+	busy() { return !!(this.player || this.holdPaused || this.pendingState || this.rebuilding || this.appliedSeq < this.latestSeq); }
 	release() {
 		if (!this.holdPaused) return;
 		this.holdPaused = false;
@@ -460,6 +547,8 @@ export class NetMatch {
 			this.app.onRemoteShotStart();
 			this.remoteShotId = d.id;
 			const start = d.s && Array.isArray(d.s.c) ? { c: d.s.c.map((n, i) => (i % 3 === 0 ? n | 0 : Number(n) / 8)), v: Array.isArray(d.s.v) ? d.s.v : [] } : null;
+			// the ball being shot may drop into the cup: on top, as it will be on the shooter's Kolf
+			raiseAboveHoled(this.game.curBall());
 			this.player = new FramePlayer(this.game, {
 				start, delay: 300, keepPaused: true,
 				onDone: (pl) => {
@@ -542,6 +631,8 @@ export class NetMatch {
 		if (!g || this.left) return;
 		const acting = this.acting() || (g.inPlay && this.recorderBusy());
 		g.ignoreEvents(!acting);
+		// it just became our turn (not merely our shot rolling to a stop)
+		if (acting && !this.isActing && !g.inPlay && this.app.onMyTurn) this.app.onMyTurn(this);
 		this.isActing = acting;
 		const roster = this.roster();
 		const cur = roster[g.curPlayerIdx];
@@ -608,70 +699,64 @@ export class NetMatch {
 }
 
 // ---------------------------------------------------------------- dialogs
-export async function playOnlineDialog(app) {
-	await initOnline();
-	const st = onlineState();
-	if (!st.db) {
-		await information(window.KOLF_SITE ? 'Kolf can’t reach its server right now, so online play isn’t available. Check your connection and try again.' : 'Online play works when Kolf is opened from its claude.ai link. Share that link with friends, then everyone picks Game → Play Online.', 'Play Online');
-		return null;
-	}
-	const list = h('div', { class: 'klist netlist', role: 'listbox', 'aria-label': 'Online games' });
-	const note = h('p', { class: 'note' });
-	let rows = [];
-	let selected = null;
-	const joinBtnRef = {};
-	const render = (status) => {
-		list.replaceChildren();
-		if (status === 'loading') { list.append(h('div', { class: 'li muted', text: 'Looking for games…' })); return; }
-		if (status === 'error') { list.append(h('div', { class: 'li muted', text: 'Online games can’t be reached right now.' })); return; }
-		const visible = rows.filter((r) => r.status === 'lobby' || r.status === 'playing' || (r.status === 'over' && r.roster.some((p) => p.uid === st.uid)));
-		if (!visible.length) list.append(h('div', { class: 'li muted', text: 'No games right now. Host one, and tell your friends to open Game → Play Online.' }));
-		for (const r of visible) {
-			const mine = r.roster.some((p) => p.uid === st.uid);
+// The list of online games, for the New Game dialog's online side. Picks the
+// game you most likely want (one waiting for players, or yours in progress).
+export const STALE_GAME_MS = 30 * 60 * 1000; // a game nobody has touched this long was abandoned
+export function gameList({ onChange = () => {}, onActivate = () => {} } = {}) {
+	const el = h('div', { class: 'klist netlist', role: 'listbox', 'aria-label': 'Online games' });
+	const s = { status: 'loading', rows: [], visible: [], selected: null, touched: false, readOnly: false, uid: null };
+	let unsub = () => {};
+	let dead = false;
+	const choiceFor = (r) => {
+		if (!r || r.status === 'over') return null;
+		if (r.status === 'lobby') return s.readOnly ? 'watch' : 'join';
+		return r.mine ? 'rejoin' : 'watch';
+	};
+	const render = () => {
+		el.replaceChildren();
+		const msg = (text) => el.append(h('div', { class: 'li muted', text }));
+		if (s.status === 'loading') return msg('Looking for games…');
+		if (s.status === 'error') return msg('Online games can’t be reached right now.');
+		if (s.status === 'offline') return msg(window.KOLF_SITE ? 'Kolf can’t reach its server right now, so online play isn’t available. Check your connection and try again.' : 'Online play works when Kolf is opened from its claude.ai link. Share that link with friends, and everyone picks Play Online.');
+		if (!s.visible.length) return msg('No open games right now. Host one, and your friends can join it here.');
+		for (const r of s.visible) {
 			const what = r.status === 'lobby' ? 'Waiting for players' : r.status === 'playing' ? `Playing hole ${r.hole} of ${r.course.holes}` : 'Finished';
 			const people = r.status === 'lobby' ? `Hosted by ${r.hostName || 'someone'}` : r.roster.map((p) => p.name).join(', ');
-			const li = h('div', { class: 'li netrow' + (selected === r.id ? ' sel' : ''), role: 'option' },
+			const li = h('div', { class: 'li netrow' + (s.selected === r.id ? ' sel' : '') + (r.status === 'over' ? ' done' : ''), role: 'option', 'aria-selected': String(s.selected === r.id) },
 				h('div', { class: 'nr-main' }, h('b', { text: r.course.name || 'Course' }), h('span', { class: 'sub', text: `  ${what}` })),
-				h('div', { class: 'nr-sub', text: people }));
-			li.addEventListener('click', () => { selected = r.id; render(); });
-			li.addEventListener('dblclick', () => { selected = r.id; joinBtnRef.el && joinBtnRef.el.click(); });
-			list.append(li);
-			r.mine = mine;
-		}
-		const sel = rows.find((r) => r.id === selected);
-		if (joinBtnRef.el) {
-			joinBtnRef.el.disabled = !sel || sel.status === 'over';
-			const label = !sel ? 'Join' : sel.status === 'lobby' ? 'Join' : sel.mine ? 'Rejoin' : 'Watch';
-			joinBtnRef.el.lastChild.textContent = label;
+				h('div', { class: 'nr-sub' }, ...r.roster.map((p) => h('span', { class: 'ballswatch', style: { background: colorCss(parseColor(p.color) || Qt.white) } })), ' ', people));
+			li.addEventListener('click', () => { s.touched = true; s.selected = r.id; render(); onChange(); });
+			li.addEventListener('dblclick', () => { s.touched = true; s.selected = r.id; render(); onChange(); if (choiceFor(r)) onActivate(); });
+			el.append(li);
 		}
 	};
-	render('loading');
-	const unsub = subscribeMatches((l) => { rows = l; render(); }, () => render('error'));
-	note.textContent = st.readOnly ? 'You can watch games here. Hosting or joining needs Contributor access to this Kolf page.' : 'Everyone who opens this Kolf link sees these games. Up to 6 players; each plays from their own Kolf.';
-	const body = h('div', { class: 'netlobby' }, list, note);
-	const choice = await dialog({
-		title: 'Play Online', body, wide: '520px',
-		buttons: [
-			{ text: '&Host New Game...', icon: 'document-new', value: () => ({ action: 'host' }), left: true, el: (b) => { if (st.readOnly) b.disabled = true; } },
-			{ text: '&Join', icon: 'forward', default: true, value: () => { const r = rows.find((x) => x.id === selected); return r ? { action: r.status === 'lobby' ? (st.readOnly ? 'watch' : 'join') : r.mine ? 'rejoin' : 'watch', id: r.id } : null; }, el: (b) => { joinBtnRef.el = b; b.disabled = true; } },
-			{ text: '&Close', icon: 'cancel', cancel: true, value: null },
-		],
+	render();
+	initOnline().then(() => {
+		if (dead) return;
+		const st = onlineState();
+		s.uid = st.uid;
+		s.readOnly = !!st.readOnly;
+		if (!st.db) { s.status = 'offline'; render(); onChange(); return; }
+		unsub = subscribeMatches((rows) => {
+			const fresh = Date.now() - STALE_GAME_MS;
+			s.rows = rows;
+			for (const r of rows) r.mine = r.roster.some((p) => p.uid === s.uid);
+			s.visible = rows.filter((r) => r.status === 'lobby' || (r.status === 'playing' && r.updated > fresh) || (r.status === 'over' && r.mine));
+			if (s.selected && !s.visible.some((r) => r.id === s.selected)) s.selected = null;
+			if (!s.touched && !s.selected) s.selected = (s.visible.find((r) => r.status === 'lobby') || s.visible.find((r) => r.status === 'playing' && r.mine))?.id || null;
+			s.status = 'ok';
+			render();
+			onChange();
+		}, () => { s.status = 'error'; render(); onChange(); });
 	});
-	unsub();
-	return choice;
-}
-
-export async function askNameColor(defaults, title = 'Join Online Game') {
-	const name = h('input', { class: 'kedit', maxlength: 40, 'aria-label': 'Your name', value: defaults.name || 'Player' });
-	let color = parseColor(defaults.color) || Qt.yellow;
-	const picker = h('input', { type: 'color', 'aria-label': 'Ball color', value: colorName(color) });
-	const cbtn = h('span', { class: 'colorbtn', style: { background: colorCss(color) }, title: 'Ball color' }, picker);
-	picker.addEventListener('input', () => { color = parseColor(picker.value); cbtn.style.background = picker.value; });
-	const body = h('div', {}, h('p', { text: 'Your name and ball color:' }), h('div', { class: 'player-editor', style: { background: 'none' } }, name, cbtn));
-	name.setAttribute('autofocus', '');
-	const ok = await dialog({ title, body, buttons: [{ text: '&OK', icon: 'ok', default: true, value: true }, { text: '&Cancel', icon: 'cancel', cancel: true, value: false }] });
-	if (!ok) return null;
-	return { name: name.value.trim() || 'Player', color: colorName(color) };
+	return {
+		el, state: s,
+		available: () => s.status === 'ok' || s.status === 'loading',
+		openCount: () => s.visible.filter((r) => r.status === 'lobby').length,
+		// { action: 'join' | 'rejoin' | 'watch', id, row } for the selected game
+		choice: () => { const r = s.visible.find((x) => x.id === s.selected); const a = choiceFor(r); return a ? { action: a, id: r.id, row: r } : null; },
+		destroy: () => { dead = true; unsub(); },
+	};
 }
 
 // Waiting room: resolves 'start' once the game begins, or null if left.
@@ -679,13 +764,28 @@ export function waitingRoom(net, courseInfo) {
 	const isHost = () => net.isHost();
 	const list = h('div', { class: 'klist netplayers', 'aria-label': 'Players' });
 	const status = h('p', { class: 'note' });
+	const colorNote = h('p', { class: 'note warn' });
 	let startBtn = null;
 	const render = () => {
 		const players = assignColors(net.lobbyPlayers());
-		list.replaceChildren(...players.map((p, i) => h('div', { class: 'li' },
-			h('span', { class: 'ballswatch', style: { background: colorCss(parseColor(p.color) || Qt.white) } }),
-			h('span', { text: p.name + (p.seat === net.seat ? ' (you)' : '') + (p.seat === net.hostSeat() ? ' — host' : '') }),
-			i >= MAX_PLAYERS ? h('span', { class: 'sub', text: ' (watching: game is full)' }) : null)));
+		list.replaceChildren(...players.map((p, i) => {
+			const you = p.seat === net.seat;
+			const swatch = h('span', { class: 'ballswatch' + (you ? ' mine' : ''), style: { background: colorCss(parseColor(p.color) || Qt.white) }, title: you ? 'Change your ball color' : '' });
+			if (you) {
+				// your own ball: click to pick another color (one nobody else's looks like)
+				const picker = h('input', { type: 'color', 'aria-label': 'Your ball color', value: p.color });
+				picker.addEventListener('change', () => {
+					const like = lookalike(picker.value, players.filter((x) => x.seat !== net.seat));
+					if (like) { colorNote.textContent = `That looks too much like ${like.name}’s ball. Try another color.`; picker.value = p.color; return; }
+					colorNote.textContent = '';
+					net.setMyColor(picker.value);
+				});
+				swatch.append(picker);
+			}
+			return h('div', { class: 'li' }, swatch,
+				h('span', { text: p.name + (you ? ' (you)' : '') + (p.seat === net.hostSeat() ? ' — host' : '') }),
+				i >= MAX_PLAYERS ? h('span', { class: 'sub', text: ' (watching: game is full)' }) : null);
+		}));
 		if (!players.length) list.append(h('div', { class: 'li muted', text: 'Connecting…' }));
 		if (startBtn) startBtn.disabled = !isHost() || !players.length;
 		status.textContent = !net.data ? 'This game is no longer available.'
@@ -699,7 +799,7 @@ export function waitingRoom(net, courseInfo) {
 	const body = h('div', { class: 'netwait' },
 		h('div', { style: { fontWeight: 'bold' }, text: courseInfo.name }),
 		h('div', { class: 'sub', text: `${courseInfo.holes} holes${courseInfo.author ? ' — by ' + courseInfo.author : ''}` }),
-		h('h4', { text: 'Players' }), list, status);
+		h('h4', { text: 'Players' }), list, colorNote, status);
 	const p = dialog({
 		title: 'Online Game', body, className: 'netwaitdlg', wide: '420px',
 		buttons: [

@@ -585,8 +585,8 @@ export class KolfGame {
 
 			if (curScore === 1) this.playSound('holeinone');
 
-			const b = this.curPlayer().ball();
-			b.setZ(b.z() + 0.1 - 0.1 / curScore);
+			// (Kolf stacked balls in the cup by score here; now the last one in is on
+			// top: see Ball.setState)
 
 			if (this.allPlayersDone()) {
 				this.inPlay = false;
@@ -833,12 +833,17 @@ export class KolfGame {
 		for (const p of this.players) {
 			const b = p.ball();
 			const curStrokes = p.score(this.curHole);
+			// (browser fix) only a ball still in play can reach the maximum: Kolf
+			// used to re-announce everyone already out of the hole after every
+			// shot, and to say "sorry" to someone who holed out on their last stroke
+			if (b.curState() === BallState.Holed) continue;
 			if (curStrokes >= this.holeInfo.maxStrokes() && this.holeInfo.hasMaxStrokes()) {
 				b.setState(BallState.Holed);
 				b.setVisible(false);
 				// move to center in case he/she hit out
 				b.move(this.width / 2, this.height / 2);
 				this.playerWhoMaxed = p.name();
+				this.emit('maxStrokesHit', p.name()); // (browser) at once, before the state is shared online
 
 				if (this.allPlayersDone()) {
 					await this.startNextHole();
