@@ -57,7 +57,7 @@ ok(!(await bob.evaluate(() => [...document.querySelectorAll('.kdialog')].some((d
 await bob.click('text=Play Online...');
 await bob.waitForFunction(() => !/Looking for games/.test(document.querySelector('.netlobby .netlist').textContent));
 await bob.waitForTimeout(500);
-const listed = await bob.evaluate((mid) => [...document.querySelectorAll('.netrow')].map((r) => r.textContent).filter((t) => /Alice/.test(t) && /Playing/.test(t)), mid);
+const listed = await bob.evaluate((mid) => [...document.querySelectorAll('.netrow')].filter((r) => r.dataset.id === mid).map((r) => r.textContent), mid);
 ok(!listed.length, 'the ended game isn’t listed ' + JSON.stringify(listed));
 // and the match document says so
 await bob.click('.kdialog button:has-text("Cancel")');

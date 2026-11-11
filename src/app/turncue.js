@@ -10,6 +10,7 @@
 // It replaces the old "X will start off." box, which you had to close.
 
 import { colorCss } from '../engine/qcolor.js';
+import { cssFont, font } from '../kolf/fonts.js';
 import { isDialogOpen } from './ui.js';
 import { BallState } from '../kolf/ball.js';
 
@@ -104,16 +105,21 @@ export class TurnCue {
 		// someone else's turn online just gets the ripples and the tag
 		const yours = !net || mine || forOther;
 		const dim = yours ? 0.38 : 0;
-		this.anim = { t0: performance.now(), idx, ball, color: colorCss(player.ball().color()), text, dim, yours };
+		const c = player.ball().color();
+		this.anim = { t0: performance.now(), idx, ball, css: colorCss(c), rgb: [c.r, c.g, c.b], text, dim, yours };
 		if (this.onCue) this.onCue({ text, dim, idx });
 	}
 
+	// one canvas pixel per course pixel, stretched like the course itself
+	// (image-rendering: pixelated), so the cue is as chunky as the game
 	fit() {
-		const r = this.course.getBoundingClientRect();
-		const dpr = window.devicePixelRatio || 1;
-		const w = Math.max(1, Math.round(r.width * dpr)), hgt = Math.max(1, Math.round(r.height * dpr));
-		if (this.canvas.width !== w || this.canvas.height !== hgt) { this.canvas.width = w; this.canvas.height = hgt; }
-		return { w, h: hgt, s: w / this.course.width };
+		const w = this.course.width, h = this.course.height;
+		if (this.canvas.width !== w || this.canvas.height !== h) {
+			this.canvas.width = w; this.canvas.height = h;
+			this.img = null;
+		}
+		if (!this.img) this.img = this.ctx.createImageData(w, h);
+		return { w, h };
 	}
 
 	paint() {
@@ -123,78 +129,114 @@ export class TurnCue {
 		const t = now - a.t0;
 		const gone = a.cancelAt ? clamp01((now - a.cancelAt) / FADE_MS) : 0;
 		if (t > DONE_MS || gone >= 1) { this.anim = null; this.clear(); return; }
-		const { w, h, s } = this.fit();
+		const { w, h } = this.fit();
 		const ctx = this.ctx;
-		ctx.clearRect(0, 0, w, h);
 		this.drawn = true;
 		const keep = 1 - gone;
-		const bx = (a.ball.x() + MARGIN) * s, by = (a.ball.y() + MARGIN) * s;
+		const bx = Math.round(a.ball.x() + MARGIN), by = Math.round(a.ball.y() + MARGIN);
 		const opening = clamp01((t - HOLD_MS) / OPEN_MS);
+		const img = this.img, px = new Uint32Array(img.data.buffer);
+		px.fill(0);
+		const LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+		const pack = (r, g, b, al) => LE ? ((al << 24) | (b << 16) | (g << 8) | r) >>> 0 : ((r << 24) | (g << 16) | (b << 8) | al) >>> 0;
 
-		// the spotlight
+		// the spotlight: a hard-edged iris with a dithered fringe, dimming in steps
 		if (a.dim && !this.reduced) {
-			const far = Math.hypot(Math.max(bx, w - bx), Math.max(by, h - by)) + 40 * s;
-			const near = 46 * s; // clear of the putter and the start of its aim line
+			const far = Math.hypot(Math.max(bx, w - bx), Math.max(by, h - by)) + 40;
+			const near = 46; // clear of the putter and the start of its aim line
 			const r = t < CLOSE_MS ? far + (near - far) * easeOut(t / CLOSE_MS) : near + (far - near) * easeIn(opening);
-			const alpha = a.dim * keep * (t < CLOSE_MS ? easeOut(t / CLOSE_MS) : 1 - opening);
-			const grad = ctx.createRadialGradient(bx, by, r * 0.72, bx, by, r);
-			grad.addColorStop(0, 'rgba(0,0,0,0)');
-			grad.addColorStop(1, `rgba(0,0,0,${alpha})`);
-			ctx.fillStyle = grad;
-			ctx.fillRect(0, 0, w, h);
+			const level = a.dim * keep * (t < CLOSE_MS ? easeOut(t / CLOSE_MS) : 1 - opening);
+			const al = Math.round(Math.round(level * 8) / 8 * 255); // eight shades, like a palette fade
+			if (al > 0) {
+				const dark = pack(0, 0, 0, al);
+				const band = 10;
+				const r0 = r, r1 = r + band, r02 = r0 * r0, r12 = r1 * r1;
+				for (let y = 0; y < h; y++) {
+					const dy = y - by, dy2 = dy * dy, row = y * w, brow = (y & 3) << 2;
+					for (let x = 0; x < w; x++) {
+						const dx = x - bx, d2 = dx * dx + dy2;
+						if (d2 <= r02) continue;
+						if (d2 >= r12) { px[row + x] = dark; continue; }
+						const f = (Math.sqrt(d2) - r0) / band; // 0 at the edge, 1 outside
+						if (f * 16 > BAYER[brow + (x & 3)]) px[row + x] = dark;
+					}
+				}
+			}
 		}
 
-		// two ripples in the ball's color
+		// two ripples in the ball's color, dissolving as they spread
 		if (!this.reduced) {
+			const c = a.rgb;
+			const ring = pack(c[0], c[1], c[2], 255), white = pack(255, 255, 255, 255);
 			for (const at of [100, 380]) {
 				const k = (t - at) / 560;
 				if (k <= 0 || k >= 1) continue;
-				const rr = (5 + 24 * easeOut(k)) * s;
-				ctx.globalAlpha = (1 - k) * keep;
-				ctx.lineWidth = 3 * s;
-				ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-				ctx.beginPath(); ctx.arc(bx, by, rr + 1.2 * s, 0, Math.PI * 2); ctx.stroke();
-				ctx.lineWidth = 2 * s;
-				ctx.strokeStyle = a.color;
-				ctx.beginPath(); ctx.arc(bx, by, rr, 0, Math.PI * 2); ctx.stroke();
+				const rr = Math.round(5 + 24 * easeOut(k));
+				const show = (1 - k) * keep * 16;
+				circle(rr + 1, (x, y) => { if (x >= 0 && y >= 0 && x < w && y < h && BAYER[((y & 3) << 2) + (x & 3)] < show) px[y * w + x] = white; }, bx, by);
+				circle(rr, (x, y) => { if (x >= 0 && y >= 0 && x < w && y < h && BAYER[((y & 3) << 2) + (x & 3)] < show) px[y * w + x] = ring; }, bx, by);
 			}
-			ctx.globalAlpha = 1;
 		}
+		ctx.putImageData(img, 0, 0);
 
-		// the name tag, pointing at the ball
+		// the name tag, pointing at the ball: square pixels, the game's own font
 		const appear = clamp01((t - 60) / 180);
 		const tagAlpha = keep * appear * (1 - clamp01((t - HOLD_MS) / (OPEN_MS * 0.8)));
 		if (tagAlpha > 0) {
-			const fs = 12 * s;
-			ctx.font = `bold ${fs}px "DejaVu Sans", Verdana, system-ui, sans-serif`;
-			const tw = ctx.measureText(a.text).width;
-			const dot = 8 * s, pad = 7 * s, gap = 5 * s;
-			const pw = pad + dot + gap + tw + pad, ph = fs + 10 * s;
+			ctx.font = cssFont(font(12, true));
+			const tw = Math.ceil(ctx.measureText(a.text).width);
+			const dot = 7, pad = 6, gap = 5;
+			const pw = pad + dot + gap + tw + pad, ph = 18;
 			const below = a.ball.y() < 56;
-			const lift = (1 - easeOut(appear)) * 6 * s * (below ? -1 : 1);
-			let px = bx - pw / 2;
-			px = Math.max(MARGIN * s + 2 * s, Math.min(w - MARGIN * s - 2 * s - pw, px));
-			const py = (below ? by + 20 * s : by - 20 * s - ph) + lift;
-			ctx.globalAlpha = tagAlpha;
-			ctx.fillStyle = 'rgba(24,28,34,0.86)';
-			roundRect(ctx, px, py, pw, ph, ph / 2);
-			ctx.fill();
-			// pointer
-			const tipY = below ? by + 9 * s : by - 9 * s;
-			const baseY = below ? py : py + ph;
-			const cx = Math.max(px + ph / 2, Math.min(px + pw - ph / 2, bx));
-			ctx.beginPath();
-			ctx.moveTo(cx - 5 * s, baseY); ctx.lineTo(cx + 5 * s, baseY); ctx.lineTo(bx + (cx - bx) * 0.4, tipY); ctx.closePath();
-			ctx.fill();
-			// the player's ball color, then the words
-			ctx.fillStyle = a.color;
-			ctx.beginPath(); ctx.arc(px + pad + dot / 2, py + ph / 2, dot / 2, 0, Math.PI * 2); ctx.fill();
-			ctx.lineWidth = 1 * s; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.stroke();
+			const lift = Math.round((1 - easeOut(appear)) * 4) * (below ? -1 : 1);
+			let x0 = bx - (pw >> 1);
+			x0 = Math.max(MARGIN + 2, Math.min(w - MARGIN - 2 - pw, x0));
+			const y0 = (below ? by + 14 : by - 14 - ph) + lift;
+			ctx.globalAlpha = Math.round(tagAlpha * 4) / 4; // fades in a few steps
+			// the box, its corners notched off pixel by pixel, a 1 px rim in the ball's color
+			const box = (x, y, bw, bh, color) => {
+				ctx.fillStyle = color;
+				ctx.fillRect(x + 2, y, bw - 4, bh);
+				ctx.fillRect(x, y + 2, bw, bh - 4);
+				ctx.fillRect(x + 1, y + 1, bw - 2, bh - 2);
+			};
+			box(x0 - 1, y0 - 1, pw + 2, ph + 2, a.css);
+			box(x0, y0, pw, ph, '#1c2027');
+			// the pointer, a staircase down (or up) to the ball
+			const cx = Math.max(x0 + 6, Math.min(x0 + pw - 6, bx));
+			for (let k = 0; k < 5; k++) {
+				const half = 4 - k, yy = below ? y0 - 1 - k : y0 + ph + k;
+				ctx.fillStyle = a.css;
+				ctx.fillRect(cx - half - 1, yy, half * 2 + 3, 1);
+				ctx.fillStyle = '#1c2027';
+				if (half > 0) ctx.fillRect(cx - half, yy, half * 2 + 1, 1);
+			}
+			// the player's ball, then the words
+			const dx0 = x0 + pad, dy0 = y0 + ((ph - dot) >> 1);
+			ctx.fillStyle = '#fff';
+			ctx.fillRect(dx0 + 1, dy0, dot - 2, dot); ctx.fillRect(dx0, dy0 + 1, dot, dot - 2);
+			ctx.fillStyle = a.css;
+			ctx.fillRect(dx0 + 2, dy0 + 1, dot - 4, dot - 2); ctx.fillRect(dx0 + 1, dy0 + 2, dot - 2, dot - 4);
 			ctx.fillStyle = '#fff';
 			ctx.textBaseline = 'middle';
-			ctx.fillText(a.text, px + pad + dot + gap, py + ph / 2 + 0.5 * s);
+			ctx.fillText(a.text, dx0 + dot + gap, y0 + (ph >> 1) + 1);
 			ctx.globalAlpha = 1;
 		}
+	}
+}
+
+// 4x4 ordered dither (Bayer), thresholds 0..15
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+// a 1 px circle outline, midpoint style
+function circle(r, plot, cx, cy) {
+	let x = r, y = 0, err = 1 - r;
+	while (x >= y) {
+		plot(cx + x, cy + y); plot(cx + y, cy + x); plot(cx - y, cy + x); plot(cx - x, cy + y);
+		plot(cx - x, cy - y); plot(cx - y, cy - x); plot(cx + y, cy - x); plot(cx + x, cy - y);
+		y++;
+		if (err < 0) err += 2 * y + 1;
+		else { x--; err += 2 * (y - x) + 1; }
 	}
 }
 
@@ -202,14 +244,4 @@ function strokesSoFar(g) {
 	let n = 0;
 	for (const p of g.players) for (const x of p.scores()) n += x;
 	return n;
-}
-
-function roundRect(ctx, x, y, w, h, r) {
-	ctx.beginPath();
-	ctx.moveTo(x + r, y);
-	ctx.arcTo(x + w, y, x + w, y + h, r);
-	ctx.arcTo(x + w, y + h, x, y + h, r);
-	ctx.arcTo(x, y + h, x, y, r);
-	ctx.arcTo(x, y, x + w, y, r);
-	ctx.closePath();
 }

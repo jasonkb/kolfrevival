@@ -723,7 +723,7 @@ export function gameList({ onChange = () => {}, onActivate = () => {} } = {}) {
 		for (const r of s.visible) {
 			const what = r.status === 'lobby' ? 'Waiting for players' : r.status === 'playing' ? `Playing hole ${r.hole} of ${r.course.holes}` : 'Finished';
 			const people = r.status === 'lobby' ? `Hosted by ${r.hostName || 'someone'}` : r.roster.map((p) => p.name).join(', ');
-			const li = h('div', { class: 'li netrow' + (s.selected === r.id ? ' sel' : '') + (r.status === 'over' ? ' done' : ''), role: 'option', 'aria-selected': String(s.selected === r.id) },
+			const li = h('div', { class: 'li netrow' + (s.selected === r.id ? ' sel' : '') + (r.status === 'over' ? ' done' : ''), role: 'option', 'aria-selected': String(s.selected === r.id), 'data-id': r.id },
 				h('div', { class: 'nr-main' }, h('b', { text: r.course.name || 'Course' }), h('span', { class: 'sub', text: `  ${what}` })),
 				h('div', { class: 'nr-sub' }, ...r.roster.map((p) => h('span', { class: 'ballswatch', style: { background: colorCss(parseColor(p.color) || Qt.white) } })), ' ', people));
 			li.addEventListener('click', () => { s.touched = true; s.selected = r.id; render(); onChange(); });
