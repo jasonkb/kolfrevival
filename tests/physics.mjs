@@ -330,7 +330,7 @@ par=3
 	ok(after && Math.abs(after[0] + 3 / 1.2) < 0.02 && Math.abs(after[1]) < 0.02, `a ball rolling on the deck bounces off the floater's own wall like any wall (v ${after && after.map((v) => v.toFixed(3)).join(', ')}, expected ${(-3 / 1.2).toFixed(3)}, 0)`);
 	// rolling on the ground into the floater's right side, from outside: the wall's motion counts
 	while (!(fl.xVelocity() < 0 && fl.x() > wallX - 40 && fl.x() < wallX)) g.clock.advanceTo(g.clock.now + 11);
-	const wv = [fl.xVelocity(), fl.yVelocity()];
+	const wv = [fl.xVelocity() / 2, fl.yVelocity() / 2]; // (it moves every other tick; the ball, every tick)
 	b.setDoDetect(false); b.move(fl.x() + fl.width() + 25, fl.y() + fl.height() / 2); b.setDoDetect(true);
 	b.setState(BallState.Rolling);
 	b.setVelocity(-3, 0);
@@ -339,6 +339,60 @@ par=3
 	const e = 1 / 1.2, want = -e * (-3 - wv[0]) + wv[0];
 	ok(after && Math.abs(after[0] - want) < 0.02 && Math.abs(after[1]) < 0.02 && Math.abs(want - 3 * e) > 0.3, `a ball on the ground bouncing off the floater's moving wall takes on its motion (vx ${after && after[0].toFixed(3)}, expected ${want.toFixed(3)}; off a still wall it'd be ${(3 * e).toFixed(3)})`);
 	b.friction = fr;
+	g.destroy?.();
+}
+// ---- struck by a windmill's guard: a resting ball leaves at (1 + e) times the
+// guard's speed, as off anything much heavier than it (e = 1/1.2, Kolf's walls)
+{
+	const course = `[0-course@-50,-50]
+author=Test
+name=Mill
+
+[1-ball@60,300]
+dummykey=true
+
+[1-cup@380,380|1]
+dummykey=true
+
+[1-hole@-50,-50|0]
+borderWalls=false
+hasFinalLoad=false
+maxstrokes=0
+par=3
+
+[1-windmill@100,100|2]
+botWallVisible=false
+bottom=true
+height=100
+leftWallVisible=true
+rightWallVisible=true
+speed=5
+topWallVisible=true
+width=120
+`;
+	const p = new Player(); p.setName('A'); p.setId(1); p.ball().setColor(parseColor('yellow'));
+	const g = new KolfGame([p], course, { filename: 'mill', host: {} });
+	g.newPhysics = true;
+	await g.startFirstHole(1);
+	g.setSound(false);
+	const guard = g.canvas().allItems().find((i) => i.constructor.name === 'WindmillGuard');
+	const b = p.ball();
+	// wait for it to head right, from the left end; time it over a few ticks
+	// (its real speed per physics tick); then set a ball down in its way
+	let n = 0;
+	while (!(guard.xVelocity() > 0 && guard.x() + guard.startPoint().x < 106) && n++ < 5000) g.clock.advanceTo(g.clock.now + 11);
+	const x0 = guard.x();
+	for (let i = 0; i < 6; i++) g.clock.advanceTo(g.clock.now + 11);
+	const per = (guard.x() - x0) / 6;
+	const gy = guard.y() + guard.startPoint().y;
+	b.setDoDetect(false); b.move(guard.x() + guard.endPoint().x + 8, gy); b.setDoDetect(true);
+	b.setVisible(true); b.setVelocity(1, 0); b.setVelocity(0, 0); b.setState(BallState.Stopped); // (a ball that has been putted before)
+	b.friction = () => {};
+	g.inPlay = true;
+	let v = null;
+	for (let i = 0; i < 40 && !v; i++) { g.clock.advanceTo(g.clock.now + 11); if (b.xVelocity()) v = [b.xVelocity(), b.yVelocity()]; }
+	const want = (1 + 1 / 1.2) * per;
+	ok(v && Math.abs(v[0] - want) < 0.05 && Math.abs(v[1]) < 0.05, `a windmill's guard knocks a resting ball off at (1 + 1/1.2) × its own speed (${v && v[0].toFixed(3)} px/tick, guard ${per.toFixed(3)} px/tick (nominal ${guard.xVelocity().toFixed(3)} per advance), expected ${want.toFixed(3)})`);
 	g.destroy?.();
 }
 process.exit(fails ? 1 : 0);

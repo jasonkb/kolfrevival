@@ -126,8 +126,11 @@ Two kinds of residual difference are inherent rather than porting bugs:
   each frame's path is swept against every wall as a solid segment with round ends: the ball
   stops where it first touches, bounces off the true surface (a wall end's own round normal at
   a corner), keeping the speed along the wall and 1/1.2 of the speed into it, and goes on for
-  the rest of the frame. A moving wall (windmill guard, floater) bounces the ball with its own
-  speed added, but never shoves it through a fixed wall; a ball crushed between the two stops.
+  the rest of the frame. A moving wall (windmill guard, floater) bounces the ball as something
+  much heavier would: off its surface with the wall's own motion added (a resting ball struck
+  by a windmill's guard leaves at 1 + 1/1.2 times the guard's speed). It counts the wall's
+  real speed: walls move on Kolf's canvas advance, every other 11 ms tick, while balls move
+  every tick. It never shoves a ball through a fixed wall; a ball crushed between the two stops.
   A floater's deck rides above the course: a ball on it is carried (or rolls) over the walls
   below, and bounces off the floater's own walls as off still ones. Kolf drew a box's bottom
   wall a pixel above where its side walls end (bridges, floaters, signs), leaving two stubs

@@ -98,10 +98,12 @@ function overlapSegment(px, py, ax, ay, bx, by, R, dx, dy) {
 	}
 	return { depth: R - dist, nx: ox, ny: oy };
 }
-// a wall's velocity this frame (windmill guards move; so do a floater's walls)
+// a wall's velocity (windmill guards move; so do a floater's walls), in the
+// ball's units: a ball moves every 11 ms physics tick, but walls move on the
+// canvas's advance, every other tick, so a wall covers half its velocity per tick
 function wallVel(w) {
 	const c = w.carrier && w.carrier.xVelocity ? w.carrier : w;
-	return [c.xVelocity(), c.yVelocity()];
+	return [c.xVelocity() / 2, c.yVelocity() / 2];
 }
 function wallRadius(w) {
 	// Kolf's walls collide over a band 2 px wide whatever their pen; a thicker
