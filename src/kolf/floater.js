@@ -42,6 +42,7 @@ export class Floater extends Bridge {
 		super(rect, canvas);
 		this.speedfactor = 16;
 		this.speed = 0;
+		this.isDeck = true; // (browser) a ball on it rides above the course: see Ball.sweepSolids
 		this.wall = null;
 		this.setEnabled(true);
 		this.noUpdateZ = false;
@@ -154,7 +155,9 @@ export class Floater extends Bridge {
 			if (it.z() >= this.z()) {
 				if (item && item.canBeMovedByOthers() && collidesWith(this, it)) {
 					if (it.rtti === Rtti.Ball) {
+						it.riding = this; // (browser) carried, not rolling: see Ball.sweepSolids
 						it.moveBy(dx, dy);
+						it.riding = null;
 						if (this.game && this.game.hasFocus() && !this.game.isEditing() && this.game.curBall() === it) this.game.ballMoved();
 					} else if (it.rtti !== Rtti.Putter) it.moveBy(dx, dy);
 				}

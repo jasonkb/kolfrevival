@@ -29,6 +29,12 @@ export function raiseAboveHoled(ball) {
 // corner), and goes on for the rest of the frame, so a ball driven into a box
 // corner comes back out off both walls. Balls meet as discs at the instant
 // they touch and trade momentum along the line between their centres.
+//
+// A floater is a platform riding above the course. A ball on its deck goes
+// over the walls below (carried across them, or rolling); only the floater's
+// own walls stop it, and to a ball riding along they stand still, so it bounces
+// off them as off any wall. A ball on the ground meets the floater's walls as
+// moving walls, and their motion goes into the bounce.
 export const BALL_R = 3.5;
 const BALL_E = 0.9; // golf ball on golf ball: nearly elastic
 const SKIN = 0.01;
@@ -93,7 +99,7 @@ function overlapSegment(px, py, ax, ay, bx, by, R, dx, dy) {
 	return { depth: R - dist, nx: ox, ny: oy };
 }
 // a wall's velocity this frame (windmill guards move; so do a floater's walls)
-function wallVelocity(w) {
+function wallVel(w) {
 	const c = w.carrier && w.carrier.xVelocity ? w.carrier : w;
 	return [c.xVelocity(), c.yVelocity()];
 }
@@ -445,12 +451,22 @@ export class Ball extends CanvasItemMixin(QCanvasEllipse) {
 	// and ball; see the note at the top of this file
 	sweepSolids(oldx, oldy) {
 		const items = this.game.canvas().allItems();
+		// on a floater's deck? (the topmost one under the ball's centre)
+		let deck = null;
+		for (const it of items) {
+			if (!it.isDeck || !it.isVisible() || (deck && deck.z() > it.z())) continue;
+			if (oldx >= it.x() && oldx <= it.x() + it.width() && oldy >= it.y() && oldy <= it.y() + it.height()) deck = it;
+		}
+		// carried along by it, with everything else on it: nothing moved relative to anything
+		if (deck && this.riding === deck) return;
 		const walls = [], balls = [];
 		for (const it of items) {
 			if (it === this || !it.isVisible()) continue;
-			if (it.rtti === Rtti.Wall) walls.push(it);
+			if (it.rtti === Rtti.Wall) { if (!deck || it.carrier === deck) walls.push(it); }
 			else if (it.rtti === this.rtti && it.isCanvasItem && it.curState() !== BallState.Holed && it.doDetect()) balls.push(it);
 		}
+		// to a ball on the deck, the deck's walls stand still
+		const wallVelocity = (w) => deck ? [0, 0] : wallVel(w);
 		let tx = this.x(), ty = this.y();
 		// only a rolling ball (or one carried along, by a floater) travels the
 		// path between; anything else was put somewhere (out of bounds and back,

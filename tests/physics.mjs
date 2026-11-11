@@ -59,8 +59,12 @@ async function wallRun(newPhysics) {
 				frame++;
 				if (!ball.isVisible() || ball.curState() === BallState.Holed) { prev = null; return; }
 				const x = ball.x(), y = ball.y();
+				// riding a floater's deck, the ball goes over the walls below it
+				const deckAt = (px, py) => g.canvas().allItems().find((d) => d.isDeck && d.isVisible() && px >= d.x() && px <= d.x() + d.width() && py >= d.y() && py <= d.y() + d.height());
+				const decks = [deckAt(x, y), prev && deckAt(prev[0], prev[1])].filter(Boolean);
 				for (const w of g.canvas().allItems()) {
 					if (w.rtti !== Rtti.Wall || !w.isVisible()) continue;
+					if (decks.length && !decks.includes(w.carrier)) continue;
 					const sp = w.startPoint(), ep = w.endPoint();
 					const ax = sp.x + w.x(), ay = sp.y + w.y(), bx = ep.x + w.x(), by = ep.y + w.y();
 					const d = segDist(x, y, ax, ay, bx, by);
@@ -239,5 +243,102 @@ for (const np of [false, true]) {
 	ok(split > 80 && split < 100, `the two balls part at nearly a right angle, as billiard balls do (${split.toFixed(0)}°)`);
 	const px = cut.va[0] + cut.vb[0], py = cut.va[1] + cut.vb[1];
 	ok(Math.abs(px - 4) < 0.05 && Math.abs(py) < 0.05, `momentum is conserved (${px.toFixed(3)}, ${py.toFixed(3)})`);
+}
+// ---- a box's bottom corners: Kolf drew the bottom wall a pixel up from where the
+// side walls end, leaving two stubs below a bridge or floater. A ball rolling
+// just clear of the bottom edge should go straight by, not clip a stub.
+async function skim(np, y) {
+	const course = `[0-course@-50,-50]
+author=Test
+name=Skim
+
+[1-ball@300,${y}]
+dummykey=true
+
+[1-bridge@150,150|1]
+botWallVisible=true
+height=40
+leftWallVisible=true
+rightWallVisible=true
+topWallVisible=true
+width=100
+
+[1-cup@380,380|1]
+dummykey=true
+
+[1-hole@-50,-50|0]
+borderWalls=false
+hasFinalLoad=false
+maxstrokes=0
+par=3
+`;
+	const p = new Player(); p.setName('A'); p.setId(1); p.ball().setColor(parseColor('yellow'));
+	const g = new KolfGame([p], course, { filename: 'skim', host: {} });
+	g.newPhysics = np;
+	await g.startFirstHole(1);
+	g.setSound(false);
+	const b = p.ball();
+	b.setDoDetect(false); b.move(300, y); b.setDoDetect(true);
+	g.inPlay = true;
+	b.setState(BallState.Rolling);
+	b.setVelocity(-4, 0);
+	b.friction = () => {};
+	for (let i = 0; i < 60; i++) g.clock.advanceTo(g.clock.now + 11);
+	const r = { x: b.x(), y: b.y(), vx: b.xVelocity(), vy: b.yVelocity() };
+	g.destroy?.();
+	return r;
+}
+{
+	// the bottom wall's centre line is at 189 (150 + 40 - 1), 1 px thick each side; a ball at
+	// y = 194 clears it by half a pixel, but met the old stubs (ends at 190) 0.5 px deep
+	const r = await skim(true, 194);
+	const old = await skim(false, 194);
+	console.log(`skimming a box's bottom edge: Kolf’s physics ends at (${old.x.toFixed(1)}, ${old.y.toFixed(1)}) v (${old.vx.toFixed(2)}, ${old.vy.toFixed(2)}); solid walls (${r.x.toFixed(1)}, ${r.y.toFixed(1)}) v (${r.vx.toFixed(2)}, ${r.vy.toFixed(2)})`);
+	ok(r.vx === -4 && r.vy === 0 && r.y === 194 && r.x < 100, 'a ball skimming past a box’s bottom corners goes straight by (the corners are flush)');
+}
+// ---- riding a floater (Medium, hole 8): its deck slides over a wall, and a ball
+// on it goes over the wall too. A ball on the deck bounces off the floater's own
+// walls as off any wall; one on the ground gets the floater's motion in the bounce.
+{
+	const g = await newGame('Medium.kolf', 1, 8, {});
+	g.newPhysics = true;
+	g.setSound(false);
+	const b = g.players[0].ball();
+	const fl = g.items.find((i) => i.isDeck);
+	const wallX = 193;
+	// wait for the floater to head left, sitting right of the wall
+	let guard = 0;
+	while (!(fl.xVelocity() < 0 && fl.x() > wallX + 30) && guard++ < 5000) g.clock.advanceTo(g.clock.now + 11);
+	// set the ball down on the deck, right of the wall (which the deck will carry it across)
+	b.setDoDetect(false); b.move(fl.x() + 40, fl.y() + fl.height() / 2); b.setDoDetect(true);
+	b.setVisible(true); b.setState(BallState.Stopped); b.setVelocity(0, 0);
+	const offset = [b.x() - fl.x(), b.y() - fl.y()];
+	let minX = b.x();
+	for (let i = 0; i < 400; i++) { g.clock.advanceTo(g.clock.now + 11); minX = Math.min(minX, b.x()); if (fl.xVelocity() > 0) break; }
+	const drift = Math.hypot(b.x() - fl.x() - offset[0], b.y() - fl.y() - offset[1]);
+	ok(minX < wallX - 60 && drift < 0.5, `a ball resting on Medium #8's floater rides it over the wall below (to x ${minX.toFixed(1)}, ${drift.toFixed(2)} px off its spot on the deck)`);
+
+	// rolling across the deck into its right side: an ordinary bounce
+	while (!(fl.x() > wallX - 60 && fl.x() < wallX - 20)) g.clock.advanceTo(g.clock.now + 11);
+	b.setDoDetect(false); b.move(fl.x() + fl.width() - 40, fl.y() + fl.height() / 2); b.setDoDetect(true);
+	g.inPlay = true;
+	b.setState(BallState.Rolling);
+	b.setVelocity(3, 0);
+	const fr = b.friction; b.friction = () => {};
+	let after = null;
+	for (let i = 0; i < 60 && !after; i++) { g.clock.advanceTo(g.clock.now + 11); if (b.xVelocity() < 0) after = [b.xVelocity(), b.yVelocity()]; }
+	ok(after && Math.abs(after[0] + 3 / 1.2) < 0.02 && Math.abs(after[1]) < 0.02, `a ball rolling on the deck bounces off the floater's own wall like any wall (v ${after && after.map((v) => v.toFixed(3)).join(', ')}, expected ${(-3 / 1.2).toFixed(3)}, 0)`);
+	// rolling on the ground into the floater's right side, from outside: the wall's motion counts
+	while (!(fl.xVelocity() < 0 && fl.x() > wallX - 40 && fl.x() < wallX)) g.clock.advanceTo(g.clock.now + 11);
+	const wv = [fl.xVelocity(), fl.yVelocity()];
+	b.setDoDetect(false); b.move(fl.x() + fl.width() + 25, fl.y() + fl.height() / 2); b.setDoDetect(true);
+	b.setState(BallState.Rolling);
+	b.setVelocity(-3, 0);
+	after = null;
+	for (let i = 0; i < 60 && !after; i++) { g.clock.advanceTo(g.clock.now + 11); if (b.xVelocity() > 0) after = [b.xVelocity(), b.yVelocity()]; }
+	const e = 1 / 1.2, want = -e * (-3 - wv[0]) + wv[0];
+	ok(after && Math.abs(after[0] - want) < 0.02 && Math.abs(after[1]) < 0.02 && Math.abs(want - 3 * e) > 0.3, `a ball on the ground bouncing off the floater's moving wall takes on its motion (vx ${after && after[0].toFixed(3)}, expected ${want.toFixed(3)}; off a still wall it'd be ${(3 * e).toFixed(3)})`);
+	b.friction = fr;
+	g.destroy?.();
 }
 process.exit(fails ? 1 : 0);

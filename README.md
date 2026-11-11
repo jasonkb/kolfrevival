@@ -102,10 +102,13 @@ Two kinds of residual difference are inherent rather than porting bugs:
   Game and Play Online are one dialog: play *Everyone on this computer* (the original) or
   *Online, each on their own device*, where you either join a game from the list or host one
   on the chosen course. With no game open, it's ready to host.
-- **Whose turn**: when the turn passes, the course dims as a spotlight closes in on the ball
-  that's up, the ball sends out two ripples in its color, and a tag names the player ("Alice's
-  turn", "Bob tees off", online "Your turn!"); `src/app/turncue.js`. It replaces the "Player X
-  will start off" box. Online, your turn also plays a soft two-note chime, buzzes a phone, and
+- **Whose turn**: when the turn passes, the ball that's up sends out two ripples in its color
+  and a tag names the player ("Alice's turn", "Bob tees off", online "Your turn!"). When the
+  shot is yours to play (every turn on a shared computer; online, yours, every time), the
+  course also dims for a moment as a spotlight closes in on your ball; watching someone else
+  online, nothing dims. It takes about a second, never blocks a click, and fades the moment
+  you click, press a key or move the mouse to aim (`src/app/turncue.js`). It replaces the
+  "Player X will start off" box. Online, your turn also plays a soft two-note chime, buzzes a phone, and
   marks the tab title if you're looking elsewhere.
 - **Touch screens**: a finger on the course only aims (tap, or drag). A Putt button under the
   course works like the space bar: hold and let go, or in advanced putting tap to start, tap
@@ -125,6 +128,10 @@ Two kinds of residual difference are inherent rather than porting bugs:
   a corner), keeping the speed along the wall and 1/1.2 of the speed into it, and goes on for
   the rest of the frame. A moving wall (windmill guard, floater) bounces the ball with its own
   speed added, but never shoves it through a fixed wall; a ball crushed between the two stops.
+  A floater's deck rides above the course: a ball on it is carried (or rolls) over the walls
+  below, and bounces off the floater's own walls as off still ones. Kolf drew a box's bottom
+  wall a pixel above where its side walls end (bridges, floaters, signs), leaving two stubs
+  below the box that turned a glancing shot; with solid walls the corners are flush.
   Balls meet as discs at the instant they touch and trade momentum along the line between
   their centres (restitution 0.9): the struck ball leaves along that line and the two part at
   nearly a right angle, as billiard balls do. Kolf moved the striking ball back along its own
@@ -184,7 +191,8 @@ while others still play, or the game clock is stopped on the Kolf whose turn it 
 right within a few seconds (`tests/browser/stall.mjs`).
 
 The shooter's aim (putter angle, backswing, the advanced-putting circle) travels in room
-presence, so everyone watches the putter move. Online games use strict mode; each Kolf records
+presence, so everyone watches the putter move; someone else's putter is drawn see-through in
+their ball's color, so it never looks like yours to play. Online games use strict mode; each Kolf records
 only its own player's high score.
 
 `tests/browser/online.mjs` plays a whole game between two browser tabs through the local

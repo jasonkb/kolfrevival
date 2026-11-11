@@ -1,9 +1,11 @@
-// Whose turn is it? When the turn passes, the course dims as a spotlight
-// closes in on the ball that's up (like an old cartoon's iris), the ball
-// sends out two ripples in its own color, and a name tag points at it:
-// "Alice's turn", "Bob tees off", online "Your turn!". Then the light opens
-// back up. It's drawn over the course and never blocks a click; a click, a
-// key or a shot sweeps it away at once.
+// Whose turn is it? When the turn passes, the ball that's up sends out two
+// ripples in its own color and a name tag points at it: "Alice's turn", "Bob
+// tees off", online "Your turn!". When the turn is yours to play (every turn
+// on a shared computer; online, yours), the course also dims briefly as a
+// spotlight closes in on your ball (like an old cartoon's iris), then opens
+// back up. Watching someone else online, nothing dims. It all takes about a
+// second, is drawn over the course, never blocks a click, and a click, a key,
+// moving the mouse to aim, or a shot sweeps it away at once.
 //
 // It replaces the old "X will start off." box, which you had to close.
 
@@ -12,7 +14,7 @@ import { isDialogOpen } from './ui.js';
 import { BallState } from '../kolf/ball.js';
 
 const MARGIN = 10; // the course view's border, in course pixels
-const CLOSE_MS = 380, HOLD_MS = 1250, OPEN_MS = 420, FADE_MS = 160;
+const CLOSE_MS = 240, HOLD_MS = 760, OPEN_MS = 300, FADE_MS = 140;
 const DONE_MS = HOLD_MS + OPEN_MS;
 
 const easeOut = (x) => 1 - (1 - x) ** 3;
@@ -40,6 +42,15 @@ export class TurnCue {
 		this.shownKey = null;
 		this.prev = null;
 		this.clear();
+	}
+
+	// moving the mouse over the course on your own turn: you're aiming, so out of the way
+	// (a real move of a few pixels, not a twitch)
+	aiming(px) {
+		const a = this.anim;
+		if (!a || !a.yours) return;
+		a.moved = (a.moved || 0) + px;
+		if (a.moved > 8) this.dismiss();
 	}
 
 	// sweep it away (a shot, an aim, a click)
@@ -89,10 +100,11 @@ export class TurnCue {
 		if (net && mine) text = tee ? 'You tee off!' : same ? 'You again — still farthest' : 'Your turn!';
 		else if (forOther) text = `Putt for ${name}, who’s away`;
 		else text = tee ? `${name} tees off` : same ? `${name} again — still farthest` : `${name}’s turn`;
-		// how strongly to dim: hot seat and "your turn" get the full spotlight;
-		// watching someone else online, a lighter one; the same player again, none
-		const dim = same ? 0 : net && !mine && !forOther ? 0.28 : 0.5;
-		this.anim = { t0: performance.now(), idx, ball, color: colorCss(player.ball().color()), text, dim };
+		// the spotlight is for whoever plays this shot on this screen, every time;
+		// someone else's turn online just gets the ripples and the tag
+		const yours = !net || mine || forOther;
+		const dim = yours ? 0.38 : 0;
+		this.anim = { t0: performance.now(), idx, ball, color: colorCss(player.ball().color()), text, dim, yours };
 		if (this.onCue) this.onCue({ text, dim, idx });
 	}
 
@@ -122,7 +134,7 @@ export class TurnCue {
 		// the spotlight
 		if (a.dim && !this.reduced) {
 			const far = Math.hypot(Math.max(bx, w - bx), Math.max(by, h - by)) + 40 * s;
-			const near = 34 * s;
+			const near = 46 * s; // clear of the putter and the start of its aim line
 			const r = t < CLOSE_MS ? far + (near - far) * easeOut(t / CLOSE_MS) : near + (far - near) * easeIn(opening);
 			const alpha = a.dim * keep * (t < CLOSE_MS ? easeOut(t / CLOSE_MS) : 1 - opening);
 			const grad = ctx.createRadialGradient(bx, by, r * 0.72, bx, by, r);
@@ -134,8 +146,8 @@ export class TurnCue {
 
 		// two ripples in the ball's color
 		if (!this.reduced) {
-			for (const at of [220, 620]) {
-				const k = (t - at) / 620;
+			for (const at of [100, 380]) {
+				const k = (t - at) / 560;
 				if (k <= 0 || k >= 1) continue;
 				const rr = (5 + 24 * easeOut(k)) * s;
 				ctx.globalAlpha = (1 - k) * keep;
@@ -150,7 +162,7 @@ export class TurnCue {
 		}
 
 		// the name tag, pointing at the ball
-		const appear = clamp01((t - 120) / 220);
+		const appear = clamp01((t - 60) / 180);
 		const tagAlpha = keep * appear * (1 - clamp01((t - HOLD_MS) / (OPEN_MS * 0.8)));
 		if (tagAlpha > 0) {
 			const fs = 12 * s;

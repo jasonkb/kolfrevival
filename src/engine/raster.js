@@ -177,17 +177,23 @@ export class Raster {
 		if (!pen) return;
 		x1 = ti(x1); y1 = ti(y1); x2 = ti(x2); y2 = ti(y2);
 		const w = pen.width || 0;
+		const a = pen.alpha ?? 255; // (browser) a see-through pen: someone else's putter
 		if (w <= 1) {
 			const dotted = pen.style === 'dot';
 			bresenham(x1, y1, x2, y2, (x, y, i) => {
 				if (dotted && (i % 3) !== 0) return;
-				this.plot(x, y, pen.color);
+				this.plot(x, y, pen.color, a);
 			});
 			return;
 		}
 		const poly = linePolygon(x1, y1, x2, y2, w);
 		if (!poly) return;
-		this.fillPolygon(poly, pen.color);
+		if (a >= 255) return this.fillPolygon(poly, pen.color);
+		const region = polygonRegion(poly);
+		for (let i = 0; i < region.rows.length; i++) {
+			const row = region.rows[i];
+			for (let k = 0; k < row.length; k += 2) for (let x = row[k]; x < row[k + 1]; x++) this.plot(x, region.y0 + i, pen.color, a);
+		}
 	}
 
 	// outline of a rectangle (QPainter::drawRect with a pen and NoBrush)

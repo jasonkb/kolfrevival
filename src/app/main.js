@@ -65,6 +65,9 @@ class Kolf {
 		this.view = new GameView();
 		this.view.onUserGesture = () => unlockAudio();
 		this.view.canvas.addEventListener('pointerdown', () => { if (this.turnCue) this.turnCue.dismiss(); }, true);
+		this.view.canvas.addEventListener('pointermove', (e) => {
+			if (this.turnCue && e.pointerType === 'mouse') this.turnCue.aiming(Math.hypot(e.movementX || 0, e.movementY || 0));
+		});
 		this.view.canvas.addEventListener('pointerdown', (e) => { if (this.replayer) { e.stopImmediatePropagation(); this.stopReplay(); } }, true);
 
 		this.initGUI();

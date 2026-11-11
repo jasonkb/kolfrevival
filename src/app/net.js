@@ -663,6 +663,7 @@ export class NetMatch {
 		if (this.pendingState && !this.player) this.maybeApplyState();
 		const g = this.game;
 		if (!g || !this.room || this.left || g.roundOver) return;
+		g.putter.setShooter(this.isActing ? null : g.curBall().color());
 		if (this.isActing && !g.inPlay) {
 			const now = performance.now();
 			if (now - this.lastAimAt < 45) return;

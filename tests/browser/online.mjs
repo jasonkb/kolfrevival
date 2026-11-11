@@ -89,7 +89,7 @@ async function open(uid, extra = '') {
 	p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) errs.push(`[${uid}] ${m.text()}`); });
 	await p.goto(`${BASE}${uid}${extra}`);
 	await p.waitForTimeout(600);
-	await p.evaluate(() => { window.cues = []; window.kolf.turnCue.onCue = (c) => window.cues.push(c.text); });
+	await p.evaluate(() => { window.cues = []; window.kolf.turnCue.onCue = (c) => window.cues.push(c.text + (c.dim ? ' [dim]' : '')); });
 	return p;
 }
 const alice = await open(A_URL, '&fresh');
@@ -192,6 +192,15 @@ await bob.evaluate(() => { const g = window.kolf.game; g.putter.setAngleRad(1.23
 await alice.waitForTimeout(400);
 const aimSeen = await alice.evaluate(() => window.kolf.game.putter.curAngle());
 ok(Math.abs(aimSeen - 1.234) < 1e-3, 'Alice sees Bob’s putter aim live ' + aimSeen);
+// ...see-through, in Bob's ball colour, so it never looks like Alice's own to play
+const tint = await alice.evaluate(() => { const pt = window.kolf.game.putter; return { pen: pt.pen(), mine: window.kolf.game.curBall().color() }; });
+const bobsOwn = await bob.evaluate(() => window.kolf.game.putter.pen());
+ok(tint.pen.alpha < 255 && JSON.stringify(tint.pen.color) === JSON.stringify(tint.mine) && !bobsOwn.alpha && bobsOwn.color.r === 0 && bobsOwn.color.g === 0 && bobsOwn.color.b === 0,
+	`Bob’s putter is see-through in his colour on Alice’s screen, solid black on his own (${JSON.stringify(tint.pen.color)} α${tint.pen.alpha}; ${JSON.stringify(bobsOwn.color)})`);
+if (process.env.SHOTS) for (const [p, n] of [[alice, 'alice'], [bob, 'bob']]) {
+	const b = await p.evaluate(() => { const r = document.querySelector('canvas').getBoundingClientRect(), bl = window.kolf.game.curBall(); return { x: r.x + bl.x() - 40, y: r.y + bl.y() - 40 }; });
+	await p.screenshot({ path: `${process.env.SHOTS}/putter-${n}.png`, clip: { x: b.x, y: b.y, width: 80, height: 80 } });
+}
 await bob.evaluate(() => window.kolf.replayAction.enabled).then((y) => ok(y, 'Bob can replay Alice’s shot'));
 
 // Play out the course: whoever is acting shoots toward the cup (with some randomness)
@@ -245,8 +254,10 @@ ok(!staleBoxes, `no “will start off” box to close: the turn cue on the cours
 const aliceCues = await alice.evaluate(() => window.cues);
 bobCues.push(...await bob2.evaluate(() => window.cues));
 if (process.env.VERBOSE) console.log('cues', JSON.stringify(aliceCues), JSON.stringify(bobCues));
-ok(aliceCues.some((t) => /^(Your turn!|You tee off!)$/.test(t)) && aliceCues.some((t) => /^Bob(’s turn| tees off)/.test(t)), `Alice’s Kolf shows whose turn it is (${aliceCues.slice(0, 4).join(' / ')}…)`);
-ok(bobCues.some((t) => /^(Your turn!|You tee off!)$/.test(t)) && bobCues.some((t) => /^Alice(’s turn| tees off)/.test(t)), `Bob’s Kolf shows whose turn it is (${bobCues.slice(0, 4).join(' / ')}…)`);
+ok(aliceCues.some((t) => /^(Your turn!|You tee off!) \[dim\]$/.test(t)) && aliceCues.some((t) => /^Bob(’s turn| tees off)/.test(t)), `Alice’s Kolf shows whose turn it is (${aliceCues.slice(0, 4).join(' / ')}…)`);
+ok(bobCues.some((t) => /^(Your turn!|You tee off!) \[dim\]$/.test(t)) && bobCues.some((t) => /^Alice(’s turn| tees off)/.test(t)), `Bob’s Kolf shows whose turn it is (${bobCues.slice(0, 4).join(' / ')}…)`);
+const all = [...aliceCues, ...bobCues];
+ok(all.every((t) => /^(You|Putt for)/.test(t) === / \[dim\]$/.test(t)), 'the course dims only for your own turns, every time; never for someone else’s');
 ok(fa.over && fb.over, `game over on both after ${shots} shots (${hazards} hazard choices)`);
 ok(JSON.stringify(fa.scores) === JSON.stringify(fb.scores), 'final scores agree ' + JSON.stringify(fa.scores));
 await alice.screenshot({ path: S + '/over-alice.png' });

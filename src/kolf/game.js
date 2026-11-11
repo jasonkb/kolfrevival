@@ -117,7 +117,7 @@ export class KolfGame {
 		this.m_useMouse = true;
 		this.m_useAdvancedPutting = true;
 		this.m_sound = true;
-		this.newPhysics = false; // (browser) solid walls and round balls: see Ball.sweepSolids
+		this._newPhysics = false; // (browser) solid walls and round balls: see Ball.sweepSolids
 		this.m_ignoreEvents = false;
 		// (browser addition) the app turns this on: golf's turn order (farthest from the
 		// hole goes next) instead of round robin, and a ball knocked into a hazard by
@@ -260,6 +260,12 @@ export class KolfGame {
 	courseName() { return this.holeInfo.name(); }
 	hidePutter() { this.putter.setVisible(false); }
 	ignoreEvents(y) { this.m_ignoreEvents = y; }
+	get newPhysics() { return this._newPhysics; }
+	set newPhysics(on) {
+		this._newPhysics = !!on;
+		// boxes square up their bottom corners (Bridge._sideWalls)
+		for (const it of this.items || []) if (typeof it._sideWalls === 'function') it._sideWalls();
+	}
 	removeItem(item) { const i = this.items.indexOf(item); if (i >= 0) this.items.splice(i, 1); }
 	emitLargestHole() { this.emit('largestHole', this.highestHole); }
 	setUseMouse(y) { this.m_useMouse = y; }

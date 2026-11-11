@@ -8,7 +8,7 @@
 import {
 	QCanvasItem, QCanvasEllipse, QCanvasLine, QCanvasRectangle, QCanvasText, NoPen, pen, collidesWith,
 } from '../engine/qcanvas.js';
-import { Qt, parseColor, light, dark, rgb } from '../engine/qcolor.js';
+import { Qt, parseColor, light, dark, rgb, colorName } from '../engine/qcolor.js';
 import { Vector, deg2rad, rad2deg } from '../engine/vector.js';
 import { ti } from '../engine/geometry.js';
 import { CanvasItemMixin, Rtti } from './canvasitem.js';
@@ -185,6 +185,7 @@ export class Bridge extends CanvasItemMixin(QCanvasRectangle) {
 		this.botWall.setGame(game);
 		this.leftWall.setGame(game);
 		this.rightWall.setGame(game);
+		this._sideWalls();
 	}
 	setWallColor(color) {
 		this.topWall.setPen(pen(dark(color), 3));
@@ -246,12 +247,24 @@ export class Bridge extends CanvasItemMixin(QCanvasRectangle) {
 		w = this.width(); h = this.height();
 		this.topWall.setPoints(0, 0, w, 0);
 		this.botWall.setPoints(0, h, w, h);
-		this.leftWall.setPoints(0, 0, 0, h);
-		this.rightWall.setPoints(w, 0, w, h);
+		this._sideWalls();
 		this._mv(0, 0);
 	}
+	// (browser) Kolf draws the bottom wall 1 px up (botWall.move(x, y - 1)) but runs the
+	// side walls the full height, so they poke 1 px out below the box: two little stubs a
+	// ball could catch on and bounce off at a crazy angle. With solid walls (newPhysics)
+	// the side walls stop at the bottom wall, so the bottom corners are flush.
+	_sideWalls() {
+		const w = this.width();
+		const flush = this.game && this.game.newPhysics && this.botWall.isVisible();
+		const h = this.height() - (flush ? 1 : 0);
+		const l = this.leftWall, r = this.rightWall;
+		if (l.endPoint().y === h && r.endPoint().y === h && r.startPoint().x === w) return;
+		l.setPoints(0, 0, 0, h);
+		r.setPoints(w, 0, w, h);
+	}
 	setTopWallVisible(y) { this.topWall.setVisible(y); }
-	setBotWallVisible(y) { this.botWall.setVisible(y); }
+	setBotWallVisible(y) { this.botWall.setVisible(y); this._sideWalls(); }
 	setLeftWallVisible(y) { this.leftWall.setVisible(y); }
 	setRightWallVisible(y) { this.rightWall.setVisible(y); }
 	topWallVisible() { return this.topWall.isVisible(); }
@@ -1268,6 +1281,21 @@ export class Putter extends CanvasItemMixin(QCanvasLine) {
 		}
 		this.guideLine.setPoints(mx, my, -Math.cos(this.angle) * this.len * 4, Math.sin(this.angle) * this.len * 4);
 		this.setPoints(sx, sy, ex, ey);
+	}
+	// (browser) online, while someone else lines up their putt, their putter (which
+	// everyone watches move live) is drawn see-through in their ball's colour, so it
+	// never looks like yours to play. null: your own, Kolf's solid black.
+	setShooter(color) {
+		const key = color ? colorName(color) : '';
+		if (key === (this.shooterKey || '')) return;
+		this.shooterKey = key;
+		if (!color) {
+			this.setPen(pen(Qt.black, 4));
+			this.guideLine.setPen(pen(Qt.white, 1, 'dot'));
+		} else {
+			this.setPen({ ...pen(color, 4), alpha: 170 });
+			this.guideLine.setPen({ ...pen(color, 1, 'dot'), alpha: 200 });
+		}
 	}
 	draw(r) { drawLineItem(r, this); }
 }
