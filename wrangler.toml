@@ -5,6 +5,7 @@ name = "kolf"
 main = "worker/index.js"
 compatibility_date = "2025-01-01"
 workers_dev = false
+preview_urls = false # (as before; Wrangler 4 warns unless it is said)
 
 routes = [
   { pattern = "kolf.golf", custom_domain = true },
