@@ -105,6 +105,8 @@ function wallVel(w) {
 	const c = w.carrier && w.carrier.xVelocity ? w.carrier : w;
 	return [c.xVelocity() / 2, c.yVelocity() / 2];
 }
+// what moves a moving wall: a floater moves its sides; a windmill's guard moves itself
+const mover = (w) => (w.carrier && w.carrier.xVelocity ? w.carrier : w);
 function wallRadius(w) {
 	// Kolf's walls collide over a band 2 px wide whatever their pen; a thicker
 	// pen (the windmill's guard) is that much more solid
@@ -477,6 +479,7 @@ export class Ball extends CanvasItemMixin(QCanvasEllipse) {
 		let fx = travelled ? oldx : tx, fy = travelled ? oldy : ty;
 		let moved = false;
 		const bouncedOff = new Set(); // each wall or ball bounces us once a frame at most
+		const wedged = new Map(); // moving thing -> which way it's pushing us, into a fixed wall
 		const contacts = [];
 		let settled = false;
 		for (let iter = 0; iter < 8; iter++) {
@@ -516,7 +519,9 @@ export class Ball extends CanvasItemMixin(QCanvasEllipse) {
 				if (h) take({ ...h, ball: b, px: fx + rdx * h.t + h.nx * SKIN, py: fy + rdy * h.t + h.ny * SKIN });
 			}
 			if (!hit) { settled = true; break; }
-			if (hit.wall) contacts.push({ nx: hit.nx, ny: hit.ny, moving: hit.moving });
+			if (hit.wall) contacts.push({ nx: hit.nx, ny: hit.ny, moving: hit.moving, wall: hit.wall });
+			// carried by a floater (off its deck, against its side) into a fixed wall: wedged
+			if (hit.wall && !hit.moving && this.riding && this.riding.xVelocity) wedged.set(this.riding, [-hit.nx, -hit.ny]);
 
 			let vx = this.xVelocity(), vy = this.yVelocity();
 			const n = [hit.nx, hit.ny];
@@ -569,7 +574,8 @@ export class Ball extends CanvasItemMixin(QCanvasEllipse) {
 		if (!settled) { tx = fx; ty = fy; }
 		// caught between a moving wall and a fixed one, from opposite sides: a
 		// crushed ball doesn't roll on (and mustn't be pumped faster each bounce)
-		if (contacts.some((a) => a.moving && contacts.some((b) => !b.moving && a.nx * b.nx + a.ny * b.ny < -0.3))) this.setVelocity(0, 0);
+		for (const a of contacts) if (a.moving && contacts.some((b) => !b.moving && a.nx * b.nx + a.ny * b.ny < -0.3)) wedged.set(mover(a.wall), [a.nx, a.ny]);
+		if (wedged.size) this.setVelocity(0, 0);
 		// settle: a wall that moved into us (a floater, a windmill's guard) leaves
 		// us overlapping it; step out, with the fixed walls having the last word
 		const ends = (w) => { const sp = w.startPoint(), ep = w.endPoint(); return [sp.x + w.x(), sp.y + w.y(), ep.x + w.x(), ep.y + w.y()]; };
@@ -577,9 +583,10 @@ export class Ball extends CanvasItemMixin(QCanvasEllipse) {
 		const still = walls.filter((w) => !moving.includes(w));
 		// moving walls shove us once, but never through a fixed one...
 		let px = 0, py = 0;
+		const pushers = [];
 		for (const w of moving) {
 			const o = overlapSegment(tx, ty, ...ends(w), BALL_R + wallRadius(w), this.xVelocity(), this.yVelocity());
-			if (o) { px += o.nx * (o.depth + SKIN); py += o.ny * (o.depth + SKIN); }
+			if (o) { px += o.nx * (o.depth + SKIN); py += o.ny * (o.depth + SKIN); pushers.push([w, o.nx, o.ny]); }
 		}
 		if (px || py) {
 			let k = 1, nx = 0, ny = 0;
@@ -587,9 +594,14 @@ export class Ball extends CanvasItemMixin(QCanvasEllipse) {
 				const h = sweepCapsule(tx, ty, px, py, ...ends(w), BALL_R + wallRadius(w));
 				if (h && h.t < k) { k = h.t; nx = h.nx; ny = h.ny; }
 			}
+			// the shove is blocked by a fixed wall: we're wedged
+			if (k < 1) for (const [w, nx, ny] of pushers) wedged.set(mover(w), [nx, ny]);
 			tx += px * k + nx * SKIN; ty += py * k + ny * SKIN;
 			moved = true;
 		}
+		// whatever has us wedged against a fixed wall can't go through us: if it's still
+		// coming on, it turns back (a floater, as at the end of its track; a windmill's guard)
+		for (const [m, [nx, ny]] of wedged) if (m && m.turnBack) m.turnBack(nx, ny);
 		// ...and the fixed walls have the last word
 		for (let k = 0; k < 4; k++) {
 			let any = false;

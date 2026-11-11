@@ -1174,6 +1174,12 @@ export class WindmillGuard extends Wall {
 		this.max = 0;
 	}
 	setBetween(newmin, newmax) { this.max = newmax; this.min = newmin; }
+	// (browser) a ball is wedged between the guard and a fixed wall: if the guard
+	// is still pushing it that way (nx, ny), it turns back
+	turnBack(nx, ny) {
+		if (this.xVelocity() * nx <= 0) return;
+		this.setXVelocity(-this.xVelocity());
+	}
 	advance(phase) {
 		super.advance(phase);
 		if (phase === 1) {

@@ -395,4 +395,29 @@ width=120
 	ok(v && Math.abs(v[0] - want) < 0.05 && Math.abs(v[1]) < 0.05, `a windmill's guard knocks a resting ball off at (1 + 1/1.2) × its own speed (${v && v[0].toFixed(3)} px/tick, guard ${per.toFixed(3)} px/tick (nominal ${guard.xVelocity().toFixed(3)} per advance), expected ${want.toFixed(3)})`);
 	g.destroy?.();
 }
+// ---- wedged (Hard, hole 14): the floater slides right until its side meets the
+// border wall, so a ball in between gets caught. The floater can't pass through
+// it, so it turns back, as at the end of its track; the ball stays put.
+{
+	const g = await newGame('Hard.kolf', 1, 14, {});
+	g.newPhysics = true;
+	g.setSound(false);
+	const b = g.players[0].ball();
+	const fl = g.items.find((i) => i.isDeck);
+	let n = 0;
+	while (!(fl.xVelocity() > 0 && fl.x() < 255) && n++ < 20000) g.clock.advanceTo(g.clock.now + 11);
+	b.setDoDetect(false); b.move(372, 150); b.setDoDetect(true);
+	b.setVisible(true); g.inPlay = true; b.setState(BallState.Rolling); b.setVelocity(0, -1.2);
+	let onDeck = 0, turns = 0, lastVx = fl.xVelocity(), minGap = 99;
+	for (let i = 0; i < 1500; i++) {
+		g.clock.advanceTo(g.clock.now + 11);
+		if (b.x() > fl.x() && b.x() < fl.x() + fl.width() && b.y() > fl.y() && b.y() < fl.y() + fl.height()) onDeck++;
+		if (Math.sign(fl.xVelocity()) !== Math.sign(lastVx)) turns++;
+		lastVx = fl.xVelocity();
+		if (b.y() > fl.y() && b.y() < fl.y() + fl.height()) minGap = Math.min(minGap, b.x() - (fl.x() + fl.width()));
+	}
+	// (it moves in steps of 2/3.5 px, so it may touch the ball by up to one step as it turns)
+	ok(!onDeck && turns >= 4 && minGap > 4.5 - 2 / 3.5 && b.x() <= 384.6, `Hard #14: a ball wedged between the floater and the wall stays put, and the floater turns back (${turns} turns, closest ${minGap.toFixed(2)} px, ${onDeck} ticks on the deck)`);
+	g.destroy?.();
+}
 process.exit(fails ? 1 : 0);

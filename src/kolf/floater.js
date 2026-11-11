@@ -99,6 +99,18 @@ export class Floater extends Bridge {
 		}
 	}
 
+	// (browser) a ball is wedged between this floater and a fixed wall (see
+	// Ball.sweepSolids). A solid platform can't pass through the ball, so it
+	// turns back, as at the end of its track; (nx, ny) is the way it's pushing
+	// the ball, and if it's already going the other way, there's nothing to do.
+	turnBack(nx, ny) {
+		if (this.xVelocity() * nx + this.yVelocity() * ny <= 0) return;
+		this.vector.setDirection(this.vector.direction() + Math.PI);
+		const sp = this.wall.startPoint(), ep = this.wall.endPoint();
+		this.origin = (this.origin.x === sp.x && this.origin.y === sp.y) ? { x: ep.x, y: ep.y } : { x: sp.x, y: sp.y };
+		this.setVelocity(-this.xVelocity(), -this.yVelocity());
+	}
+
 	reset() {
 		const w = this.wall;
 		const start = { x: w.startPoint().x + ti(w.x()), y: w.startPoint().y + ti(w.y()) };

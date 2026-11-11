@@ -130,7 +130,9 @@ Two kinds of residual difference are inherent rather than porting bugs:
   much heavier would: off its surface with the wall's own motion added (a resting ball struck
   by a windmill's guard leaves at 1 + 1/1.2 times the guard's speed). It counts the wall's
   real speed: walls move on Kolf's canvas advance, every other 11 ms tick, while balls move
-  every tick. It never shoves a ball through a fixed wall; a ball crushed between the two stops.
+  every tick. It never shoves a ball through a fixed wall: a floater or guard that would
+  crush a ball against one turns back instead, as at the end of its track (Hard #14's floater
+  closes on the border wall), and the ball stays put.
   A floater's deck rides above the course: a ball on it is carried (or rolls) over the walls
   below, and bounces off the floater's own walls as off still ones. Kolf drew a box's bottom
   wall a pixel above where its side walls end (bridges, floaters, signs), leaving two stubs
