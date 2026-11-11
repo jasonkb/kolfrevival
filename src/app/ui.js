@@ -23,6 +23,8 @@ export function iconUrl(name, size = 16) {
 	return assets.icons[`cr${size}-action-${name}`] || assets.icons[`cr16-action-${name}`] || assets.icons[`cr22-action-${name}`] || null;
 }
 export function icon(name, size = 16) {
+	// KDE 3's crystal set here has no redo arrow: mirror the undo one
+	if (name === 'edit-redo' && !iconUrl(name, size)) { const i = icon('edit-undo', size); i.style.transform = 'scaleX(-1)'; return i; }
 	const u = iconUrl(name, size);
 	return u ? h('img', { src: u, alt: '', width: size, height: size, draggable: 'false' }) : h('span');
 }

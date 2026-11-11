@@ -90,7 +90,7 @@ export class GameView {
 		}
 		// touch has no hover: aim first, then press
 		if (e.pointerType !== 'mouse') this.game.mouseMove({ ...p, buttons: 0 });
-		this.game.mousePress({ ...p, button });
+		this.game.mousePress({ ...p, button, shiftKey: e.shiftKey });
 		e.preventDefault();
 	}
 	_onMove(e) {

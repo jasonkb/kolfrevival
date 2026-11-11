@@ -10,7 +10,7 @@ import { KConfig } from '../engine/kconfig.js';
 import { VirtualClock } from '../engine/timers.js';
 import { Rtti } from './canvasitem.js';
 import { Ball, BallState } from './ball.js';
-import { Wall, Putter, StrokeCircle, HoleInfo, Puddle, Sand, Cup, Windmill, BlackHole, Bridge, Sign, Bumper } from './items.js';
+import { Wall, WallPoint, WindmillGuard, Putter, StrokeCircle, HoleInfo, Puddle, Sand, Cup, Windmill, BlackHole, Bridge, Sign, Bumper } from './items.js';
 import { PlainRect, PlainText } from './plain.js';
 import { Slope } from './slope.js';
 import { Floater } from './floater.js';
@@ -295,6 +295,93 @@ export class KolfGame {
 	setModified(mod = true) {
 		this.modified = mod;
 		this.emit('modifiedChanged', mod);
+		if (mod) this.noteEdit();
+	}
+
+	// ---- (browser addition) editor undo and redo
+	// Every editing step leaves a snapshot of the hole (the text Save would
+	// write). A drag is one step, taken when the mouse comes up; changes in the
+	// object settings panel become a step once they pause.
+	editSnapshot() {
+		const c = new KConfig(this.cfg.toString());
+		// a moving platform saves at the end of its track; put it back after
+		const floaters = this.items.filter((i) => i instanceof Floater).map((f) => [f, f.x(), f.y()]);
+		this.writeHole(c, false);
+		for (const [f, x, y] of floaters) if (f.x() !== x || f.y() !== y) { f.noUpdateZ = true; f.move(x, y); f.noUpdateZ = false; }
+		return c.toString();
+	}
+	resetEditHistory() {
+		clearTimeout(this.editTimer);
+		this.editTimer = null;
+		this.editPending = false;
+		this.undoStack = [this.editSnapshot()];
+		this.redoStack = [];
+		this.savedSnapshot = this.modified ? null : this.undoStack[0];
+		this.emit('undoChanged');
+	}
+	noteEdit() {
+		if (!this.editing || this.restoringEdit || !this.undoStack) return;
+		clearTimeout(this.editTimer);
+		this.editTimer = null;
+		if (this.moving) { this.editPending = true; return; } // the drag ends the step
+		this.editTimer = setTimeout(() => this.commitEdit(), 500);
+	}
+	commitEdit() {
+		clearTimeout(this.editTimer);
+		this.editTimer = null;
+		this.editPending = false;
+		if (!this.editing || !this.undoStack || this.batchEdit) return;
+		const snap = this.editSnapshot();
+		if (snap === this.undoStack[this.undoStack.length - 1]) return;
+		this.undoStack.push(snap);
+		if (this.undoStack.length > 200) this.undoStack.shift();
+		this.redoStack = [];
+		this.emit('undoChanged');
+	}
+	canUndoEdit() { return !!(this.editing && this.undoStack && (this.undoStack.length > 1 || this.editTimer || this.editPending)); }
+	canRedoEdit() { return !!(this.editing && this.redoStack && this.redoStack.length); }
+	undoEdit() {
+		if (!this.editing || !this.undoStack || this.moving) return;
+		if (this.editTimer || this.editPending) this.commitEdit();
+		if (this.undoStack.length < 2) return;
+		this.redoStack.push(this.undoStack.pop());
+		this.restoreEdit(this.undoStack[this.undoStack.length - 1]);
+	}
+	redoEdit() {
+		if (!this.editing || !this.redoStack || !this.redoStack.length || this.moving) return;
+		if (this.editTimer || this.editPending) this.commitEdit();
+		if (!this.redoStack.length) return;
+		const snap = this.redoStack.pop();
+		this.undoStack.push(snap);
+		this.restoreEdit(snap);
+	}
+	restoreEdit(snap) {
+		const keep = this.selectedItem && this.selectedItem.isCanvasItem ? [this.selectedItem.curId(), this.selectedItem.typeName()] : null;
+		const saved = this.cfg;
+		this.restoringEdit = true;
+		try {
+			this.cfg = new KConfig(snap);
+			this.openFile();
+		} finally {
+			this.cfg = saved;
+			this.restoringEdit = false;
+		}
+		this.highlighter.setVisible(false);
+		this.moving = false;
+		this.selectedItem = null;
+		this.modified = snap !== this.savedSnapshot;
+		this.emit('modifiedChanged', this.modified);
+		// keep the same object selected, if it's still there
+		const again = keep && this.items.find((i) => i.isCanvasItem && i.curId() === keep[0] && i.typeName() === keep[1]);
+		if (again) this.selectItem(again);
+		else this.emit('newSelectedItem', this.holeInfo);
+		this.emit('undoChanged');
+	}
+	selectItem(item) {
+		this.selectedItem = item;
+		this.emit('newSelectedItem', item);
+		this.updateHighlighter();
+		this.highlighter.setVisible(true);
 	}
 
 	pause() {
@@ -326,6 +413,26 @@ export class KolfGame {
 		this.borderWalls.push(wall);
 	}
 
+	// (browser) the ends of the hole's walls
+	wallEnds() {
+		const out = [];
+		for (const w of this.items) if (w instanceof Wall && !(w instanceof WindmillGuard) && w.startItem) out.push(w.startItem, w.endItem);
+		return out;
+	}
+	wallEndsAt(x, y, except) {
+		return this.wallEnds().filter((p) => p !== except && p.wall !== except.wall && Math.abs(p.x() - x) < 0.5 && Math.abs(p.y() - y) < 0.5);
+	}
+	nearestWallEnd(x, y, skip) {
+		const SNAP = 6;
+		let best = null, bestD = SNAP;
+		for (const p of this.wallEnds()) {
+			if (skip.includes(p)) continue;
+			const d = Math.hypot(p.x() - x, p.y() - y);
+			if (d <= bestD) { best = p; bestD = d; }
+		}
+		return best;
+	}
+
 	updateHighlighter() {
 		if (!this.selectedItem) return;
 		const rect = this.selectedItem.boundingRect();
@@ -340,6 +447,7 @@ export class KolfGame {
 		if (this.m_ignoreEvents) return;
 		if (this.editing) {
 			if (this.inPlay) return;
+			if (this.editTimer) this.commitEdit(); // finish the settings change before a drag begins
 			this.storedMousePos = { x: e.x, y: e.y };
 
 			const list = this.course.collisionsAt(e.x, e.y);
@@ -374,6 +482,10 @@ export class KolfGame {
 				const rect = this.selectedItem.boundingRect();
 				this.highlighter.move(rect.x + 1, rect.y + 1);
 				this.highlighter.setSize(rect.w, rect.h);
+				// (browser) a wall end where walls meet takes the other ends with it,
+				// unless Shift pulls just this one away
+				this.dragRaw = { x: first.x(), y: first.y() };
+				this.joined = first instanceof WallPoint && !e.shiftKey ? this.wallEndsAt(first.x(), first.y(), first) : [];
 			}
 		} else if (this.m_useMouse) {
 			if (!this.inPlay && e.button === 0) this.puttPress();
@@ -397,14 +509,28 @@ export class KolfGame {
 			return;
 		}
 
-		const moveX = this.storedMousePos.x - e.x;
-		const moveY = this.storedMousePos.y - e.y;
+		let moveX = this.storedMousePos.x - e.x;
+		let moveY = this.storedMousePos.y - e.y;
+
+		// (browser) a wall end snaps onto another wall end it comes near
+		if (this.movingItem instanceof WallPoint && this.dragRaw) {
+			const pt = this.movingItem;
+			this.dragRaw.x -= moveX;
+			this.dragRaw.y -= moveY;
+			let to = this.dragRaw;
+			const near = this.nearestWallEnd(to.x, to.y, [pt, ...this.joined, pt.start ? pt.wall.endItem : pt.wall.startItem]);
+			if (near) to = { x: near.x(), y: near.y() };
+			moveX = pt.x() - to.x;
+			moveY = pt.y() - to.y;
+			this.snappedTo = near;
+		}
 
 		// moving counts as modifying
 		if (moveX || moveY) this.setModified(true);
 
 		this.highlighter.moveBy(-moveX, -moveY);
 		this.movingItem.moveBy(-moveX, -moveY);
+		for (const other of this.joined || []) other.moveBy(-moveX, -moveY);
 		const brect = this.movingItem.boundingRect();
 		this.emit('newStatusText', `${brect.x}x${brect.y}`);
 		this.storedMousePos = { x: e.x, y: e.y };
@@ -423,6 +549,10 @@ export class KolfGame {
 		if (this.editing) {
 			this.emit('newStatusText', '');
 			this.moving = false;
+			this.joined = [];
+			this.dragRaw = null;
+			// a drag is one step to undo
+			if (this.editPending) this.commitEdit();
 		}
 		if (this.m_ignoreEvents) return;
 		if (!this.editing && this.m_useMouse) {
@@ -483,6 +613,7 @@ export class KolfGame {
 			this.selectedItem = null;
 			this.emit('newSelectedItem', this.holeInfo);
 			this.setModified(true);
+			this.commitEdit();
 		}
 	}
 
@@ -1280,6 +1411,7 @@ export class KolfGame {
 		if (this.selectedItem) newItem.selectedItem(this.selectedItem);
 
 		this.setModified(true);
+		this.commitEdit();
 		return newItem;
 	}
 
@@ -1351,10 +1483,12 @@ export class KolfGame {
 		this.items = [];
 		this.emit('newSelectedItem', this.holeInfo);
 
-		// add default objects
-		for (const obj of OBJECTS) if (obj.addOnNewHole) this.addNewObject(obj);
+		// add default objects (one step to undo, with the clearing)
+		this.batchEdit = true;
+		try { for (const obj of OBJECTS) if (obj.addOnNewHole) this.addNewObject(obj); } finally { this.batchEdit = false; }
 
 		this.setModified(true);
+		this.commitEdit();
 	}
 
 	async switchHole(hole) {
@@ -1388,6 +1522,18 @@ export class KolfGame {
 		this.emit('parChanged', this.curHole, this.holeInfo.par());
 		this.emit('titleChanged', this.holeInfo.name());
 
+		this.writeHole(this.cfg, true);
+
+		if (this.host.sync) await this.host.sync(this, this.cfg.toString());
+
+		this.setModified(false);
+		if (this.editing) this.resetEditHistory(); // a fresh start, with nothing to undo past the save
+		return true;
+	}
+
+	// Write the current hole into `cfg` (Kolf's save, split out so the editor can
+	// also take undo snapshots). `clean` lets wall ends settle onto each other.
+	writeHole(cfg, clean) {
 		// we use this bool for optimization in openFile().
 		let hasFinalLoad = false;
 		this.fastAdvancedExist = false;
@@ -1399,7 +1545,6 @@ export class KolfGame {
 			}
 		}
 
-		const cfg = this.cfg;
 		// wipe out all groups from this hole
 		for (const g of cfg.groupList()) {
 			const holeNum = parseInt(g.substring(0, g.indexOf('-')), 10);
@@ -1407,7 +1552,7 @@ export class KolfGame {
 		}
 		for (const item of this.items) {
 			if (item.isCanvasItem) {
-				item.clean();
+				if (clean) item.clean();
 				cfg.setGroup(makeGroup(item.curId(), this.curHole, item.typeName(), ti(item.x()), ti(item.y())));
 				item.save(cfg);
 			}
@@ -1431,10 +1576,6 @@ export class KolfGame {
 		for (const item of this.items) if (item.isCanvasItem) item.savingDone();
 		this.fastAdvancedExist = this.fastAdvancers.length > 0;
 
-		if (this.host.sync) await this.host.sync(this, cfg.toString());
-
-		this.setModified(false);
-		return true;
 	}
 
 	toggleEditMode() {
@@ -1447,6 +1588,10 @@ export class KolfGame {
 			this.emit('editingStarted');
 			this.emit('newSelectedItem', this.holeInfo);
 		} else {
+			clearTimeout(this.editTimer);
+			this.editTimer = null;
+			this.undoStack = this.redoStack = null;
+			this.emit('undoChanged');
 			this.emit('editingEnded');
 			this.emit('cursor', 'default');
 		}
@@ -1468,6 +1613,7 @@ export class KolfGame {
 		this.putter.setVisible(!this.editing);
 
 		this.inPlay = false;
+		if (this.editing) this.resetEditHistory();
 	}
 
 	// Kolf 1.1 computed `vol` but never applied it (KVolumeControl was commented

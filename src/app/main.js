@@ -108,6 +108,10 @@ class Kolf {
 		this.newHoleAction = this.act({ text: '&New', icon: 'document-new', shortcut: 'Ctrl+Shift+N', onTrigger: () => g() && g().addNewHole() });
 		this.clearHoleAction = this.act({ text: '&Clear', icon: 'locationbar_erase', shortcut: 'Ctrl+Delete', onTrigger: () => g() && g().clearHole() });
 		this.resetHoleAction = this.act({ text: '&Reset', shortcut: 'Ctrl+R', onTrigger: () => g() && g().resetHole() });
+		this.undoEditAction = this.act({ text: 'U&ndo Edit', icon: 'edit-undo', shortcut: 'Ctrl+Z', onTrigger: () => g() && g().undoEdit() });
+		this.redoEditAction = this.act({ text: 'Re&do Edit', icon: 'edit-redo', shortcut: 'Ctrl+Shift+Z', onTrigger: () => g() && g().redoEdit() });
+		this.undoEditAction.setEnabled(false);
+		this.redoEditAction.setEnabled(false);
 		this.undoShotAction = this.act({ text: '&Undo Shot', icon: 'edit-undo', shortcut: 'Ctrl+Z', onTrigger: () => g() && g().undoShot() });
 		this.replayAction = this.act({ text: '&Replay Shot', icon: 'reload', onTrigger: () => this.replayShot() });
 		this.replayAction.setEnabled(false);
@@ -155,7 +159,7 @@ class Kolf {
 
 		this.menubar = new MenuBar([
 			{ text: '&Game', items: () => [this.newAction, this.playOnlineAction, this.loadGameAction, '-', this.saveAction, this.saveAsAction, this.saveGameAction, this.saveGameAsAction, '-', this.printAction, '-', this.shareAction, this.exportAction, this.importAction, '-', this.endAction, '-', this.highScoreAction, '-', this.aboutAction, '-', this.quitAction] },
-			{ text: 'Ho&le', items: () => [this.editingAction, '-', this.newHoleAction, this.clearHoleAction, '-', this.resetHoleAction, '-', this.showInfoAction, this.undoShotAction, this.replayAction] },
+			{ text: 'Ho&le', items: () => [this.editingAction, ...(this.game && this.game.isEditing() ? [this.undoEditAction, this.redoEditAction] : []), '-', this.newHoleAction, this.clearHoleAction, '-', this.resetHoleAction, '-', this.showInfoAction, this.undoShotAction, this.replayAction] },
 			{ text: '&Go', items: () => [switchHoleMenu, '-', this.nextAction, this.prevAction, this.firstAction, this.lastAction, '-', this.randAction] },
 			{ text: '&Settings', items: () => [this.useMouseAction, this.useAdvancedPuttingAction, this.showGuideLineAction, this.soundAction, '-', { text: '&Zoom', items: this.zoomActions }, '-', this.enableAllAction, '-', this.reloadPluginsAction, this.showPluginsAction] },
 			{ text: '&Help', items: () => [this.handbookAction, '-', this.tutorialAction, '-', this.aboutKolfAction, this.aboutKDEAction] },
@@ -280,6 +284,11 @@ class Kolf {
 			'Ctrl+Z': this.undoShotAction, 'Ctrl+I': this.showInfoAction, 'Alt+Right': this.nextAction, 'Alt+Left': this.prevAction,
 			'Ctrl+Home': this.firstAction, 'Ctrl+Shift+End': this.lastAction, F1: this.handbookAction,
 		};
+		// while editing, Ctrl+Z undoes edits, and Ctrl+Shift+Z or Ctrl+Y redoes them
+		if (this.game && this.game.isEditing()) {
+			if (sc === 'Ctrl+Z') map[sc] = this.undoEditAction;
+			if (sc === 'Ctrl+Shift+Z' || sc === 'Ctrl+Y') map[sc] = this.redoEditAction;
+		}
 		const a = map[sc];
 		if (a) {
 			e.preventDefault();
@@ -373,6 +382,7 @@ class Kolf {
 		game.on('showInfoChanged', (y) => { if (this.showInfoAction.checked !== y) this.showInfoAction.setChecked(y); });
 		game.on('missingPlugins', (list, name) => informationList('<http://katzbrown.com/kolf/Plugins/>\nThis hole uses the following plugins, which you do not have installed:', list, 'Information', name));
 		game.on('newSelectedItem', (item) => { if (this.editor) this.editor.setItem(item); });
+		game.on('undoChanged', () => { if (game === this.game) this.updateUndoEdit(); });
 
 		// shot recording: Replay Shot, and the frames online watchers see
 		const recorder = new ShotRecorder(game);
@@ -1060,7 +1070,8 @@ class Kolf {
 		this.editor = new Editor(this.game, (obj) => {
 			this.game.addNewObject(obj);
 			this.view.canvas.focus();
-		});
+		}, { undo: () => this.undoEditAction.trigger(), redo: () => this.redoEditAction.trigger() });
+		this.updateUndoEdit();
 		this.lower.replaceChildren(this.editor.el);
 		this.editingAction.setChecked(true);
 		this.clearHoleAction.setEnabled(true);
@@ -1070,8 +1081,17 @@ class Kolf {
 		this.applyZoom();
 	}
 
+	updateUndoEdit() {
+		const g = this.game;
+		const u = !!(g && g.canUndoEdit()), r = !!(g && g.canRedoEdit());
+		this.undoEditAction.setEnabled(u);
+		this.redoEditAction.setEnabled(r);
+		if (this.editor) this.editor.setUndo(u, r);
+	}
+
 	editingEnded() {
 		this.editor = null;
+		this.updateUndoEdit();
 		if (this.scoreboard && this.game) this.lower.replaceChildren(this.scoreboard.el);
 		this.editingAction.setChecked(false);
 		this.clearHoleAction.setEnabled(false);

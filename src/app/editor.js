@@ -2,7 +2,7 @@
 // (BridgeConfig, WindmillConfig, FloaterConfig, SignConfig, EllipseConfig,
 // SlopeConfig, BlackHoleConfig, HoleConfig, PoolBallConfig).
 
-import { h } from './ui.js';
+import { h, icon } from './ui.js';
 import { OBJECTS } from '../kolf/game.js';
 import { gradientI18nKeys, GRADIENT_ORDER } from '../kolf/slope.js';
 
@@ -191,7 +191,7 @@ export function buildConfig(target, game) {
 }
 
 export class Editor {
-	constructor(game, onAdd) {
+	constructor(game, onAdd, history = {}) {
 		this.game = game;
 		this.el = h('div', { class: 'editor' });
 		const list = h('div', { class: 'klist', role: 'listbox', 'aria-label': 'Add object' });
@@ -206,7 +206,18 @@ export class Editor {
 			list.append(li);
 		}
 		this.cfgHolder = h('div', { style: { display: 'flex', flex: '2', minWidth: '0' } });
-		this.el.append(h('div', { class: 'addlist' }, h('div', { text: 'Add object:' }), list), this.cfgHolder);
+		// (browser) undo and redo every editing step
+		this.undoBtn = h('button', { class: 'kbtn tb', type: 'button', title: 'Undo Edit (Ctrl+Z)', 'aria-label': 'Undo edit' }, icon('edit-undo'));
+		this.redoBtn = h('button', { class: 'kbtn tb redo', type: 'button', title: 'Redo Edit (Ctrl+Shift+Z)', 'aria-label': 'Redo edit' }, icon('edit-redo'));
+		this.undoBtn.addEventListener('click', () => history.undo && history.undo());
+		this.redoBtn.addEventListener('click', () => history.redo && history.redo());
+		this.setUndo(false, false);
+		const head = h('div', { class: 'addhead' }, h('span', { text: 'Add object:' }), h('span', { class: 'undoredo' }, this.undoBtn, this.redoBtn));
+		this.el.append(h('div', { class: 'addlist' }, head, list), this.cfgHolder);
+	}
+	setUndo(canUndo, canRedo) {
+		this.undoBtn.disabled = !canUndo;
+		this.redoBtn.disabled = !canRedo;
 	}
 	setItem(item) {
 		const box = buildConfig(item, this.game);

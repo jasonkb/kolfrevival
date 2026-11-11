@@ -114,6 +114,12 @@ Two kinds of residual difference are inherent rather than porting bugs:
   player already out of the hole after every later shot, and also said "sorry" to someone who
   holed out on their last stroke.
 - The last ball into the cup lies on top. Kolf stacked balls in the cup by score.
+- The editor has **Undo Edit** and **Redo Edit** (Hole menu, the arrows above "Add object",
+  Ctrl+Z and Ctrl+Shift+Z / Ctrl+Y while editing). Each step (a drag, an added or deleted
+  object, Clear Hole, a change in the settings panel) leaves a snapshot of the hole, the
+  text Save would write, and undo reloads it. A wall end dragged within 6 px of another wall
+  end snaps onto it, and a corner where walls meet drags as one; Shift-drag pulls a single end
+  away (`tests/browser/editor-undo.mjs`).
 - Turn order follows golf: everyone tees off (lowest score on the last hole first, as Kolf
   already did), then whoever is farthest from the hole putts next. Kolf went round robin.
 - A ball at rest that someone else's shot knocks into a hazard goes back where it was, with
