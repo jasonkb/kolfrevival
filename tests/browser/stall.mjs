@@ -13,13 +13,13 @@ const open = async (q) => { const p = await ctx.newPage(); p.on('pageerror', (e)
 const alice = await open('uid=u_alice&fresh');
 const bob = await open('uid=u_bob');
 await alice.click('text=Play Online...');
-await alice.fill('.netlobby .player-editor input.kedit', 'Alice');
+await alice.fill('.rows.me input.kedit', 'Alice');
 await alice.click('.kdialog button:has-text("Host Game")');
 await alice.waitForSelector('.netwaitdlg');
 await bob.click('text=Play Online...');
-await bob.waitForSelector('.netrow.sel');
-await bob.fill('.netlobby .player-editor input.kedit', 'Bob');
-await bob.click('.kdialog button:has-text("Join")');
+await bob.waitForSelector('.netrow:has-text("Alice") button:has-text("Join")');
+await bob.fill('.rows.me input.kedit', 'Bob');
+await bob.click('.netrow:has-text("Alice") >> nth=0 >> button:has-text("Join")');
 await alice.waitForFunction(() => document.querySelectorAll('.netplayers .li').length === 2);
 await alice.click('.netwaitdlg button:has-text("Start Game")');
 await alice.waitForFunction(() => window.kolf.net && window.kolf.net.isActing, null, { timeout: 10000 });

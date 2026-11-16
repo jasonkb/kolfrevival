@@ -11,7 +11,6 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
 await p.goto('http://localhost:8642/');
 await p.waitForTimeout(500);
 await p.click('text=New Game...');
-await p.click('.treelist .nav .li:has-text("Course")');
 await p.click('.klist .li:has-text("Create New")');
 await p.click('.kdialog button.default');
 await p.waitForFunction(() => window.kolf.game && window.kolf.game.isEditing());

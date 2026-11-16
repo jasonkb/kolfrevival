@@ -99,9 +99,17 @@ Two kinds of residual difference are inherent rather than porting bugs:
   out in `kolf.cpp` since 2002. Shots are recorded frame by frame (`src/kolf/netstate.js`) and
   played back with physics paused, then everything is put back exactly.
 - **Play Online**: up to six people, each on their own Kolf, play one game. See below. New
-  Game and Play Online are one dialog: play *Everyone on this computer* (the original) or
-  *Online, each on their own device*, where you either join a game from the list or host one
-  on the chosen course. With no game open, it's ready to host.
+  Game and Play Online are one dialog, all on one page (Kolf's had Players, Course and
+  Options pages): choose *On This Computer* (the original) or *Online*, then the course on
+  the left and the players on the right, the same either way. Online, you're one player:
+  host a game on the chosen course, or join one with its invite code, or from the open
+  games listed above.
+- **Invite codes**: every online game gets a five-letter code (KXQMP: letters only, no I or
+  O) and a link, `kolf.golf/KXQMP`, shown big in the waiting room with Copy Link (and Share
+  on phones). The link opens Kolf straight on that game, ready to join once you've said who
+  you are. On claude.ai the link is the artifact's with `#KXQMP`.
+- Brief notes ("Course saved.") show for a few seconds in Kolf's status bar, as KDE apps did,
+  never outside the window.
 - **Whose turn**: when the turn passes, the ball that's up sends out two ripples in its color
   and a tag names the player ("Alice's turn", "Bob tees off", online "Your turn!"). When the
   shot is yours to play (every turn on a shared computer; online, yours, every time), the
@@ -154,7 +162,7 @@ Two kinds of residual difference are inherent rather than porting bugs:
 - Turn order follows golf: everyone tees off (lowest score on the last hole first, as Kolf
   already did), then whoever is farthest from the hole putts next. Kolf went round robin.
 - A ball at rest that someone else's shot knocks into a hazard goes back where it was, with
-  no penalty; Kolf asked the shooter whether to drop or rehit it.
+  no penalty and no message; Kolf asked the shooter whether to drop or rehit it.
 - Quit ends the game.
 
 ## Online play

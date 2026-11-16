@@ -52,6 +52,8 @@ export default {
 			return env.ROOM.get(env.ROOM.idFromName(name)).fetch(fwd);
 		}
 		if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
+		// an invite link, kolf.golf/KXQMP: Kolf itself, which reads the code from the address
+		if (/^\/[A-Za-z]{5}\/?$/.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/', url), request));
 		return env.ASSETS.fetch(request);
 	},
 };
@@ -294,7 +296,7 @@ export class Room extends DurableObject {
 		}
 		// nobody left: a game room ends its game after a grace period
 		const name = await this.ctx.storage.get('name');
-		const mid = /^kolf-(m[a-z0-9]{4,40})$/.exec(name || '')?.[1];
+		const mid = /^kolf-(m[a-z0-9]{4,40}|[a-z]{5})$/.exec(name || '')?.[1]; // (old ids, and invite codes)
 		if (!mid) return;
 		const since = (await this.ctx.storage.get('emptySince')) || now;
 		if (now - since >= this.graceMs()) {

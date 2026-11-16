@@ -11,10 +11,11 @@ const ctx = await b.newContext({ viewport: { width: 1000, height: 1000 } });
 await ctx.addInitScript(() => { if (location.search.includes('fresh')) { localStorage.removeItem('kolf.mockdb'); localStorage.removeItem('kolf.netmatch'); } });
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
 const errs = [];
-const open = async (q) => {
+const open = async (q, at = '') => {
 	const p = await ctx.newPage();
 	p.on('pageerror', (e) => errs.push(e.message));
-	await p.goto(BASE + q);
+	// (at: an invite, '/CODE' on the Worker, '#CODE' on the stand-in)
+	await p.goto(at.startsWith('/') ? BASE.replace('/?', at + '?') + q : BASE + q + at);
 	if (SITE) await p.waitForFunction(() => document.querySelector('.statusbar .online')?.textContent.includes('Online'), null, { timeout: 20000 });
 	else await p.waitForTimeout(600);
 	return p;
@@ -22,14 +23,22 @@ const open = async (q) => {
 const alice = await open(who('alice') + '&fresh');
 let bob = await open(who('bob'));
 await alice.click('text=Play Online...');
-await alice.fill('.netlobby .player-editor input.kedit', 'Alice');
+await alice.fill('.rows.me input.kedit', 'Alice');
 await alice.click('.kdialog button:has-text("Host Game")');
 await alice.waitForSelector('.netwaitdlg');
 const mid = await alice.evaluate(() => window.kolf.lobbyNet.mid);
-await bob.click('text=Play Online...');
-await bob.waitForSelector(`.netrow.sel`);
-await bob.fill('.netlobby .player-editor input.kedit', 'Bob');
-await bob.click('.kdialog button:has-text("Join")');
+// Bob opens Alice's invite link (kolf.golf/CODE; #CODE on the stand-in): Kolf opens
+// on her game, waiting for him to say who he is
+const code = await alice.evaluate(() => document.querySelector('.invite-code').textContent);
+ok(/^[A-Z]{5}$/.test(code) && code.toLowerCase() === mid, `the game's invite code is ${code}`);
+const link = await alice.evaluate(() => document.querySelector('.invite-link')?.value || '');
+ok(SITE ? link.endsWith('/' + code) : link.endsWith('#' + code), 'its invite link ' + link);
+await bob.close();
+bob = await open(who('bob'), SITE ? `/${code}` : `#${code}`);
+await bob.waitForSelector('.codemsg.found', { timeout: 15000 });
+ok(await bob.evaluate((c) => document.querySelector('.codeinput').value === c && /Alice/.test(document.querySelector('.codemsg').textContent), code), 'the invite link opens New Game on Alice’s game: ' + await bob.evaluate(() => document.querySelector('.codemsg').textContent));
+await bob.fill('.rows.me input.kedit', 'Bob');
+await bob.press('.rows.me input.kedit', 'Enter');
 await alice.waitForFunction(() => document.querySelectorAll('.netplayers .li').length === 2, null, { timeout: 15000 });
 await alice.click('.netwaitdlg button:has-text("Start Game")');
 await bob.waitForFunction(() => window.kolf.game && window.kolf.net, null, { timeout: 15000 });
@@ -55,7 +64,7 @@ bob = await open(who('bob'));
 await bob.waitForTimeout(2500);
 ok(!(await bob.evaluate(() => [...document.querySelectorAll('.kdialog')].some((d) => /Rejoin/.test(d.textContent)))), 'nobody is offered to rejoin an ended game');
 await bob.click('text=Play Online...');
-await bob.waitForFunction(() => !/Looking for games/.test(document.querySelector('.netlobby .netlist').textContent));
+await bob.waitForFunction(() => !/Looking for games/.test(document.querySelector('.ng-open .netlist').textContent));
 await bob.waitForTimeout(500);
 const listed = await bob.evaluate((mid) => [...document.querySelectorAll('.netrow')].filter((r) => r.dataset.id === mid).map((r) => r.textContent), mid);
 ok(!listed.length, 'the ended game isn’t listed ' + JSON.stringify(listed));

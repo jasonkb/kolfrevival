@@ -2,7 +2,7 @@
 
 import assets from './assets.gen.js';
 import {
-	h, Action, MenuBar, ToolBar, popupMenu, icon, isDialogOpen, information, informationList, sorry, warningYesNoCancel,
+	h, Action, MenuBar, ToolBar, popupMenu, icon, isDialogOpen, setToastSink, information, informationList, sorry, warningYesNoCancel,
 	comboBoxDialog, getText, notifyResetAll, toast, questionYesNo, dialog, closeAllPopups, errorBox,
 } from './ui.js';
 import { GameView, renderThumbnail, renderGameTo } from './view.js';
@@ -10,7 +10,7 @@ import { buildPdf, drawPage, printWithBrowser, defaultPaper, defaultTitle, paper
 import { Raster } from '../engine/raster.js';
 import { ShotRecorder, tagItems } from '../kolf/netstate.js';
 import { FramePlayer } from './replay.js';
-import { NetMatch, waitingRoom, createMatch, lastMatchId, STALE_GAME_MS } from './net.js';
+import { NetMatch, waitingRoom, createMatch, lastMatchId, STALE_GAME_MS, codeFromUrl, forgetUrlCode } from './net.js';
 import { ScoreBoard } from './scoreboard.js';
 import { Editor } from './editor.js';
 import { newGameDialog, showHighScores, pickSavedGame, aboutKolf, aboutKDE, handbook, showPlugins, importCourseFiles, validateCourseText } from './dialogs.js';
@@ -207,7 +207,16 @@ class Kolf {
 		this.lower = h('div', { class: 'lower' });
 		this.statusMsg = h('span', { class: 'msg', role: 'status', 'aria-live': 'polite' });
 		this.onlineEl = h('span', { class: 'online', title: '' });
-		this.statusbar = h('div', { class: 'statusbar' }, this.statusMsg, this.onlineEl, h('span', { class: 'grip' }));
+		// brief notes ("Course saved.") show here for a few seconds, like KStatusBar::message(text, ms)
+		this.statusNote = h('span', { class: 'msg note', role: 'status', 'aria-live': 'polite', hidden: true });
+		this.statusbar = h('div', { class: 'statusbar' }, this.statusMsg, this.statusNote, this.onlineEl, h('span', { class: 'grip' }));
+		setToastSink((text, ms) => {
+			this.statusNote.textContent = text;
+			this.statusNote.hidden = false;
+			this.statusMsg.hidden = true;
+			clearTimeout(this.statusNoteTimer);
+			this.statusNoteTimer = setTimeout(() => { this.statusNote.hidden = true; this.statusMsg.hidden = false; }, ms);
+		});
 		this.turnCue = this.turnCue || new TurnCue(this.view.canvas);
 		const holder = h('div', { class: 'game-holder' }, h('div', { class: 'course-frame' }, this.view.canvas, this.turnCue.canvas));
 		this.puttBar = this.puttBar || new PuttBar(this);
@@ -365,11 +374,6 @@ class Kolf {
 		game.on('editingEnded', () => this.editingEnded());
 		game.on('inPlayStart', () => this.inPlayStart());
 		game.on('inPlayEnd', () => this.inPlayEnd());
-		game.on('ballReplaced', (p) => {
-			const text = `${p.name()}'s ball was knocked into a hazard, so it goes back where it was — no penalty.`;
-			toast(text, 4000);
-			if (this.net && this.game === game) this.net.pendingNote = this.net.pendingNote ? this.net.pendingNote + ' ' + text : text; // the others see it too
-		});
 		const maxText = (name) => `${name}'s score has reached the maximum for this hole.`;
 		game.on('maxStrokesReached', (name) => { if (!(this.net && this.game === game)) sorry(maxText(name)); });
 		// online, everyone hears it with the shot's result, and nobody is left with a box to close
@@ -465,11 +469,12 @@ class Kolf {
 	}
 
 	// New Game and Play Online open the same dialog, on its local or online side.
-	async newGame(online = false) {
+	async newGame(online = false, code = '') {
 		this.isTutorial = false;
 		unlockAudio();
-		if (this.game) return;
-		const r = await newGameDialog({ enableCourses: true, online });
+		if (this.game || (code && isDialogOpen())) return;
+		const r = await newGameDialog({ enableCourses: true, online, code });
+		if (code) forgetUrlCode();
 		if (!r || this.game) return;
 		if (r.kind === 'host') return this.hostOnline(r);
 		if (r.kind === 'join') return this.enterMatch(r.id, 'player', r.me);
@@ -1176,7 +1181,10 @@ async function boot() {
 	const root = document.getElementById('kolf') || document.body.appendChild(h('div', { id: 'kolf' }));
 	const app = new Kolf(root);
 	window.kolf = app;
-	initOnline().then(() => { app.updateOnlineIndicator(); return app.offerRejoin(); }).catch(() => {});
+	// opened from an invite (kolf.golf/KXQMP, or #KXQMP): straight to joining that game
+	const code = codeFromUrl();
+	if (code) setTimeout(() => app.newGame(true, code), 0);
+	initOnline().then(() => { app.updateOnlineIndicator(); return code ? null : app.offerRejoin(); }).catch(() => {});
 }
 
 boot();

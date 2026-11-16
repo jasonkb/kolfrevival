@@ -98,22 +98,27 @@ const bob = await open(B_URL);
 // Alice opens Play Online: nobody is hosting, so the New Game dialog's online
 // side is ready to host
 await alice.click('text=Play Online...');
-await alice.waitForFunction(() => { const l = document.querySelector('.netlobby .netlist'); return l && !/Looking for games/.test(l.textContent); });
-ok(await alice.evaluate(() => { const d = document.querySelector('.kdialog button.default'); return d && /Host Game/.test(d.textContent) && document.querySelector('.playmode input[type=radio]:checked')?.parentElement.textContent.includes('Online'); }), 'no open games: Play Online defaults to hosting one');
-await alice.fill('.netlobby .player-editor input.kedit', 'Alice');
-await alice.click('.treelist .nav .li:has-text("Course")');
-await alice.click(`.course-page .li:has-text("${COURSE === 'Practice' ? 'Slope Practice' : COURSE}")`);
+await alice.waitForFunction(() => { const l = document.querySelector('.ng-open .netlist'); return l && !/Looking for games/.test(l.textContent); });
+ok(await alice.evaluate(() => { const d = document.querySelector('.kdialog button.default'); return d && /Host Game/.test(d.textContent) && document.querySelector('.seg.on')?.dataset.mode === 'online'; }), 'Play Online opens New Game on its online side, ready to host');
+await alice.fill('.rows.me input.kedit', 'Alice');
+await alice.click(`.courselist .li:has-text("${COURSE === 'Practice' ? 'Slope Practice' : COURSE}")`);
 await alice.click('.kdialog button:has-text("Host Game")');
 await alice.waitForSelector('.netwaitdlg');
+const code = await alice.evaluate(() => document.querySelector('.invite-code').textContent);
+ok(/^[A-Z]{5}$/.test(code), 'the waiting room shows the game’s invite code ' + code);
 
-// Bob opens New Game, switches to Online, finds Alice's game already chosen, and joins
+// Bob opens New Game, switches to Online: Alice's game is listed, but he types her code
 await bob.click('text=New Game...');
-await bob.click('.playmode label:has-text("Online")');
-await bob.waitForSelector('.netrow.sel:has-text("Waiting for players")');
-ok(await bob.evaluate(() => /Join/.test(document.querySelector('.kdialog button.default')?.textContent || '')), 'an open game is chosen for Bob, and Join is the default');
-ok(await bob.evaluate(() => /1 open/.test(document.querySelector('.playmode').textContent)), 'the Online choice says a game is open');
-await bob.fill('.netlobby .player-editor input.kedit', 'Bob');
-await bob.press('.netlobby .player-editor input.kedit', 'Enter');
+await bob.click('.seg[data-mode=online]');
+await bob.waitForSelector('.netrow:has-text("Alice") button:has-text("Join")');
+ok(await bob.evaluate(() => /1 open/.test(document.querySelector('.segbar').textContent)), 'the Online choice says a game is open');
+await bob.fill('.codeinput', 'QQQQQ');
+await bob.press('.codeinput', 'Enter');
+await bob.waitForSelector('.codemsg.warn:has-text("no game")');
+ok(true, 'a wrong code says there’s no such game');
+await bob.fill('.rows.me input.kedit', 'Bob');
+await bob.fill('.codeinput', code.toLowerCase().split('').join(' '));
+await bob.press('.codeinput', 'Enter');
 await bob.waitForSelector('.netwaitdlg');
 await alice.waitForFunction(() => document.querySelectorAll('.netplayers .li').length === 2, null, { timeout: 8000 });
 await alice.screenshot({ path: S + '/waiting.png' });

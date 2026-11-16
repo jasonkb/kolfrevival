@@ -345,7 +345,12 @@ export async function getText(caption, label, value = '', opts = {}) {
 	return ok ? input.value : null;
 }
 
+// A brief note. Kolf shows it in its own status bar (see main.js); this
+// floating one is only for before there's a Kolf window.
+let toastSink = null;
+export function setToastSink(fn) { toastSink = fn; }
 export function toast(text, ms = 2600) {
+	if (toastSink) { toastSink(text, Math.max(ms, 3500)); return; }
 	for (const old of document.querySelectorAll('.toast')) old.remove();
 	const t = h('div', { class: 'toast', role: 'status', text });
 	document.body.append(t);

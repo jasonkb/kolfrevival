@@ -17,15 +17,14 @@ const open = async (ctx, who) => {
 };
 const phone = await open(ctxA, 'ghosttest');
 await phone.click('text=Play Online...');
-await phone.fill('.netlobby .player-editor input.kedit', 'Phone');
+await phone.fill('.rows.me input.kedit', 'Phone');
 await phone.click('.kdialog button:has-text("Host Game")');
 await phone.waitForSelector('.netwaitdlg');
 const laptop = await open(ctxB, 'ghosttest2');
 await laptop.click('text=Play Online...');
 await laptop.waitForSelector('.netrow:has-text("Phone")');
-await laptop.click('.netrow:has-text("Phone") >> nth=0');
-await laptop.fill('.netlobby .player-editor input.kedit', 'Laptop');
-await laptop.click('.kdialog button:has-text("Join")');
+await laptop.fill('.rows.me input.kedit', 'Laptop');
+await laptop.click('.netrow:has-text("Phone") >> nth=0 >> button:has-text("Join")');
 await phone.waitForFunction(() => document.querySelectorAll('.netplayers .li').length === 2, null, { timeout: 15000 });
 await phone.click('.netwaitdlg button:has-text("Start Game")');
 await phone.waitForFunction(() => window.kolf.net && window.kolf.net.isActing, null, { timeout: 15000 });

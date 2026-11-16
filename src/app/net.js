@@ -102,17 +102,79 @@ function summarize(m) {
 	};
 }
 
+// Invite codes: every game's id is a short code people can read out or type,
+// five letters with nothing that looks like a digit (no I, O), e.g. KXQMP. The
+// id is its lower case (room names are lower case); older games have long ids
+// and no code.
+const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+export const CODE_LEN = 5;
+export function codeOf(mid) { return /^[a-z]{5}$/.test(mid || '') ? mid.toUpperCase() : null; }
+// what someone typed (or pasted, link and all) -> a code, or null
+export function parseCode(text) {
+	const t = String(text || '').trim();
+	const m = t.match(/(?:^|[/#=])([A-Za-z]{5})\/?$/) || t.replace(/[\s-]/g, '').match(/^([A-Za-z]{5})$/);
+	if (!m) return null;
+	const c = m[1].toUpperCase();
+	return [...c].every((ch) => CODE_LETTERS.includes(ch)) ? c : null;
+}
+// the link that opens Kolf straight into joining this game: kolf.golf/KXQMP;
+// elsewhere, this page with #KXQMP (on claude.ai, only the #part reaches Kolf)
+export function inviteLink(code) {
+	if (!code) return null;
+	if (window.KOLF_SITE) return `${location.origin}/${code}`;
+	const ref = (document.referrer || '').match(/^https:\/\/claude\.ai\/(?:code\/)?artifact\/[\w-]+/);
+	if (ref) return `${ref[0]}#${code}`;
+	if (/^https?:$/.test(location.protocol) && !/claudeusercontent|sandbox/.test(location.hostname)) return `${location.origin}${location.pathname}#${code}`;
+	return null;
+}
+// the invite code this page was opened with, if any (kolf.golf/KXQMP, or #KXQMP)
+export function codeFromUrl() {
+	const fromHash = parseCode(decodeURIComponent((location.hash || '').replace(/^#(join=)?/, '')));
+	if (fromHash && location.hash.length <= 12) return fromHash;
+	const m = location.pathname.match(/^\/([A-Za-z]{5})\/?$/);
+	return m ? parseCode(m[1]) : null;
+}
+export function forgetUrlCode() {
+	try { if (codeFromUrl()) history.replaceState(null, '', (window.KOLF_SITE ? '/' : location.pathname) + location.search); } catch { /* ignore */ }
+}
+
 export async function createMatch({ course, me }) {
 	const uid = myUid();
 	const seat = mySeatId();
-	const mid = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 	const now = Date.now();
+	// a fresh code: not one a game still in progress (or recently over) is using
+	let mid = null;
+	for (let i = 0; i < 6 && !mid; i++) {
+		const c = Array.from({ length: CODE_LEN }, () => CODE_LETTERS[Math.floor(Math.random() * CODE_LETTERS.length)]).join('').toLowerCase();
+		const snap = await db().doc(`matches/${c}`).get().catch(() => null);
+		const d = snap && snap.exists ? snap.data() : null;
+		if (!d || !(Number(d.updated) > now - 24 * 3600 * 1000)) mid = c;
+	}
+	if (!mid) mid = 'm' + now.toString(36) + Math.random().toString(36).slice(2, 7);
 	await db().doc(`matches/${mid}`).set({
 		v: 1, host: uid, hostSeat: seat, hostName: str(me.name, 40), status: 'lobby', created: now, updated: now,
 		course: { name: str(course.name, 80), author: str(course.author, 60), holes: course.holes | 0, par: course.par | 0, ref: course.ref || null, text: course.text },
 		roster: [{ seat, uid, name: str(me.name, 40), color: me.color }],
 	});
 	return mid;
+}
+
+// the game with this code, if there is one: { id, action: join|rejoin|watch|null, why, ...summary }
+export async function findMatchByCode(code) {
+	const st = await initOnline();
+	if (!st.db) return { error: 'offline' };
+	const id = String(code || '').toLowerCase();
+	if (!/^[a-z]{5}$/.test(id)) return { error: 'bad' };
+	let snap;
+	try { snap = await st.db.doc(`matches/${id}`).get(); } catch { return { error: 'unreachable' }; }
+	const m = snap && snap.exists ? snap.data() : null;
+	if (!m || typeof m !== 'object') return { error: 'none' };
+	const r = { id, ...summarize(m) };
+	r.mine = r.roster.some((p) => p.uid === st.uid);
+	if (r.status === 'lobby') r.action = st.readOnly ? 'watch' : 'join';
+	else if (r.status === 'playing' && Number(m.updated) > Date.now() - STALE_GAME_MS) r.action = r.mine ? 'rejoin' : 'watch';
+	else { r.action = null; r.why = r.status === 'over' ? 'over' : 'ended'; }
+	return r;
 }
 
 const hex = (c) => (parseColor(c) ? colorName(parseColor(c)) : '');
@@ -703,9 +765,9 @@ export class NetMatch {
 // The list of online games, for the New Game dialog's online side. Picks the
 // game you most likely want (one waiting for players, or yours in progress).
 export const STALE_GAME_MS = 30 * 60 * 1000; // a game nobody has touched this long was abandoned
-export function gameList({ onChange = () => {}, onActivate = () => {} } = {}) {
-	const el = h('div', { class: 'klist netlist', role: 'listbox', 'aria-label': 'Online games' });
-	const s = { status: 'loading', rows: [], visible: [], selected: null, touched: false, readOnly: false, uid: null };
+export function gameList({ onChange = () => {}, onAction = () => {} } = {}) {
+	const el = h('div', { class: 'netlist', role: 'list', 'aria-label': 'Online games' });
+	const s = { status: 'loading', rows: [], visible: [], readOnly: false, uid: null };
 	let unsub = () => {};
 	let dead = false;
 	const choiceFor = (r) => {
@@ -715,20 +777,21 @@ export function gameList({ onChange = () => {}, onActivate = () => {} } = {}) {
 	};
 	const render = () => {
 		el.replaceChildren();
-		const msg = (text) => el.append(h('div', { class: 'li muted', text }));
+		const msg = (text) => el.append(h('div', { class: 'netmsg', text }));
 		if (s.status === 'loading') return msg('Looking for games…');
 		if (s.status === 'error') return msg('Online games can’t be reached right now.');
-		if (s.status === 'offline') return msg(window.KOLF_SITE ? 'Kolf can’t reach its server right now, so online play isn’t available. Check your connection and try again.' : 'Online play works when Kolf is opened from its claude.ai link. Share that link with friends, and everyone picks Play Online.');
-		if (!s.visible.length) return msg('No open games right now. Host one, and your friends can join it here.');
+		if (s.status === 'offline') return msg(window.KOLF_SITE ? 'Kolf can’t reach its server right now, so online play isn’t available. Check your connection and try again.' : 'Online play works when Kolf is opened from its claude.ai link.');
+		if (!s.visible.length) return msg('No open games right now.');
 		for (const r of s.visible) {
-			const what = r.status === 'lobby' ? 'Waiting for players' : r.status === 'playing' ? `Playing hole ${r.hole} of ${r.course.holes}` : 'Finished';
-			const people = r.status === 'lobby' ? `Hosted by ${r.hostName || 'someone'}` : r.roster.map((p) => p.name).join(', ');
-			const li = h('div', { class: 'li netrow' + (s.selected === r.id ? ' sel' : '') + (r.status === 'over' ? ' done' : ''), role: 'option', 'aria-selected': String(s.selected === r.id), 'data-id': r.id },
-				h('div', { class: 'nr-main' }, h('b', { text: r.course.name || 'Course' }), h('span', { class: 'sub', text: `  ${what}` })),
-				h('div', { class: 'nr-sub' }, ...r.roster.map((p) => h('span', { class: 'ballswatch', style: { background: colorCss(parseColor(p.color) || Qt.white) } })), ' ', people));
-			li.addEventListener('click', () => { s.touched = true; s.selected = r.id; render(); onChange(); });
-			li.addEventListener('dblclick', () => { s.touched = true; s.selected = r.id; render(); onChange(); if (choiceFor(r)) onActivate(); });
-			el.append(li);
+			const what = r.status === 'lobby' ? 'waiting for players' : r.status === 'playing' ? `hole ${r.hole} of ${r.course.holes}` : 'finished';
+			const people = r.status === 'lobby' ? `${r.hostName || 'Someone'}’s game` : r.roster.map((p) => p.name).join(', ');
+			const action = choiceFor(r);
+			const btn = action ? h('button', { class: 'kbtn', text: { join: 'Join', rejoin: 'Rejoin', watch: 'Watch' }[action] }) : null;
+			if (btn) btn.addEventListener('click', () => onAction({ action, id: r.id, row: r }));
+			el.append(h('div', { class: 'netrow' + (r.status === 'over' ? ' done' : ''), role: 'listitem', 'data-id': r.id },
+				h('span', { class: 'swatches' }, ...r.roster.map((p) => h('span', { class: 'ballswatch', style: { background: colorCss(parseColor(p.color) || Qt.white) } }))),
+				h('div', { class: 'nr-main' }, h('b', { text: r.course.name || 'Course' }), h('div', { class: 'nr-sub', text: `${people} · ${what}` })),
+				btn));
 		}
 	};
 	render();
@@ -743,8 +806,9 @@ export function gameList({ onChange = () => {}, onActivate = () => {} } = {}) {
 			s.rows = rows;
 			for (const r of rows) r.mine = r.roster.some((p) => p.uid === s.uid);
 			s.visible = rows.filter((r) => r.status === 'lobby' || (r.status === 'playing' && r.updated > fresh) || (r.status === 'over' && r.mine));
-			if (s.selected && !s.visible.some((r) => r.id === s.selected)) s.selected = null;
-			if (!s.touched && !s.selected) s.selected = (s.visible.find((r) => r.status === 'lobby') || s.visible.find((r) => r.status === 'playing' && r.mine))?.id || null;
+			// open games first, then yours, then others' to watch
+			const rank = (r) => (r.status === 'lobby' ? 0 : r.mine ? 1 : 2);
+			s.visible.sort((x, y) => rank(x) - rank(y) || y.updated - x.updated);
 			s.status = 'ok';
 			render();
 			onChange();
@@ -754,10 +818,41 @@ export function gameList({ onChange = () => {}, onActivate = () => {} } = {}) {
 		el, state: s,
 		available: () => s.status === 'ok' || s.status === 'loading',
 		openCount: () => s.visible.filter((r) => r.status === 'lobby').length,
-		// { action: 'join' | 'rejoin' | 'watch', id, row } for the selected game
-		choice: () => { const r = s.visible.find((x) => x.id === s.selected); const a = choiceFor(r); return a ? { action: a, id: r.id, row: r } : null; },
 		destroy: () => { dead = true; unsub(); },
 	};
+}
+
+// The invite panel: the game's code, big, and its link to copy or share.
+export function invitePanel(mid) {
+	const code = codeOf(mid);
+	if (!code) return null;
+	const link = inviteLink(code);
+	const note = h('span', { class: 'invite-note' });
+	const flash = (t) => { note.textContent = t; clearTimeout(flash.t); flash.t = setTimeout(() => { note.textContent = ''; }, 2500); };
+	const copy = async (text, what) => {
+		try { await navigator.clipboard.writeText(text); flash(`${what} copied`); } catch { flash('Select it and copy'); }
+	};
+	const buttons = [];
+	if (link) {
+		const b = h('button', { class: 'kbtn', text: 'Copy Link' });
+		b.addEventListener('click', () => copy(link, 'Link'));
+		buttons.push(b);
+		if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+			const sb = h('button', { class: 'kbtn', text: 'Share…' });
+			sb.addEventListener('click', () => navigator.share({ title: 'Kolf', text: `Play Kolf with me! Code ${code}`, url: link }).catch(() => {}));
+			buttons.push(sb);
+		}
+	} else {
+		const b = h('button', { class: 'kbtn', text: 'Copy Code' });
+		b.addEventListener('click', () => copy(code, 'Code'));
+		buttons.push(b);
+	}
+	return h('div', { class: 'invite' },
+		h('div', { class: 'invite-head', text: 'Invite friends' }),
+		h('div', { class: 'invite-code', 'aria-label': `Invite code ${code.split('').join(' ')}` }, ...[...code].map((c) => h('span', { text: c }))),
+		link ? h('input', { class: 'kedit invite-link', readonly: true, value: link, 'aria-label': 'Invite link', onfocus: (e) => e.target.select() }) : null,
+		h('div', { class: 'invite-btns' }, ...buttons, note),
+		h('div', { class: 'invite-how', text: link ? 'Send them the link, or have them enter the code under Game → Play Online.' : 'Friends open this Kolf, choose Game → Play Online, and enter the code.' }));
 }
 
 // Waiting room: resolves 'start' once the game begins, or null if left.
@@ -791,18 +886,19 @@ export function waitingRoom(net, courseInfo) {
 		if (startBtn) startBtn.disabled = !isHost() || !players.length;
 		status.textContent = !net.data ? 'This game is no longer available.'
 			: net.data.status === 'cancelled' ? 'The host cancelled this game.'
-			: isHost() ? 'When everyone is here, press Start. Friends join from Game → Play Online on this same Kolf link.'
+			: isHost() ? 'When everyone is here, press Start Game.'
 			: 'Waiting for the host to start the game…';
 		if (net.data && (net.data.status === 'playing' || net.data.status === 'over')) finishWith('start');
 		if (net.data && net.data.status === 'cancelled' && !isHost()) setTimeout(() => finishWith(null), 1500);
 	};
 	let finishWith = () => {};
 	const body = h('div', { class: 'netwait' },
-		h('div', { style: { fontWeight: 'bold' }, text: courseInfo.name }),
-		h('div', { class: 'sub', text: `${courseInfo.holes} holes${courseInfo.author ? ' — by ' + courseInfo.author : ''}` }),
+		h('div', { class: 'netwait-course' }, h('b', { text: courseInfo.name || 'Course' }),
+			h('span', { class: 'sub', text: ` · ${courseInfo.holes} holes${courseInfo.author ? ' · by ' + courseInfo.author : ''}` })),
+		invitePanel(net.mid),
 		h('h4', { text: 'Players' }), list, colorNote, status);
 	const p = dialog({
-		title: 'Online Game', body, className: 'netwaitdlg', wide: '420px',
+		title: 'Online Game', body, className: 'netwaitdlg', wide: '440px',
 		buttons: [
 			{ text: '&Start Game', icon: 'forward', default: true, value: 'startclick', el: (b) => { startBtn = b; b.hidden = !isHost(); } },
 			{ text: isHost() ? '&Cancel Game' : '&Leave', icon: 'cancel', cancel: true, value: null },

@@ -9,7 +9,6 @@ await p.goto('http://localhost:8642/');
 await p.waitForTimeout(500);
 await p.click('text=New Game...');
 await p.waitForTimeout(300);
-await p.click('.treelist .nav .li:nth-child(2)');
 await p.click('.klist .li:has-text("Create New")');
 await p.click('.kdialog button.default');
 await p.waitForTimeout(600);
