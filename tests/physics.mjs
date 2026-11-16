@@ -443,4 +443,30 @@ width=120
 	const free = await turnsIn(false), pinned = await turnsIn(true);
 	ok(pinned.turns === free.turns && pinned.onDeck > 0, `Easy #12: a ball resting against a wall the floater passes over doesn't stop it (${pinned.turns} turns, ${free.turns} with no ball), it gets carried (${pinned.onDeck} ticks on the deck)`);
 }
+// ---- Medium #7: a bar slides down to 1 px off the bottom wall. A ball rolling
+// along the wall under it gets pinned and stops dead; it must count as stopped,
+// or the shot never ends (it stayed Rolling at speed 0)
+{
+	const g = await newGame('Medium.kolf', 1, 7, {});
+	g.newPhysics = true;
+	g.setSound(false);
+	const b = g.players[0].ball();
+	const fl = g.items.find((i) => i.isDeck);
+	let n = 0;
+	// (with the bar on its way down from the top, a ball putted along the wall from x 100
+	// gets there just as the bar does; a handful of timings, like the ones that stuck)
+	let stuck = 0, tries = 0;
+	for (const [wait, sp] of [[0, 1.5], [0, 2], [4, 2.5], [8, 3], [12, 3], [44, 1.5], [52, 1.5]]) {
+		while (!(fl.yVelocity() > 0 && fl.y() < 316) && n++ < 50000) g.clock.advanceTo(g.clock.now + 11);
+		for (let i = 0; i < wait; i++) g.clock.advanceTo(g.clock.now + 11);
+		b.setDoDetect(false); b.move(100, 384.4); b.setDoDetect(true);
+		b.setVisible(true); g.inPlay = true; b.setState(BallState.Rolling); b.setVelocity(sp, 0);
+		let t = 0;
+		for (; t < 800 && b.curState() === BallState.Rolling; t++) g.clock.advanceTo(g.clock.now + 11);
+		tries++;
+		if (b.curState() === BallState.Rolling) stuck++;
+	}
+	ok(!stuck, `Medium #7: a ball pinned under the bar counts as stopped (${stuck} of ${tries} stayed Rolling forever)`);
+	g.destroy?.();
+}
 process.exit(fails ? 1 : 0);

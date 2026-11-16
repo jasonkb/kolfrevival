@@ -435,8 +435,10 @@ export class Ball extends CanvasItemMixin(QCanvasEllipse) {
 			}
 		}
 
-		// end:
-		if (this.m_vector.magnitude() < minSpeed && this.m_vector.magnitude()) {
+		// end: (with solid walls, a ball can also be brought to a dead stop, wedged
+		// between a moving wall and a fixed one; Kolf's test skipped a ball at exactly
+		// 0, which then stayed Rolling and the shot never ended)
+		if (this.m_vector.magnitude() < minSpeed && (this.m_vector.magnitude() || (solid && this.state === BallState.Rolling))) {
 			this.setVelocity(0, 0);
 			this.setState(BallState.Stopped);
 		}
