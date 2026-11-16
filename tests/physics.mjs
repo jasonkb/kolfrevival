@@ -420,4 +420,27 @@ width=120
 	ok(!onDeck && turns >= 4 && minGap > 4.5 - 2 / 3.5 && b.x() <= 384.6, `Hard #14: a ball wedged between the floater and the wall stays put, and the floater turns back (${turns} turns, closest ${minGap.toFixed(2)} px, ${onDeck} ticks on the deck)`);
 	g.destroy?.();
 }
+// ---- but a floater that passes over a wall (Easy, hole 12) doesn't turn back
+// for a ball resting against it: the deck slides under the ball, as in Kolf
+{
+	const turnsIn = async (ball) => {
+		const g = await newGame('Easy.kolf', 1, 12, {});
+		g.newPhysics = true;
+		g.setSound(false);
+		const fl = g.items.find((i) => i.isDeck);
+		const b = g.players[0].ball();
+		if (ball) { b.setDoDetect(false); b.move(274, 218); b.setDoDetect(true); b.setVisible(true); b.setVelocity(1, 0); b.setVelocity(0, 0); b.setState(BallState.Stopped); g.inPlay = true; }
+		let turns = 0, lv = fl.yVelocity(), onDeck = 0;
+		for (let i = 0; i < 2500; i++) {
+			g.clock.advanceTo(g.clock.now + 11);
+			if (Math.sign(fl.yVelocity()) !== Math.sign(lv)) turns++;
+			lv = fl.yVelocity();
+			if (b.x() > fl.x() && b.x() < fl.x() + fl.width() && b.y() > fl.y() && b.y() < fl.y() + fl.height()) onDeck++;
+		}
+		g.destroy?.();
+		return { turns, onDeck };
+	};
+	const free = await turnsIn(false), pinned = await turnsIn(true);
+	ok(pinned.turns === free.turns && pinned.onDeck > 0, `Easy #12: a ball resting against a wall the floater passes over doesn't stop it (${pinned.turns} turns, ${free.turns} with no ball), it gets carried (${pinned.onDeck} ticks on the deck)`);
+}
 process.exit(fails ? 1 : 0);

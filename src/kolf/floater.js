@@ -105,6 +105,44 @@ export class Floater extends Bridge {
 	// the ball, and if it's already going the other way, there's nothing to do.
 	turnBack(nx, ny) {
 		if (this.xVelocity() * nx + this.yVelocity() * ny <= 0) return;
+		this.reverse();
+	}
+
+	// (browser) does this floater's deck, somewhere along its track, pass over
+	// (part of) wall w? Then a ball caught between the two isn't crushed: the deck
+	// slides under it, as in Kolf, and carries it over the wall.
+	passesOver(w) {
+		const t = this.wall;
+		if (!t) return false;
+		const ax = t.startPoint().x + t.x(), ay = t.startPoint().y + t.y();
+		const bx = t.endPoint().x + t.x(), by = t.endPoint().y + t.y();
+		const sp = w.startPoint(), ep = w.endPoint();
+		const wx0 = sp.x + w.x(), wy0 = sp.y + w.y(), wx1 = ep.x + w.x(), wy1 = ep.y + w.y();
+		const key = [ax, ay, bx, by, this.width(), this.height(), wx0, wy0, wx1, wy1].join();
+		if (!this._over) this._over = new Map();
+		if (this._over.get(w)?.key === key) return this._over.get(w).v;
+		// the deck's top left goes from A to B; a point q is under it at some t in
+		// [0, 1] if, on each axis, A + (B - A) t < q < A + (B - A) t + size (a margin in)
+		const m = 2, W = this.width(), H = this.height();
+		const span = (q, a, d, size) => {
+			// t with a + d t + m < q < a + d t + size - m
+			const lo = q - size + m - a, hi = q - m - a;
+			if (Math.abs(d) < 1e-9) return lo < 0 && 0 < hi ? [0, 1] : null;
+			const t0 = d > 0 ? lo / d : hi / d, t1 = d > 0 ? hi / d : lo / d;
+			return [Math.max(0, t0), Math.min(1, t1)];
+		};
+		let v = false;
+		const n = Math.max(2, Math.ceil(Math.hypot(wx1 - wx0, wy1 - wy0)));
+		for (let k = 0; k <= n && !v; k++) {
+			const qx = wx0 + (wx1 - wx0) * k / n, qy = wy0 + (wy1 - wy0) * k / n;
+			const sx = span(qx, ax, bx - ax, W), sy = span(qy, ay, by - ay, H);
+			if (sx && sy && Math.max(sx[0], sy[0]) < Math.min(sx[1], sy[1])) v = true;
+		}
+		this._over.set(w, { key, v });
+		return v;
+	}
+
+	reverse() {
 		this.vector.setDirection(this.vector.direction() + Math.PI);
 		const sp = this.wall.startPoint(), ep = this.wall.endPoint();
 		this.origin = (this.origin.x === sp.x && this.origin.y === sp.y) ? { x: ep.x, y: ep.y } : { x: sp.x, y: sp.y };

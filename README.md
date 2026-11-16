@@ -132,7 +132,8 @@ Two kinds of residual difference are inherent rather than porting bugs:
   real speed: walls move on Kolf's canvas advance, every other 11 ms tick, while balls move
   every tick. It never shoves a ball through a fixed wall: a floater or guard that would
   crush a ball against one turns back instead, as at the end of its track (Hard #14's floater
-  closes on the border wall), and the ball stays put.
+  closes on the border wall), and the ball stays put. But a floater whose deck passes over
+  that wall slides under the ball instead, as in Kolf, and carries it over.
   A floater's deck rides above the course: a ball on it is carried (or rolls) over the walls
   below, and bounces off the floater's own walls as off still ones. Kolf drew a box's bottom
   wall a pixel above where its side walls end (bridges, floaters, signs), leaving two stubs
