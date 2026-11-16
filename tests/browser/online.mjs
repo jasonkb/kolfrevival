@@ -202,6 +202,30 @@ if (process.env.SHOTS) for (const [p, n] of [[alice, 'alice'], [bob, 'bob']]) {
 	await p.screenshot({ path: `${process.env.SHOTS}/putter-${n}.png`, clip: { x: b.x, y: b.y, width: 80, height: 80 } });
 }
 await bob.evaluate(() => window.kolf.replayAction.enabled).then((y) => ok(y, 'Bob can replay Alice’s shot'));
+// Bob pulls his putter back (holding space): Alice watches the backswing grow as it happens
+{
+	await dismissAll(bob);
+	await bob.evaluate(() => { window.kolf.game.putter.setAngleRad(Math.PI / 2); });
+	await bob.waitForTimeout(200);
+	await bob.keyboard.down(' ');
+	const lens = [], own = [];
+	for (let i = 0; i < 12; i++) {
+		await alice.waitForTimeout(60);
+		lens.push(await alice.evaluate(() => window.kolf.game.putter.curLen()));
+		own.push(await bob.evaluate(() => window.kolf.game.putter.curLen()));
+	}
+	await bob.keyboard.up(' ');
+	const grew = new Set(lens).size;
+	ok(Math.max(...lens) > 12 && grew >= 5, `Alice watches Bob’s backswing as he pulls back (her putter: ${lens.join(' ')}; his: ${own.join(' ')})`);
+	for (let i = 0; i < 150; i++) {
+		const st = await bob.evaluate(() => ({ done: !window.kolf.game.inPlay && !window.kolf.net.publishing && !window.kolf.net.unpublished && !window.kolf.game.hazardDialogOpen, hazard: !!window.kolf.game.hazardDialogOpen }));
+		if (st.done) break;
+		if (st.hazard) await clickTop(bob);
+		await bob.waitForTimeout(200);
+	}
+	const want = await bob.evaluate(() => window.kolf.net.appliedSeq);
+	await alice.waitForFunction((seq) => window.kolf.net.appliedSeq >= seq && !window.kolf.net.player, want, { timeout: 15000 });
+}
 
 // Play out the course: whoever is acting shoots toward the cup (with some randomness)
 let shots = 0, guard = 0;
