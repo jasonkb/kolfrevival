@@ -72,7 +72,7 @@ cup(360, 132);
 // you over, and you putt off at the far shore. (Or skate around: a narrow
 // strip of land runs up the right side.)
 hole(3);
-sign(16, 14, 368, 76, '<h3>2 · Alaska</h3>Anchorage has been home since 2022. I don’t own a car: I get around on skates, the Alaska Railroad, and my thumb.');
+sign(16, 14, 368, 76, '<h3>2 · Alaska</h3>Anchorage has been home since 2022. You’re aboard the Alaska Railroad: ride it across the water, then putt into town.');
 // the water, and the train across it (it starts at the south end, with you on board)
 puddle(176, 208, 380, 92);
 floater(40, 104, 40, 262, 60, 30, 2, { t: false, b: false });
@@ -89,14 +89,14 @@ sign(270, 262, 104, 20, '<center>Skate around</center>', { t: false, b: false, l
 // ---------------------------------------------------------------- 3 Skating
 // Half a lap of a speed skating oval.
 hole(3);
-sign(14, 12, 372, 112, '<h3>3 · Skating</h3>I rollerblade long distances: Anchorage to Haines, 750 miles (2023); to Seward; up the Dalton Highway to Prudhoe Bay; Tern Lake to Homer, 130 miles in four days (2025). I’ve also skated across Japan, California, Montana, Wyoming, and western China.');
+sign(14, 12, 372, 112, '<h3>3 · Skating</h3>I rollerblade long distances: from Anchorage to Haines, 750 miles (2023); to Seward; up the Dalton Highway to Prudhoe Bay; and to Homer (2025). I’ve also skated across Japan, California, Montana, Wyoming, and western China.');
 {
 	const cy = 258, x0 = 136, x1 = 264, R = 118, r = 66, N = 14;
 	const arc = (cx, rad, from, to) => Array.from({ length: N + 1 }, (_, i) => { const a = from + (to - from) * i / N; return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)]; });
 	// outer: top straight, right bend, bottom straight, left bend
 	path([[x0, cy - R], [x1, cy - R], ...arc(x1, R, -Math.PI / 2, Math.PI / 2).slice(1), [x0, cy + R], ...arc(x0, R, Math.PI / 2, 1.5 * Math.PI).slice(1)]);
 	path([[x0, cy - r], [x1, cy - r], ...arc(x1, r, -Math.PI / 2, Math.PI / 2).slice(1), [x0, cy + r], ...arc(x0, r, Math.PI / 2, 1.5 * Math.PI).slice(1)]);
-	sign(x0 - 40, cy - r + 8, x1 - x0 + 80, 2 * r - 16, '<center><b>On the ice</b></center>Board member, Alaska Speed Skating Club. Assistant coach, Team Alaska speed skating, 2024 Arctic Winter Games. Wednesday night skates around Anchorage.', { t: false, b: false, l: false, r: false });
+	sign(x0 - 40, cy - r + 8, x1 - x0 + 80, 2 * r - 16, '<center><b>On the ice</b></center>Coach of Team Alaska’s speed skaters at the 2026 Arctic Winter Games (assistant coach in 2024). Board member, Alaska Speed Skating Club.', { t: false, b: false, l: false, r: false });
 	ball(x0 + 6, cy + (R + r) / 2);
 	cup(x0 + 6, cy - (R + r) / 2);
 	// the start line
@@ -104,13 +104,14 @@ sign(14, 12, 372, 112, '<h3>3 · Skating</h3>I rollerblade long distances: Ancho
 }
 
 // ---------------------------------------------------------------- 4 Righteous fights
-// Uphill, from 2018 at the bottom to 2026 at the top.
+// Uphill, from 2018 at the bottom to the Alaska Legislature at the top.
 hole(4);
-sign(14, 14, 372, 50, '<h3>4 · Righteous fights</h3>Campaigns, and the data behind them, since 2018.');
+sign(14, 14, 372, 50, '<h3>4 · Righteous fights</h3>Campaigns, data, and now the Legislature.');
 wall(150, 68, 150, 390);
 wall(250, 68, 250, 390);
 sign(256, 72, 130, 98, '<b>2026</b> Sydney Scout won North Anchorage’s seat on the Assembly. I managed her campaign.');
-sign(14, 120, 130, 84, '<b>2024</b> Harris for President: analytics engineering, Wilmington.');
+sign(14, 72, 130, 48, '<b>Now</b> I work in the Alaska Legislature.');
+sign(14, 140, 130, 70, '<b>2024</b> Harris for President: analytics engineering.');
 sign(256, 182, 130, 116, '<b>2020–</b> CTO of Data for Progress: built its polling. My polls of Alaska are cited by Alaska Public Media.');
 sign(14, 222, 130, 70, '<b>2019–20</b> Warren for President: led Organizing Technology.');
 sign(256, 310, 130, 74, '<b>2018</b> Data for the Iowa Democrats’ campaign.');
@@ -148,17 +149,34 @@ sign(228, 300, 158, 66, '<b>WAYBILLS</b>: 107 points at the 2005 Nationals, wher
 ball(40, 362);
 cup(196, 172);
 
-// ---------------------------------------------------------------- 7 Kolf
+// ---------------------------------------------------------------- 7 Badminton
+// A badminton court: through the net (a windmill) into the far court.
 hole(3);
-sign(14, 12, 372, 78, '<h3>7 · Kolf</h3>I wrote Kolf, the game you’re playing, for KDE in 2002, and it’s still part of KDE today. This is Kolf revived for the browser: play the original courses at kolf.golf.');
-// K O L F in walls
-path([[60, 130], [60, 230]]); path([[110, 130], [62, 180], [110, 230]]);
-path([[140, 130], [200, 130], [200, 230], [140, 230], [140, 130]]);
-path([[230, 130], [230, 230], [280, 230]]);
-path([[310, 130], [310, 230]]); path([[310, 130], [360, 130]]); path([[310, 180], [350, 180]]);
-sign(110, 296, 270, 62, '<center><b>Thanks for playing!</b><br>(I also played on MIT’s golf team.)<br>My résumé is linked in the toolbar.</center>');
-ball(40, 360);
-cup(256, 180);
+sign(14, 12, 372, 62, '<h3>7 · Badminton</h3>My newest obsession: these days, I mostly play badminton.');
+{
+	const L = 120, R = 280, top = 82, base = 378, net = 228;
+	// the sidelines and the far baseline are walls; the near baseline is the border
+	wall(L, top, L, 390);
+	wall(R, top, R, 390);
+	wall(L, top, R, top);
+	// the court's white lines (signs with no walls: the ball rolls over them)
+	const line = (x, y, w, h) => sign(x, y, w, h, '', { t: false, b: false, l: false, r: false });
+	line(L + 12, top, 2, base - top);                 // singles sidelines
+	line(R - 14, top, 2, base - top);
+	line(L, top + 14, R - L, 2);                      // doubles long service lines
+	line(L, base - 14, R - L, 2);
+	line(L, base, R - L, 2);                          // near baseline
+	line(L, net - 46, R - L, 2);                      // short service lines
+	line(L, net + 44, R - L, 2);
+	line(199, top, 2, net - 46 - top);                // centre lines
+	line(199, net + 44, 2, base - net - 44);
+	// the net: go through when the shuttle's not in the way
+	windmill(L, net - 15, R - L, 30, 5, { t: false, b: false, l: true, r: true });
+	ball(166, 352);
+	cup(232, 130);
+}
+sign(14, 86, 100, 172, 'I also wrote <b>Kolf</b>, the game you’re playing, for KDE in 2002. Play the original courses at kolf.golf.');
+sign(286, 86, 100, 112, '<center><b>Thanks for playing!</b></center>My résumé is linked in the toolbar.');
 
 // ---------------------------------------------------------------- write it out
 const out = ['[0-course@-50,-50]', 'author=Jason Katz-Brown', 'name=Jason Katz-Brown', ''];

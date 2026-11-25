@@ -60,9 +60,10 @@ the editor, online play with kolf.golf's players, is Kolf as usual.
 
 The course is seven holes, a part of his life each, most recent first: a welcome hole that
 passes them all, then Alaska (ride the Alaska Railroad across the water), skating (half a
-lap of a speed skating oval), righteous fights (uphill, 2018 to 2026), engineering and
-analytics (up through the windmills), Scrabble (a crossword of WAYBILLS and QUACKLE in the
-way), and Kolf itself. It's written out by `personal/course.mjs` (which `npm run build`
+lap of a speed skating oval), righteous fights (uphill, from 2018 to the Alaska
+Legislature), engineering and analytics (up through the windmills), Scrabble (a crossword of
+WAYBILLS and QUACKLE in the way), and badminton (through the net, a windmill, on a court
+drawn in white lines), with a word about Kolf itself. It's written out by `personal/course.mjs` (which `npm run build`
 runs) into `personal/katz-brown.kolf`, and the build puts the page at
 `dist-site/katz-brown/index.html`.
 

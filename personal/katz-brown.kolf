@@ -172,7 +172,7 @@ maxstrokes=10
 par=3
 
 [2-sign@16,14|1]
-Comment=<h3>2 · Alaska</h3>Anchorage has been home since 2022. I don’t own a car: I get around on skates, the Alaska Railroad, and my thumb.
+Comment=<h3>2 · Alaska</h3>Anchorage has been home since 2022. You’re aboard the Alaska Railroad: ride it across the water, then putt into town.
 botWallVisible=true
 height=76
 leftWallVisible=true
@@ -254,7 +254,7 @@ maxstrokes=10
 par=3
 
 [3-sign@14,12|1]
-Comment=<h3>3 · Skating</h3>I rollerblade long distances: Anchorage to Haines, 750 miles (2023); to Seward; up the Dalton Highway to Prudhoe Bay; Tern Lake to Homer, 130 miles in four days (2025). I’ve also skated across Japan, California, Montana, Wyoming, and western China.
+Comment=<h3>3 · Skating</h3>I rollerblade long distances: from Anchorage to Haines, 750 miles (2023); to Seward; up the Dalton Highway to Prudhoe Bay; and to Homer (2025). I’ve also skated across Japan, California, Montana, Wyoming, and western China.
 botWallVisible=true
 height=112
 leftWallVisible=true
@@ -503,7 +503,7 @@ endPoint=136,192
 startPoint=121,194
 
 [3-sign@96,200|62]
-Comment=<center><b>On the ice</b></center>Board member, Alaska Speed Skating Club. Assistant coach, Team Alaska speed skating, 2024 Arctic Winter Games. Wednesday night skates around Anchorage.
+Comment=<center><b>On the ice</b></center>Coach of Team Alaska’s speed skaters at the 2026 Arctic Winter Games (assistant coach in 2024). Board member, Alaska Speed Skating Club.
 botWallVisible=false
 height=116
 leftWallVisible=false
@@ -533,7 +533,7 @@ maxstrokes=10
 par=4
 
 [4-sign@14,14|1]
-Comment=<h3>4 · Righteous fights</h3>Campaigns, and the data behind them, since 2018.
+Comment=<h3>4 · Righteous fights</h3>Campaigns, data, and now the Legislature.
 botWallVisible=true
 height=50
 leftWallVisible=true
@@ -558,16 +558,25 @@ rightWallVisible=true
 topWallVisible=true
 width=130
 
-[4-sign@14,120|5]
-Comment=<b>2024</b> Harris for President: analytics engineering, Wilmington.
+[4-sign@14,72|5]
+Comment=<b>Now</b> I work in the Alaska Legislature.
 botWallVisible=true
-height=84
+height=48
 leftWallVisible=true
 rightWallVisible=true
 topWallVisible=true
 width=130
 
-[4-sign@256,182|6]
+[4-sign@14,140|6]
+Comment=<b>2024</b> Harris for President: analytics engineering.
+botWallVisible=true
+height=70
+leftWallVisible=true
+rightWallVisible=true
+topWallVisible=true
+width=130
+
+[4-sign@256,182|7]
 Comment=<b>2020–</b> CTO of Data for Progress: built its polling. My polls of Alaska are cited by Alaska Public Media.
 botWallVisible=true
 height=116
@@ -576,7 +585,7 @@ rightWallVisible=true
 topWallVisible=true
 width=130
 
-[4-sign@14,222|7]
+[4-sign@14,222|8]
 Comment=<b>2019–20</b> Warren for President: led Organizing Technology.
 botWallVisible=true
 height=70
@@ -585,7 +594,7 @@ rightWallVisible=true
 topWallVisible=true
 width=130
 
-[4-sign@256,310|8]
+[4-sign@256,310|9]
 Comment=<b>2018</b> Data for the Iowa Democrats’ campaign.
 botWallVisible=true
 height=74
@@ -597,7 +606,7 @@ width=130
 [4-ball@200,370]
 dummykey=true
 
-[4-slope@152,292|9]
+[4-slope@152,292|10]
 grade=3
 gradient=Vertical
 height=44
@@ -605,7 +614,7 @@ reversed=true
 stuckOnGround=false
 width=96
 
-[4-slope@152,166|10]
+[4-slope@152,166|11]
 grade=4
 gradient=Vertical
 height=54
@@ -613,16 +622,16 @@ reversed=true
 stuckOnGround=false
 width=96
 
-[4-bumper@176,250|11]
+[4-bumper@176,250|12]
 dummykey=true
 
-[4-bumper@224,250|12]
+[4-bumper@224,250|13]
 dummykey=true
 
-[4-bumper@200,128|13]
+[4-bumper@200,128|14]
 dummykey=true
 
-[4-cup@200,90|14]
+[4-cup@200,90|15]
 dummykey=true
 
 [5-hole@-50,-50|0]
@@ -873,73 +882,137 @@ maxstrokes=10
 par=3
 
 [7-sign@14,12|1]
-Comment=<h3>7 · Kolf</h3>I wrote Kolf, the game you’re playing, for KDE in 2002, and it’s still part of KDE today. This is Kolf revived for the browser: play the original courses at kolf.golf.
+Comment=<h3>7 · Badminton</h3>My newest obsession: these days, I mostly play badminton.
 botWallVisible=true
-height=78
+height=62
 leftWallVisible=true
 rightWallVisible=true
 topWallVisible=true
 width=372
 
 [7-wall@0,0|2]
-endPoint=60,230
-startPoint=60,130
+endPoint=120,390
+startPoint=120,82
 
 [7-wall@0,0|3]
-endPoint=62,180
-startPoint=110,130
+endPoint=280,390
+startPoint=280,82
 
 [7-wall@0,0|4]
-endPoint=110,230
-startPoint=62,180
+endPoint=280,82
+startPoint=120,82
 
-[7-wall@0,0|5]
-endPoint=200,130
-startPoint=140,130
+[7-sign@132,82|5]
+Comment=
+botWallVisible=false
+height=296
+leftWallVisible=false
+rightWallVisible=false
+topWallVisible=false
+width=2
 
-[7-wall@0,0|6]
-endPoint=200,230
-startPoint=200,130
+[7-sign@266,82|6]
+Comment=
+botWallVisible=false
+height=296
+leftWallVisible=false
+rightWallVisible=false
+topWallVisible=false
+width=2
 
-[7-wall@0,0|7]
-endPoint=140,230
-startPoint=200,230
+[7-sign@120,96|7]
+Comment=
+botWallVisible=false
+height=2
+leftWallVisible=false
+rightWallVisible=false
+topWallVisible=false
+width=160
 
-[7-wall@0,0|8]
-endPoint=140,130
-startPoint=140,230
+[7-sign@120,364|8]
+Comment=
+botWallVisible=false
+height=2
+leftWallVisible=false
+rightWallVisible=false
+topWallVisible=false
+width=160
 
-[7-wall@0,0|9]
-endPoint=230,230
-startPoint=230,130
+[7-sign@120,378|9]
+Comment=
+botWallVisible=false
+height=2
+leftWallVisible=false
+rightWallVisible=false
+topWallVisible=false
+width=160
 
-[7-wall@0,0|10]
-endPoint=280,230
-startPoint=230,230
+[7-sign@120,182|10]
+Comment=
+botWallVisible=false
+height=2
+leftWallVisible=false
+rightWallVisible=false
+topWallVisible=false
+width=160
 
-[7-wall@0,0|11]
-endPoint=310,230
-startPoint=310,130
+[7-sign@120,272|11]
+Comment=
+botWallVisible=false
+height=2
+leftWallVisible=false
+rightWallVisible=false
+topWallVisible=false
+width=160
 
-[7-wall@0,0|12]
-endPoint=360,130
-startPoint=310,130
+[7-sign@199,82|12]
+Comment=
+botWallVisible=false
+height=100
+leftWallVisible=false
+rightWallVisible=false
+topWallVisible=false
+width=2
 
-[7-wall@0,0|13]
-endPoint=350,180
-startPoint=310,180
+[7-sign@199,272|13]
+Comment=
+botWallVisible=false
+height=106
+leftWallVisible=false
+rightWallVisible=false
+topWallVisible=false
+width=2
 
-[7-sign@110,296|14]
-Comment=<center><b>Thanks for playing!</b><br>(I also played on MIT’s golf team.)<br>My résumé is linked in the toolbar.</center>
+[7-windmill@120,213|14]
+botWallVisible=false
+bottom=true
+height=30
+leftWallVisible=true
+rightWallVisible=true
+speed=5
+topWallVisible=false
+width=160
+
+[7-ball@166,352]
+dummykey=true
+
+[7-cup@232,130|15]
+dummykey=true
+
+[7-sign@14,86|16]
+Comment=I also wrote <b>Kolf</b>, the game you’re playing, for KDE in 2002. Play the original courses at kolf.golf.
 botWallVisible=true
-height=62
+height=172
 leftWallVisible=true
 rightWallVisible=true
 topWallVisible=true
-width=270
+width=100
 
-[7-ball@40,360]
-dummykey=true
-
-[7-cup@256,180|15]
-dummykey=true
+[7-sign@286,86|17]
+Comment=<center><b>Thanks for playing!</b></center>My résumé is linked in the toolbar.
+botWallVisible=true
+height=112
+leftWallVisible=true
+rightWallVisible=true
+topWallVisible=true
+width=100
