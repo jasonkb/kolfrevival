@@ -10,6 +10,9 @@ preview_urls = false # (as before; Wrangler 4 warns unless it is said)
 routes = [
   { pattern = "kolf.golf", custom_domain = true },
   { pattern = "www.kolf.golf", custom_domain = true },
+  # Jason Katz-Brown's site: the same Worker, opening on his course (see worker/index.js)
+  { pattern = "katz-brown.com", custom_domain = true },
+  { pattern = "www.katz-brown.com", custom_domain = true },
 ]
 
 [assets]

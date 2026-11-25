@@ -929,9 +929,20 @@ export class KolfGame {
 				this.hazardDialogOpen = false;
 				if (this.dead) return;
 
+				let rehitInstead = false;
 				if (choice === placeOutside) {
 					b.setDoDetect(false);
+					const x0 = b.x(), y0 = b.y();
 					let x = b.x(), y = b.y();
+					// back the way it came. (browser) A ball that was already still when it
+					// was called in has no way it came: Kolf backed it out to the left,
+					// whatever was there; it backs straight away from the hazard instead
+					let sx = -Math.cos(v.direction()), sy = Math.sin(v.direction());
+					if (this.newPhysics && !v.magnitude()) {
+						const hz = b.collisions(true).find((item) => item.rtti === Rtti.DontPlaceOn);
+						const dx = hz ? x - hz.x() : 0, dy = hz ? y - hz.y() : 0, len = Math.hypot(dx, dy);
+						if (len) { sx = dx / len; sy = dy / len; }
+					}
 					let guard = 0;
 					while (guard++ < 2000) {
 						const list = b.collisions(true);
@@ -939,14 +950,19 @@ export class KolfGame {
 						for (const item of list) if (item.rtti === Rtti.DontPlaceOn) keepMoving = true;
 						if (!keepMoving) break;
 						const movePixel = 3.0;
-						x -= Math.cos(v.direction()) * movePixel;
-						y += Math.sin(v.direction()) * movePixel;
+						x += sx * movePixel;
+						y += sy * movePixel;
 						b.move(x, y);
 					}
 					// move another two pixels away
-					x -= Math.cos(v.direction()) * 2;
-					y += Math.sin(v.direction()) * 2;
-				} else if (choice === rehit) {
+					x += sx * 2;
+					y += sy * 2;
+					// (browser) a drop that would go through a wall, or off the course, can't
+					// be: it's a rehit instead (Kolf could leave the ball where the hazard
+					// called it in again, a stroke each time, up to the hole's maximum)
+					if (this.newPhysics && (guard > 2000 || this.wallBetween(x0, y0, b.x(), b.y()))) rehitInstead = true;
+				}
+				if (choice === rehit || rehitInstead) {
 					for (const info of this.ballStateList) {
 						if (info.id === this.curPlayer().id()) {
 							if (info.beginningOfHole) b.move(this.whiteBall.x(), this.whiteBall.y());
@@ -954,6 +970,10 @@ export class KolfGame {
 							break;
 						}
 					}
+					// (browser) where it was hit from is in the hazard now (it was on a
+					// floater that has moved on): back to the tee, rather than into the
+					// hazard again, a stroke each time
+					if (this.newPhysics && this.inHazard(b)) b.move(this.whiteBall.x(), this.whiteBall.y());
 				}
 
 				b.setVisible(true);
@@ -1016,6 +1036,35 @@ export class KolfGame {
 	}
 
 	emitMax() { this.emit('maxStrokesReached', this.playerWhoMaxed); }
+
+	// (browser) is this ball's centre over a hazard (and not on a bridge or floater above it)?
+	inHazard(b) {
+		const at = this.canvas().collisionsAt(ti(b.x()), ti(b.y()));
+		for (const it of at) {
+			if (it instanceof Bridge && it.isVisible()) return false;
+			if (it.rtti === Rtti.DontPlaceOn) return true;
+		}
+		return false;
+	}
+
+	// (browser) can a ball be put down at (bx, by), coming from (ax, ay)? Not if the
+	// way there crosses a visible wall, it's off the course, or it would sit in a
+	// wall (which would push it back out, maybe into the hazard it left)
+	wallBetween(ax, ay, bx, by) {
+		const inside = (x, y) => x > 0 && y > 0 && x < this.width && y < this.height;
+		if (!inside(bx, by)) return true;
+		const o = (px, py, qx, qy, rx, ry) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
+		for (const w of this.canvas().allItems()) {
+			if (w.rtti !== Rtti.Wall || !w.isVisible()) continue;
+			const sp = w.startPoint(), ep = w.endPoint();
+			const cx = sp.x + w.x(), cy = sp.y + w.y(), dx = ep.x + w.x(), dy = ep.y + w.y();
+			if (o(ax, ay, bx, by, cx, cy) * o(ax, ay, bx, by, dx, dy) < 0 && o(cx, cy, dx, dy, ax, ay) * o(cx, cy, dx, dy, bx, by) < 0) return true;
+			const lx = dx - cx, ly = dy - cy, l2 = lx * lx + ly * ly;
+			const k = l2 ? Math.max(0, Math.min(1, ((bx - cx) * lx + (by - cy) * ly) / l2)) : 0;
+			if (Math.hypot(bx - cx - lx * k, by - cy - ly * k) < 6) return true;
+		}
+		return false;
+	}
 
 	// (browser addition) A ball at rest that another player's shot knocked into a
 	// hazard is put back where it was, and its owner takes no penalty.

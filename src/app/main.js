@@ -13,8 +13,8 @@ import { FramePlayer } from './replay.js';
 import { NetMatch, waitingRoom, createMatch, lastMatchId, STALE_GAME_MS, codeFromUrl, forgetUrlCode } from './net.js';
 import { ScoreBoard } from './scoreboard.js';
 import { Editor } from './editor.js';
-import { newGameDialog, showHighScores, pickSavedGame, aboutKolf, aboutKDE, handbook, showPlugins, importCourseFiles, validateCourseText } from './dialogs.js';
-import { courseText, infoFor, isReadOnlyRef, scoreKeyFor, invalidateInfo } from './catalog.js';
+import { newGameDialog, showHighScores, pickSavedGame, aboutKolf, aboutKDE, handbook, showPlugins, importCourseFiles, validateCourseText, START_COLORS } from './dialogs.js';
+import { courseText, infoFor, isReadOnlyRef, scoreKeyFor, invalidateInfo, PERSONAL, PERSONAL_REF } from './catalog.js';
 import { getSettings, setSetting, putLocalCourse, newLocalId, getLocalCourse, putSavedGame, addLocalScore } from './storage.js';
 import { initOnline, isOnline, canShare, shareCourse, unshareCourse, submitScores, onlineState, onlineWhere } from './online.js';
 import { unlockAudio, playSound, playTurnChime } from './sound.js';
@@ -190,6 +190,10 @@ class Kolf {
 		this.holeAction.listeners.add(() => { this.holeCombo.disabled = !this.holeAction.enabled; });
 		this.toolbar.addWidget(h('span', { class: 'tb-label', text: 'Hole:' }));
 		this.toolbar.addWidget(this.holeCombo);
+		// katz-brown.com: the one thing Kolf didn't have, a link to Jason's résumé
+		if (PERSONAL && PERSONAL.resume) {
+			this.toolbar.addWidget(h('a', { class: 'tb-btn tb-text', href: PERSONAL.resume, target: '_blank', rel: 'noopener', title: 'Résumé (opens in a new tab)' }, 'Résumé'));
+		}
 
 		document.addEventListener('keydown', (e) => this.onKeyDown(e));
 		document.addEventListener('keyup', (e) => this.onKeyUp(e));
@@ -551,7 +555,17 @@ class Kolf {
 		this.lower.replaceChildren(this.welcomePanel());
 		this.statusMsg.textContent = '';
 
+		// katz-brown.com opens on its course, a game already going (unless it was
+		// opened from an online game's invite)
+		if (initial && PERSONAL && !codeFromUrl()) { setTimeout(() => this.startPersonal(), 0); return; }
 		setTimeout(() => this.createSpacer(), initial ? 0 : 100);
+	}
+
+	async startPersonal() {
+		if (this.game) return;
+		const saved = (this.settings.players || [])[0];
+		const name = saved && saved.name && !/^Player \d+$/.test(saved.name) ? saved.name : 'Guest';
+		await this.startNewGame({ players: [{ name, color: START_COLORS[0] }], competition: false, courseRef: PERSONAL_REF, text: PERSONAL.course });
 	}
 
 	welcomePanel() {

@@ -167,6 +167,8 @@ body.embedded { background: var(--bg); }
 .tb-btn:disabled img { opacity: .35; filter: grayscale(1); }
 .tb-sep { width: 1px; height: 22px; margin: 0 4px; background: #c4c4c4; box-shadow: 1px 0 0 #fff; }
 .tb-label { margin: 0 4px 0 2px; }
+/* a toolbar button with text instead of an icon (KDE's "Text Only"): katz-brown.com's Résumé link */
+a.tb-btn.tb-text { width: auto; padding: 0 8px; margin-left: auto; color: var(--text); text-decoration: none; font-weight: bold; }
 
 /* ---- form widgets ---- */
 button.kbtn {

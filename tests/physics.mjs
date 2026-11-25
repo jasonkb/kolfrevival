@@ -469,4 +469,47 @@ width=120
 	ok(!stuck, `Medium #7: a ball pinned under the bar counts as stopped (${stuck} of ${tries} stayed Rolling forever)`);
 	g.destroy?.();
 }
+// ---- water that runs off the course: a ball nudged into it from the very edge
+// gets one penalty, not one after another up to the hole's maximum (it was dropped
+// back out the way it came, which was through the border wall, then pushed back in)
+{
+	const course = `[0-course@-50,-50]
+author=Test
+name=Edge
+
+[1-ball@60,352]
+dummykey=true
+
+[1-cup@176,118|1]
+dummykey=true
+
+[1-hole@-50,-50|0]
+borderWalls=true
+hasFinalLoad=false
+maxstrokes=10
+par=3
+
+[1-puddle@200,214|2]
+changeEnabled=false
+changeEvery=50
+height=96
+width=440
+`;
+	const p = new Player(); p.setName('A'); p.setId(1); p.ball().setColor(parseColor('yellow'));
+	const g = new KolfGame([p], course, { filename: 'edge', host: {} });
+	g.on('maxStrokesReached', () => {});
+	g.newPhysics = true; g.golfRules = true;
+	await g.startFirstHole(1);
+	g.setSound(false);
+	const b = p.ball();
+	// into the water's edge by the border (one penalty), then nudged in again from there
+	shoot(g, 295 * Math.PI / 180, 20);
+	await runShot(g, 20000);
+	const first = p.scores()[0];
+	shoot(g, 305 * Math.PI / 180, 6);
+	await runShot(g, 20000);
+	const sc = p.scores()[0];
+	ok(g.currentHole() === 1 && first === 2 && sc === 4 && b.curState() === BallState.Stopped, `a ball nudged into water that runs past the border takes one penalty each time (${first} after the first shot, ${sc} after the second; at (${b.x().toFixed(1)}, ${b.y().toFixed(1)}))`);
+	g.destroy?.();
+}
 process.exit(fails ? 1 : 0);

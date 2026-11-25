@@ -51,6 +51,26 @@ npm run site:deploy                   # build and deploy to kolf.golf
 Set `ADMIN_UIDS` in `wrangler.toml` to player ids allowed to moderate (write anywhere).
 Online games untouched for a week are deleted automatically.
 
+## katz-brown.com
+
+Jason Katz-Brown's personal site is this same Kolf, served by the same Worker: on
+katz-brown.com it opens on his own course (`personal/`), a one-player game already going,
+and the toolbar has one thing Kolf never had, a **Résumé** link. Everything else, New Game,
+the editor, online play with kolf.golf's players, is Kolf as usual.
+
+The course is seven holes, a part of his life each, most recent first: a welcome hole that
+passes them all, then Alaska (ride the Alaska Railroad across the water), skating (half a
+lap of a speed skating oval), righteous fights (uphill, 2018 to 2026), engineering and
+analytics (up through the windmills), Scrabble (a crossword of WAYBILLS and QUACKLE in the
+way), and Kolf itself. It's written out by `personal/course.mjs` (which `npm run build`
+runs) into `personal/katz-brown.kolf`, and the build puts the page at
+`dist-site/katz-brown/index.html`.
+
+```sh
+npx wrangler dev --var PERSONAL_PREVIEW:1   # then http://127.0.0.1:8787/?personal
+node tests/browser/personal.mjs              # it opens on the course, with the Résumé link
+```
+
 ## Verified against the original
 
 `tools/oracle` builds the original C++ Kolf (the Trinity Desktop build of the same KDE 3.5
@@ -163,6 +183,11 @@ Two kinds of residual difference are inherent rather than porting bugs:
   already did), then whoever is farthest from the hole putts next. Kolf went round robin.
 - A ball at rest that someone else's shot knocks into a hazard goes back where it was, with
   no penalty and no message; Kolf asked the shooter whether to drop or rehit it.
+- Dropping a ball outside a hazard never puts it through a wall or off the course (it's a
+  rehit instead), and a ball that was already still when the water called it in backs away
+  from the water rather than to the left. Kolf could leave such a ball where the water took
+  it again, a stroke at a time, up to the hole's maximum. A rehit from a spot that's in the
+  water now (it was on a floater that moved on) goes to the tee.
 - Quit ends the game.
 
 ## Online play

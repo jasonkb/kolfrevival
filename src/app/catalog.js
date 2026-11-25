@@ -20,12 +20,17 @@ export function infoFor(ref, text) {
 }
 export function invalidateInfo(ref) { infoCache.delete(ref); }
 
+// katz-brown.com: Kolf with Jason Katz-Brown's own course (personal/), first in the list
+export const PERSONAL = typeof window !== 'undefined' && window.KOLF_PERSONAL && typeof window.KOLF_PERSONAL.course === 'string' ? window.KOLF_PERSONAL : null;
+export const PERSONAL_REF = 'builtin:katz-brown.kolf';
+
 export function builtinEntries() {
-	return [...BUILTIN, ...EXTRA_BUILTIN].map((f) => {
+	const personal = PERSONAL ? [{ ref: PERSONAL_REF, kind: 'builtin', ...infoFor(PERSONAL_REF, PERSONAL.course) }] : [];
+	return personal.concat([...BUILTIN, ...EXTRA_BUILTIN].map((f) => {
 		const ref = 'builtin:' + f;
 		const info = infoFor(ref, assets.courses[f]);
 		return { ref, kind: 'builtin', ...info };
-	});
+	}));
 }
 
 export function localEntries() {
@@ -37,6 +42,7 @@ export function localEntries() {
 
 export async function courseText(ref) {
 	if (!ref) return null;
+	if (ref === PERSONAL_REF && PERSONAL) return PERSONAL.course;
 	if (ref.startsWith('builtin:')) return assets.courses[ref.slice(8)] ?? null;
 	if (ref.startsWith('local:')) return getLocalCourse(ref)?.text ?? null;
 	if (ref.startsWith('shared:')) {

@@ -41,3 +41,22 @@ const site = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 fs.mkdirSync(path.join(root, 'dist-site'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist-site/index.html'), site);
 console.log('dist-site/index.html', (site.length / 1024).toFixed(0) + ' KiB');
+
+// katz-brown.com: the same Kolf (and the same Worker), opening on Jason
+// Katz-Brown's own course (personal/), with a link to his résumé
+execFileSync('node', [path.join(root, 'personal/course.mjs')], { stdio: 'inherit' });
+const personal = {
+	course: fs.readFileSync(path.join(root, 'personal/katz-brown.kolf'), 'utf8'),
+	resume: 'https://people.csail.mit.edu/jasonkb/',
+};
+const personalPage = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Jason Katz-Brown: Alaska, skating, engineering and analytics, righteous fights in politics, and Scrabble, as a miniature golf course in Kolf.">
+<meta property="og:title" content="Jason Katz-Brown">
+<meta property="og:description" content="A minigolf course through my life: Alaska, skating, engineering and analytics, righteous fights, and Scrabble.">
+<meta name="theme-color" content="#2a5d9f">
+<script>window.KOLF_SITE = 1; window.KOLF_PERSONAL = ${JSON.stringify(personal).replace(/</g, '\\u003c')};</script>
+</head><body>${html}</body></html>`;
+fs.mkdirSync(path.join(root, 'dist-site/katz-brown'), { recursive: true });
+fs.writeFileSync(path.join(root, 'dist-site/katz-brown/index.html'), personalPage);
+console.log('dist-site/katz-brown/index.html', (personalPage.length / 1024).toFixed(0) + ' KiB');

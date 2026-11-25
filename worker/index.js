@@ -22,6 +22,7 @@ import { DurableObject } from 'cloudflare:workers';
 const MAX_DOC = 256 * 1024;
 const MAX_MSG = 4096;
 const MAX_PRESENCE = 1800; // stored as the socket's attachment (2 KiB cap)
+const PERSONAL_HOSTS = new Set(['katz-brown.com']);
 const PATH_RE = /^[A-Za-z0-9_\-.~:@+]{1,200}(\/[A-Za-z0-9_\-.~:@+]{1,200}){0,15}$/;
 
 async function uidFor(token) {
@@ -52,8 +53,12 @@ export default {
 			return env.ROOM.get(env.ROOM.idFromName(name)).fetch(fwd);
 		}
 		if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
+		// katz-brown.com: the same Kolf, opening on Jason Katz-Brown's course (dist-site/katz-brown/)
+		// (local testing: wrangler dev --var PERSONAL_PREVIEW:1, then ?personal)
+		const personal = PERSONAL_HOSTS.has(url.hostname) || (!!env.PERSONAL_PREVIEW && url.searchParams.has('personal'));
+		const home = personal ? '/katz-brown/' : '/';
 		// an invite link, kolf.golf/KXQMP: Kolf itself, which reads the code from the address
-		if (/^\/[A-Za-z]{5}\/?$/.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL('/', url), request));
+		if (url.pathname === '/' || /^\/[A-Za-z]{5}\/?$/.test(url.pathname)) return env.ASSETS.fetch(new Request(new URL(home, url), request));
 		return env.ASSETS.fetch(request);
 	},
 };
