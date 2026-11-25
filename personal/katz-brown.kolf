@@ -6,163 +6,154 @@ name=Jason Katz-Brown
 borderWalls=true
 hasFinalLoad=true
 maxstrokes=10
-par=4
+par=3
 
-[1-sign@18,14|1]
-Comment=<h3>Hi! I’m Jason Katz-Brown.</h3>Welcome to my minigolf course. Each hole is a part of my life, most recent first. This one passes them all.
+[1-sign@14,14|1]
+Comment=<b>Jason Katz-Brown</b>: Alaska, skating, code, politics, Scrabble, badminton.
 botWallVisible=true
-height=62
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=364
-
-[1-wall@0,0|2]
-endPoint=300,300
-startPoint=10,300
-
-[1-wall@0,0|3]
-endPoint=390,190
-startPoint=92,190
-
-[1-ball@36,350]
-dummykey=true
-
-[1-sign@44,302|4]
-Comment=<center>Alaska</center>
-botWallVisible=true
-height=20
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=64
-
-[1-puddle@150,360|5]
-changeEnabled=false
-changeEvery=50
-height=34
-width=64
-
-[1-slope@206,316|6]
-grade=3
-gradient=Elliptic
 height=64
+leftWallVisible=true
+rightWallVisible=true
+topWallVisible=true
+width=150
+
+[1-slope@170,12|2]
+grade=8
+gradient=Vertical
+height=168
 reversed=true
 stuckOnGround=false
-width=64
+width=60
 
-[1-sign@314,192|7]
-Comment=<center>Skating</center>
-botWallVisible=true
-height=20
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=70
-
-[1-floater@300,262|8]
-botWallVisible=true
-endPoint=300,262
-height=14
-leftWallVisible=true
-rightWallVisible=true
-speed=2
-startPoint=300,226
-topWallVisible=true
-width=26
-
-[1-sign@138,278|9]
-Comment=<center>Righteous fights</center>
-botWallVisible=true
-height=20
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=130
-
-[1-bumper@180,230|10]
+[1-ball@200,24]
 dummykey=true
 
-[1-bumper@220,248|11]
+[1-poolball@200,186|3]
+number=1
+
+[1-poolball@196,193|4]
+number=2
+
+[1-poolball@204,193|5]
+number=3
+
+[1-poolball@193,199|6]
+number=4
+
+[1-poolball@200,199|7]
+number=5
+
+[1-poolball@207,199|8]
+number=6
+
+[1-poolball@189,206|9]
+number=7
+
+[1-poolball@196,206|10]
+number=8
+
+[1-poolball@204,206|11]
+number=9
+
+[1-poolball@211,206|12]
+number=10
+
+[1-poolball@185,212|13]
+number=11
+
+[1-poolball@193,212|14]
+number=12
+
+[1-poolball@200,212|15]
+number=13
+
+[1-poolball@207,212|16]
+number=14
+
+[1-poolball@215,212|17]
+number=15
+
+[1-slope@12,12|18]
+grade=3
+gradient=Vertical
+height=330
+reversed=true
+stuckOnGround=false
+width=376
+
+[1-bumper@116,232|19]
 dummykey=true
 
-[1-bumper@140,248|12]
+[1-bumper@160,232|20]
 dummykey=true
 
-[1-windmill@10,170|13]
-botWallVisible=false
-bottom=true
-height=40
-leftWallVisible=false
-rightWallVisible=true
-speed=4
-topWallVisible=false
-width=82
+[1-bumper@116,254|21]
+dummykey=true
 
-[1-sign@96,192|14]
-Comment=<center>Engineering &amp; analytics</center>
-botWallVisible=true
-height=20
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=178
+[1-bumper@160,254|22]
+dummykey=true
 
-[1-sign@184,156|15]
-Comment=<center>Scrabble</center>
-botWallVisible=true
-height=20
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=76
+[1-bumper@116,276|23]
+dummykey=true
 
-[1-sign@150,106|16]
-Comment=<b>J</b><small><small>8</small></small>
-botWallVisible=true
-height=32
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=32
+[1-bumper@138,276|24]
+dummykey=true
 
-[1-sign@183,106|17]
-Comment=<b>A</b><small><small>1</small></small>
-botWallVisible=true
-height=32
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=32
+[1-bumper@160,276|25]
+dummykey=true
 
-[1-sign@216,106|18]
-Comment=<b>S</b><small><small>1</small></small>
-botWallVisible=true
-height=32
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=32
+[1-bumper@116,298|26]
+dummykey=true
 
-[1-sign@249,106|19]
-Comment=<b>O</b><small><small>1</small></small>
-botWallVisible=true
-height=32
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=32
+[1-bumper@160,298|27]
+dummykey=true
 
-[1-sign@282,106|20]
-Comment=<b>N</b><small><small>1</small></small>
-botWallVisible=true
-height=32
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=32
+[1-bumper@116,320|28]
+dummykey=true
 
-[1-cup@360,132|21]
+[1-bumper@160,320|29]
+dummykey=true
+
+[1-bumper@200,232|30]
+dummykey=true
+
+[1-bumper@222,232|31]
+dummykey=true
+
+[1-bumper@244,232|32]
+dummykey=true
+
+[1-bumper@222,254|33]
+dummykey=true
+
+[1-bumper@222,276|34]
+dummykey=true
+
+[1-bumper@222,298|35]
+dummykey=true
+
+[1-bumper@200,320|36]
+dummykey=true
+
+[1-bumper@222,320|37]
+dummykey=true
+
+[1-bumper@244,320|38]
+dummykey=true
+
+[1-bumper@284,232|39]
+dummykey=true
+
+[1-bumper@284,254|40]
+dummykey=true
+
+[1-bumper@284,276|41]
+dummykey=true
+
+[1-bumper@284,320|42]
+dummykey=true
+
+[1-cup@340,366|43]
 dummykey=true
 
 [2-hole@-50,-50|0]
@@ -171,80 +162,211 @@ hasFinalLoad=true
 maxstrokes=10
 par=3
 
-[2-sign@16,14|1]
-Comment=<h3>2 · Alaska</h3>Anchorage has been home since 2022. You’re aboard the Alaska Railroad: ride it across the water, then putt into town.
-botWallVisible=true
-height=76
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=368
+[2-wall@0,0|1]
+endPoint=167,26
+startPoint=126,18
 
-[2-puddle@176,208|2]
-changeEnabled=false
-changeEvery=50
-height=92
-width=380
+[2-wall@0,0|2]
+endPoint=205,37
+startPoint=167,26
 
-[2-floater@40,262|3]
-botWallVisible=false
-endPoint=40,262
-height=30
-leftWallVisible=true
-rightWallVisible=true
-speed=2
-startPoint=40,104
-topWallVisible=false
-width=60
+[2-wall@0,0|3]
+endPoint=243,43
+startPoint=205,37
 
-[2-sign@106,268|4]
-Comment=<center>Alaska Railroad</center>
-botWallVisible=false
-height=20
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=120
+[2-wall@0,0|4]
+endPoint=276,51
+startPoint=243,43
 
-[2-ball@70,277]
+[2-wall@0,0|5]
+endPoint=276,248
+startPoint=276,51
+
+[2-wall@0,0|6]
+endPoint=308,275
+startPoint=276,248
+
+[2-wall@0,0|7]
+endPoint=329,263
+startPoint=308,275
+
+[2-wall@0,0|8]
+endPoint=346,296
+startPoint=329,263
+
+[2-wall@0,0|9]
+endPoint=365,326
+startPoint=346,296
+
+[2-wall@0,0|10]
+endPoint=380,340
+startPoint=365,326
+
+[2-wall@0,0|11]
+endPoint=373,365
+startPoint=380,340
+
+[2-wall@0,0|12]
+endPoint=348,346
+startPoint=373,365
+
+[2-wall@0,0|13]
+endPoint=331,313
+startPoint=348,346
+
+[2-wall@0,0|14]
+endPoint=318,292
+startPoint=331,313
+
+[2-wall@0,0|15]
+endPoint=287,263
+startPoint=318,292
+
+[2-wall@0,0|16]
+endPoint=252,254
+startPoint=287,263
+
+[2-wall@0,0|17]
+endPoint=223,236
+startPoint=252,254
+
+[2-wall@0,0|18]
+endPoint=205,254
+startPoint=223,236
+
+[2-wall@0,0|19]
+endPoint=191,269
+startPoint=205,254
+
+[2-wall@0,0|20]
+endPoint=173,271
+startPoint=191,269
+
+[2-wall@0,0|21]
+endPoint=177,246
+startPoint=173,271
+
+[2-wall@0,0|22]
+endPoint=191,231
+startPoint=177,246
+
+[2-wall@0,0|23]
+endPoint=172,225
+startPoint=191,231
+
+[2-wall@0,0|24]
+endPoint=156,263
+startPoint=172,225
+
+[2-wall@0,0|25]
+endPoint=134,300
+startPoint=156,263
+
+[2-wall@0,0|26]
+endPoint=105,338
+startPoint=134,300
+
+[2-wall@0,0|27]
+endPoint=72,361
+startPoint=105,338
+
+[2-wall@0,0|28]
+endPoint=96,326
+startPoint=72,361
+
+[2-wall@0,0|29]
+endPoint=118,284
+startPoint=96,326
+
+[2-wall@0,0|30]
+endPoint=78,282
+startPoint=118,284
+
+[2-wall@0,0|31]
+endPoint=51,246
+startPoint=78,282
+
+[2-wall@0,0|32]
+endPoint=44,208
+startPoint=51,246
+
+[2-wall@0,0|33]
+endPoint=53,190
+startPoint=44,208
+
+[2-wall@0,0|34]
+endPoint=84,162
+startPoint=53,190
+
+[2-wall@0,0|35]
+endPoint=48,160
+startPoint=84,162
+
+[2-wall@0,0|36]
+endPoint=20,137
+startPoint=48,160
+
+[2-wall@0,0|37]
+endPoint=54,118
+startPoint=20,137
+
+[2-wall@0,0|38]
+endPoint=77,116
+startPoint=54,118
+
+[2-wall@0,0|39]
+endPoint=59,95
+startPoint=77,116
+
+[2-wall@0,0|40]
+endPoint=34,81
+startPoint=59,95
+
+[2-wall@0,0|41]
+endPoint=67,54
+startPoint=34,81
+
+[2-wall@0,0|42]
+endPoint=97,28
+startPoint=67,54
+
+[2-wall@0,0|43]
+endPoint=126,18
+startPoint=97,28
+
+[2-bumper@52,369|44]
 dummykey=true
 
-[2-sign@196,136|5]
-Comment=<center>Anchorage</center>
-botWallVisible=false
-height=20
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=84
-
-[2-cup@176,118|6]
+[2-bumper@32,382|45]
 dummykey=true
 
-[2-slope@286,94|7]
-grade=4
+[2-slope@168,167|46]
+grade=6
 gradient=Elliptic
-height=62
+height=46
 reversed=true
 stuckOnGround=false
-width=70
+width=46
 
-[2-sign@16,300|8]
-Comment=Since 2023 I’ve also been a substitute teacher in the Anchorage School District: computer science, Life Skills, and Japanese immersion.
+[2-sand@110,206|47]
+changeEnabled=false
+changeEvery=50
+height=26
+width=44
+
+[2-cup@193,226|48]
+dummykey=true
+
+[2-ball@204,47]
+dummykey=true
+
+[2-sign@287,26|49]
+Comment=<b>Alaska</b>: home since 2022.
 botWallVisible=true
-height=84
+height=40
 leftWallVisible=true
 rightWallVisible=true
 topWallVisible=true
-width=230
-
-[2-sign@270,262|9]
-Comment=<center>Skate around</center>
-botWallVisible=false
-height=20
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
 width=104
 
 [3-hole@-50,-50|0]
@@ -254,273 +376,476 @@ maxstrokes=10
 par=3
 
 [3-sign@14,12|1]
-Comment=<h3>3 · Skating</h3>I rollerblade long distances: from Anchorage to Haines, 750 miles (2023); to Seward; up the Dalton Highway to Prudhoe Bay; and to Homer (2025). I’ve also skated across Japan, California, Montana, Wyoming, and western China.
+Comment=Skated 750 miles to Haines; Arctic Winter Games coach.
 botWallVisible=true
-height=112
+height=40
 leftWallVisible=true
 rightWallVisible=true
 topWallVisible=true
 width=372
 
 [3-wall@0,0|2]
-endPoint=264,140
-startPoint=136,140
+endPoint=258,79
+startPoint=142,79
 
 [3-wall@0,0|3]
-endPoint=290,143
-startPoint=264,140
+endPoint=282,82
+startPoint=258,79
 
 [3-wall@0,0|4]
-endPoint=315,152
-startPoint=290,143
+endPoint=305,91
+startPoint=282,82
 
 [3-wall@0,0|5]
-endPoint=338,166
-startPoint=315,152
+endPoint=327,104
+startPoint=305,91
 
 [3-wall@0,0|6]
-endPoint=356,184
-startPoint=338,166
+endPoint=346,123
+startPoint=327,104
 
 [3-wall@0,0|7]
-endPoint=370,207
-startPoint=356,184
+endPoint=361,145
+startPoint=346,123
 
 [3-wall@0,0|8]
-endPoint=379,232
-startPoint=370,207
+endPoint=373,171
+startPoint=361,145
 
 [3-wall@0,0|9]
-endPoint=382,258
-startPoint=379,232
+endPoint=380,199
+startPoint=373,171
 
 [3-wall@0,0|10]
-endPoint=379,284
-startPoint=382,258
+endPoint=382,228
+startPoint=380,199
 
 [3-wall@0,0|11]
-endPoint=370,309
-startPoint=379,284
+endPoint=380,257
+startPoint=382,228
 
 [3-wall@0,0|12]
-endPoint=356,332
-startPoint=370,309
+endPoint=373,285
+startPoint=380,257
 
 [3-wall@0,0|13]
-endPoint=338,350
-startPoint=356,332
+endPoint=361,311
+startPoint=373,285
 
 [3-wall@0,0|14]
-endPoint=315,364
-startPoint=338,350
+endPoint=346,333
+startPoint=361,311
 
 [3-wall@0,0|15]
-endPoint=290,373
-startPoint=315,364
+endPoint=327,352
+startPoint=346,333
 
 [3-wall@0,0|16]
-endPoint=264,376
-startPoint=290,373
+endPoint=305,365
+startPoint=327,352
 
 [3-wall@0,0|17]
-endPoint=136,376
-startPoint=264,376
+endPoint=282,374
+startPoint=305,365
 
 [3-wall@0,0|18]
-endPoint=110,373
-startPoint=136,376
+endPoint=258,377
+startPoint=282,374
 
 [3-wall@0,0|19]
-endPoint=85,364
-startPoint=110,373
+endPoint=142,377
+startPoint=258,377
 
 [3-wall@0,0|20]
-endPoint=62,350
-startPoint=85,364
+endPoint=118,374
+startPoint=142,377
 
 [3-wall@0,0|21]
-endPoint=44,332
-startPoint=62,350
+endPoint=95,365
+startPoint=118,374
 
 [3-wall@0,0|22]
-endPoint=30,309
-startPoint=44,332
+endPoint=73,352
+startPoint=95,365
 
 [3-wall@0,0|23]
-endPoint=21,284
-startPoint=30,309
+endPoint=54,333
+startPoint=73,352
 
 [3-wall@0,0|24]
-endPoint=18,258
-startPoint=21,284
+endPoint=39,311
+startPoint=54,333
 
 [3-wall@0,0|25]
-endPoint=21,232
-startPoint=18,258
+endPoint=27,285
+startPoint=39,311
 
 [3-wall@0,0|26]
-endPoint=30,207
-startPoint=21,232
+endPoint=20,257
+startPoint=27,285
 
 [3-wall@0,0|27]
-endPoint=44,184
-startPoint=30,207
+endPoint=18,228
+startPoint=20,257
 
 [3-wall@0,0|28]
-endPoint=62,166
-startPoint=44,184
+endPoint=20,199
+startPoint=18,228
 
 [3-wall@0,0|29]
-endPoint=85,152
-startPoint=62,166
+endPoint=27,171
+startPoint=20,199
 
 [3-wall@0,0|30]
-endPoint=110,143
-startPoint=85,152
+endPoint=39,145
+startPoint=27,171
 
 [3-wall@0,0|31]
-endPoint=136,140
-startPoint=110,143
+endPoint=54,123
+startPoint=39,145
 
 [3-wall@0,0|32]
-endPoint=264,192
-startPoint=136,192
+endPoint=73,104
+startPoint=54,123
 
 [3-wall@0,0|33]
-endPoint=279,194
-startPoint=264,192
+endPoint=95,91
+startPoint=73,104
 
 [3-wall@0,0|34]
-endPoint=293,199
-startPoint=279,194
+endPoint=118,82
+startPoint=95,91
 
 [3-wall@0,0|35]
-endPoint=305,206
-startPoint=293,199
+endPoint=142,79
+startPoint=118,82
 
 [3-wall@0,0|36]
-endPoint=316,217
-startPoint=305,206
+endPoint=258,151
+startPoint=142,151
 
 [3-wall@0,0|37]
-endPoint=323,229
-startPoint=316,217
+endPoint=270,153
+startPoint=258,151
 
 [3-wall@0,0|38]
-endPoint=328,243
-startPoint=323,229
+endPoint=282,157
+startPoint=270,153
 
 [3-wall@0,0|39]
-endPoint=330,258
-startPoint=328,243
+endPoint=294,164
+startPoint=282,157
 
 [3-wall@0,0|40]
-endPoint=328,273
-startPoint=330,258
+endPoint=303,174
+startPoint=294,164
 
 [3-wall@0,0|41]
-endPoint=323,287
-startPoint=328,273
+endPoint=311,185
+startPoint=303,174
 
 [3-wall@0,0|42]
-endPoint=316,299
-startPoint=323,287
+endPoint=317,199
+startPoint=311,185
 
 [3-wall@0,0|43]
-endPoint=305,310
-startPoint=316,299
+endPoint=321,213
+startPoint=317,199
 
 [3-wall@0,0|44]
-endPoint=293,317
-startPoint=305,310
+endPoint=322,228
+startPoint=321,213
 
 [3-wall@0,0|45]
-endPoint=279,322
-startPoint=293,317
+endPoint=321,243
+startPoint=322,228
 
 [3-wall@0,0|46]
-endPoint=264,324
-startPoint=279,322
+endPoint=317,257
+startPoint=321,243
 
 [3-wall@0,0|47]
-endPoint=136,324
-startPoint=264,324
+endPoint=311,271
+startPoint=317,257
 
 [3-wall@0,0|48]
-endPoint=121,322
-startPoint=136,324
+endPoint=303,282
+startPoint=311,271
 
 [3-wall@0,0|49]
-endPoint=107,317
-startPoint=121,322
+endPoint=294,292
+startPoint=303,282
 
 [3-wall@0,0|50]
-endPoint=95,310
-startPoint=107,317
+endPoint=282,299
+startPoint=294,292
 
 [3-wall@0,0|51]
-endPoint=84,299
-startPoint=95,310
+endPoint=270,303
+startPoint=282,299
 
 [3-wall@0,0|52]
-endPoint=77,287
-startPoint=84,299
+endPoint=258,305
+startPoint=270,303
 
 [3-wall@0,0|53]
-endPoint=72,273
-startPoint=77,287
+endPoint=142,305
+startPoint=258,305
 
 [3-wall@0,0|54]
-endPoint=70,258
-startPoint=72,273
+endPoint=130,303
+startPoint=142,305
 
 [3-wall@0,0|55]
-endPoint=72,243
-startPoint=70,258
+endPoint=118,299
+startPoint=130,303
 
 [3-wall@0,0|56]
-endPoint=77,229
-startPoint=72,243
+endPoint=106,292
+startPoint=118,299
 
 [3-wall@0,0|57]
-endPoint=84,217
-startPoint=77,229
+endPoint=97,282
+startPoint=106,292
 
 [3-wall@0,0|58]
-endPoint=95,206
-startPoint=84,217
+endPoint=89,271
+startPoint=97,282
 
 [3-wall@0,0|59]
-endPoint=107,199
-startPoint=95,206
+endPoint=83,257
+startPoint=89,271
 
 [3-wall@0,0|60]
-endPoint=121,194
-startPoint=107,199
+endPoint=79,243
+startPoint=83,257
 
 [3-wall@0,0|61]
-endPoint=136,192
-startPoint=121,194
+endPoint=78,228
+startPoint=79,243
 
-[3-sign@96,200|62]
-Comment=<center><b>On the ice</b></center>Coach of Team Alaska’s speed skaters at the 2026 Arctic Winter Games (assistant coach in 2024). Board member, Alaska Speed Skating Club.
-botWallVisible=false
-height=116
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=208
+[3-wall@0,0|62]
+endPoint=79,213
+startPoint=78,228
 
-[3-ball@142,350]
+[3-wall@0,0|63]
+endPoint=83,199
+startPoint=79,213
+
+[3-wall@0,0|64]
+endPoint=89,185
+startPoint=83,199
+
+[3-wall@0,0|65]
+endPoint=97,174
+startPoint=89,185
+
+[3-wall@0,0|66]
+endPoint=106,164
+startPoint=97,174
+
+[3-wall@0,0|67]
+endPoint=118,157
+startPoint=106,164
+
+[3-wall@0,0|68]
+endPoint=130,153
+startPoint=118,157
+
+[3-wall@0,0|69]
+endPoint=142,151
+startPoint=130,153
+
+[3-sand@150,208|70]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@160,208|71]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@170,208|72]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@170,218|73]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@160,228|74]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@160,238|75]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@160,248|76]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@190,208|77]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@200,208|78]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@210,208|79]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@190,218|80]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@190,228|81]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@200,228|82]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@210,228|83]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@210,238|84]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@190,248|85]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@200,248|86]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@210,248|87]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@230,208|88]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@240,208|89]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@250,208|90]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@230,218|91]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@250,218|92]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@230,228|93]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@250,228|94]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@230,238|95]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@250,238|96]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@230,248|97]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@240,248|98]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-sand@250,248|99]
+changeEnabled=false
+changeEvery=50
+height=11
+width=11
+
+[3-ball@150,341]
 dummykey=true
 
-[3-cup@142,166|63]
+[3-cup@150,115|100]
 dummykey=true
 
-[3-sign@122,326|64]
+[3-sign@130,308|101]
 Comment=
 botWallVisible=false
-height=48
+height=66
 leftWallVisible=false
 rightWallVisible=false
 topWallVisible=false
@@ -530,184 +855,239 @@ width=4
 borderWalls=true
 hasFinalLoad=true
 maxstrokes=10
-par=4
+par=3
 
-[4-sign@14,14|1]
-Comment=<h3>4 · Righteous fights</h3>Campaigns, data, and now the Legislature.
+[4-sign@14,12|1]
+Comment=Righteous fights: campaigns, polls; now aide to Senator Bryce Edgmon.
 botWallVisible=true
-height=50
+height=40
 leftWallVisible=true
 rightWallVisible=true
 topWallVisible=true
 width=372
 
-[4-wall@0,0|2]
-endPoint=150,390
-startPoint=150,68
-
-[4-wall@0,0|3]
-endPoint=250,390
-startPoint=250,68
-
-[4-sign@256,72|4]
-Comment=<b>2026</b> Sydney Scout won North Anchorage’s seat on the Assembly. I managed her campaign.
-botWallVisible=true
-height=98
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=130
-
-[4-sign@14,72|5]
-Comment=<b>Now</b> I work in the Alaska Legislature.
-botWallVisible=true
-height=48
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=130
-
-[4-sign@14,140|6]
-Comment=<b>2024</b> Harris for President: analytics engineering.
-botWallVisible=true
-height=70
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=130
-
-[4-sign@256,182|7]
-Comment=<b>2020–</b> CTO of Data for Progress: built its polling. My polls of Alaska are cited by Alaska Public Media.
-botWallVisible=true
-height=116
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=130
-
-[4-sign@14,222|8]
-Comment=<b>2019–20</b> Warren for President: led Organizing Technology.
-botWallVisible=true
-height=70
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=130
-
-[4-sign@256,310|9]
-Comment=<b>2018</b> Data for the Iowa Democrats’ campaign.
-botWallVisible=true
-height=74
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=130
-
-[4-ball@200,370]
-dummykey=true
-
-[4-slope@152,292|10]
+[4-slope@12,290|2]
 grade=3
 gradient=Vertical
-height=44
+height=60
 reversed=true
 stuckOnGround=false
-width=96
+width=376
 
-[4-slope@152,166|11]
-grade=4
+[4-slope@12,60|3]
+grade=3
 gradient=Vertical
-height=54
+height=70
 reversed=true
 stuckOnGround=false
-width=96
+width=376
 
-[4-bumper@176,250|12]
+[4-bumper@57,156|4]
 dummykey=true
 
-[4-bumper@224,250|13]
+[4-bumper@97,156|5]
 dummykey=true
 
-[4-bumper@200,128|14]
+[4-bumper@57,176|6]
 dummykey=true
 
-[4-cup@200,90|15]
+[4-bumper@97,176|7]
+dummykey=true
+
+[4-bumper@57,196|8]
+dummykey=true
+
+[4-bumper@97,196|9]
+dummykey=true
+
+[4-bumper@57,216|10]
+dummykey=true
+
+[4-bumper@97,216|11]
+dummykey=true
+
+[4-bumper@77,236|12]
+dummykey=true
+
+[4-bumper@139,156|13]
+dummykey=true
+
+[4-bumper@159,156|14]
+dummykey=true
+
+[4-bumper@179,156|15]
+dummykey=true
+
+[4-bumper@139,176|16]
+dummykey=true
+
+[4-bumper@179,176|17]
+dummykey=true
+
+[4-bumper@139,196|18]
+dummykey=true
+
+[4-bumper@179,196|19]
+dummykey=true
+
+[4-bumper@139,216|20]
+dummykey=true
+
+[4-bumper@179,216|21]
+dummykey=true
+
+[4-bumper@139,236|22]
+dummykey=true
+
+[4-bumper@159,236|23]
+dummykey=true
+
+[4-bumper@179,236|24]
+dummykey=true
+
+[4-bumper@221,156|25]
+dummykey=true
+
+[4-bumper@241,156|26]
+dummykey=true
+
+[4-bumper@261,156|27]
+dummykey=true
+
+[4-bumper@241,176|28]
+dummykey=true
+
+[4-bumper@241,196|29]
+dummykey=true
+
+[4-bumper@241,216|30]
+dummykey=true
+
+[4-bumper@241,236|31]
+dummykey=true
+
+[4-bumper@303,156|32]
+dummykey=true
+
+[4-bumper@323,156|33]
+dummykey=true
+
+[4-bumper@343,156|34]
+dummykey=true
+
+[4-bumper@303,176|35]
+dummykey=true
+
+[4-bumper@303,196|36]
+dummykey=true
+
+[4-bumper@323,196|37]
+dummykey=true
+
+[4-bumper@303,216|38]
+dummykey=true
+
+[4-bumper@303,236|39]
+dummykey=true
+
+[4-bumper@323,236|40]
+dummykey=true
+
+[4-bumper@343,236|41]
+dummykey=true
+
+[4-ball@96,370]
+dummykey=true
+
+[4-cup@306,84|42]
 dummykey=true
 
 [5-hole@-50,-50|0]
 borderWalls=true
 hasFinalLoad=true
 maxstrokes=10
-par=4
+par=3
 
 [5-sign@14,12|1]
-Comment=<h3>5 · Engineering &amp; analytics</h3>From machine translation to a fast-growing startup.
+Comment=Engineering: Google Translate, Airbnb, Data for Progress polls.
 botWallVisible=true
-height=46
+height=40
 leftWallVisible=true
 rightWallVisible=true
 topWallVisible=true
 width=372
 
 [5-wall@0,0|2]
-endPoint=306,284
-startPoint=10,284
+endPoint=40,372
+startPoint=40,62
 
 [5-wall@0,0|3]
-endPoint=390,172
-startPoint=94,172
+endPoint=388,372
+startPoint=40,372
 
-[5-windmill@306,264|4]
-botWallVisible=false
-bottom=true
-height=40
+[5-wall@0,0|4]
+endPoint=70,302
+startPoint=70,372
+
+[5-wall@0,0|5]
+endPoint=114,302
+startPoint=70,302
+
+[5-wall@0,0|6]
+endPoint=114,372
+startPoint=114,302
+
+[5-wall@0,0|7]
+endPoint=140,248
+startPoint=140,372
+
+[5-wall@0,0|8]
+endPoint=184,248
+startPoint=140,248
+
+[5-wall@0,0|9]
+endPoint=184,372
+startPoint=184,248
+
+[5-wall@0,0|10]
+endPoint=210,194
+startPoint=210,372
+
+[5-wall@0,0|11]
+endPoint=254,194
+startPoint=210,194
+
+[5-wall@0,0|12]
+endPoint=254,372
+startPoint=254,194
+
+[5-wall@0,0|13]
+endPoint=280,140
+startPoint=280,372
+
+[5-wall@0,0|14]
+endPoint=324,140
+startPoint=280,140
+
+[5-wall@0,0|15]
+endPoint=324,372
+startPoint=324,140
+
+[5-floater@250,110|16]
+botWallVisible=true
+endPoint=250,110
+height=14
 leftWallVisible=true
-rightWallVisible=false
-speed=5
-topWallVisible=false
-width=84
-
-[5-windmill@10,152|5]
-botWallVisible=false
-bottom=true
-height=40
-leftWallVisible=false
 rightWallVisible=true
-speed=5
-topWallVisible=false
-width=84
+speed=2
+startPoint=70,280
+topWallVisible=true
+width=26
 
-[5-ball@30,344]
+[5-ball@58,356]
 dummykey=true
 
-[5-sign@56,286|6]
-Comment=<b>MIT</b>, B.S. and M.S. in computer science (2004–08). Google internships: its first Japanese translation system.
-botWallVisible=true
-height=64
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=246
-
-[5-sign@96,174|7]
-Comment=<b>Google Japan</b>, Tokyo (2008–11): founding member of the translation quality team; Google’s first Thai translation.
-botWallVisible=true
-height=64
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=290
-
-[5-sign@14,62|8]
-Comment=<b>Airbnb</b>, San Francisco (2011–18): the 16th engineer. Led internationalization (airbnb.jp in a week) and engagement email.
-botWallVisible=true
-height=64
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=290
-
-[5-cup@354,140|9]
+[5-cup@350,112|17]
 dummykey=true
 
 [6-hole@-50,-50|0]
@@ -717,24 +1097,15 @@ maxstrokes=10
 par=3
 
 [6-sign@14,12|1]
-Comment=<h3>6 · Scrabble</h3>In 2006 I was the world’s #1-ranked Scrabble player. I played for the USA at the World Championships in 2005, 2007 and 2009.
+Comment=Scrabble: world #1 in 2006. I co-wrote Quackle.
 botWallVisible=true
-height=112
+height=40
 leftWallVisible=true
 rightWallVisible=true
 topWallVisible=true
-width=214
+width=372
 
-[6-sign@236,12|2]
-Comment=With John O’Laughlin I wrote <b>Quackle</b>, the open-source Scrabble AI; in 2006 it beat a former world champion.
-botWallVisible=true
-height=112
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=150
-
-[6-sign@57,206|3]
+[6-sign@57,206|2]
 Comment=<b>W</b><small><small>4</small></small>
 botWallVisible=true
 height=32
@@ -743,7 +1114,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@90,206|4]
+[6-sign@90,206|3]
 Comment=<b>A</b><small><small>1</small></small>
 botWallVisible=true
 height=32
@@ -752,7 +1123,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@123,206|5]
+[6-sign@123,206|4]
 Comment=<b>Y</b><small><small>4</small></small>
 botWallVisible=true
 height=32
@@ -761,7 +1132,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@156,206|6]
+[6-sign@156,206|5]
 Comment=<b>B</b><small><small>3</small></small>
 botWallVisible=true
 height=32
@@ -770,7 +1141,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@189,206|7]
+[6-sign@189,206|6]
 Comment=<b>I</b><small><small>1</small></small>
 botWallVisible=true
 height=32
@@ -779,7 +1150,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@222,206|8]
+[6-sign@222,206|7]
 Comment=<b>L</b><small><small>1</small></small>
 botWallVisible=true
 height=32
@@ -788,7 +1159,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@255,206|9]
+[6-sign@255,206|8]
 Comment=<b>L</b><small><small>1</small></small>
 botWallVisible=true
 height=32
@@ -797,7 +1168,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@288,206|10]
+[6-sign@288,206|9]
 Comment=<b>S</b><small><small>1</small></small>
 botWallVisible=true
 height=32
@@ -806,7 +1177,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@90,140|11]
+[6-sign@90,140|10]
 Comment=<b>Q</b><small><small>10</small></small>
 botWallVisible=true
 height=32
@@ -815,7 +1186,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@90,173|12]
+[6-sign@90,173|11]
 Comment=<b>U</b><small><small>1</small></small>
 botWallVisible=true
 height=32
@@ -824,7 +1195,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@90,239|13]
+[6-sign@90,239|12]
 Comment=<b>C</b><small><small>3</small></small>
 botWallVisible=true
 height=32
@@ -833,7 +1204,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@90,272|14]
+[6-sign@90,272|13]
 Comment=<b>K</b><small><small>5</small></small>
 botWallVisible=true
 height=32
@@ -842,7 +1213,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@90,305|15]
+[6-sign@90,305|14]
 Comment=<b>L</b><small><small>1</small></small>
 botWallVisible=true
 height=32
@@ -851,7 +1222,7 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@90,338|16]
+[6-sign@90,338|15]
 Comment=<b>E</b><small><small>1</small></small>
 botWallVisible=true
 height=32
@@ -860,19 +1231,40 @@ rightWallVisible=true
 topWallVisible=true
 width=32
 
-[6-sign@228,300|17]
-Comment=<b>WAYBILLS</b>: 107 points at the 2005 Nationals, where I came 6th.
-botWallVisible=true
-height=66
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=158
+[6-puddle@180,160|16]
+changeEnabled=false
+changeEvery=50
+height=16
+width=16
+
+[6-puddle@300,160|17]
+changeEnabled=false
+changeEvery=50
+height=16
+width=16
+
+[6-puddle@250,300|18]
+changeEnabled=false
+changeEvery=50
+height=16
+width=16
+
+[6-puddle@330,330|19]
+changeEnabled=false
+changeEvery=50
+height=16
+width=16
+
+[6-puddle@60,110|20]
+changeEnabled=false
+changeEvery=50
+height=16
+width=16
 
 [6-ball@40,362]
 dummykey=true
 
-[6-cup@196,172|18]
+[6-cup@196,172|21]
 dummykey=true
 
 [7-hole@-50,-50|0]
@@ -882,9 +1274,9 @@ maxstrokes=10
 par=3
 
 [7-sign@14,12|1]
-Comment=<h3>7 · Badminton</h3>My newest obsession: these days, I mostly play badminton.
+Comment=Badminton: my new obsession.
 botWallVisible=true
-height=62
+height=30
 leftWallVisible=true
 rightWallVisible=true
 topWallVisible=true
@@ -892,35 +1284,35 @@ width=372
 
 [7-wall@0,0|2]
 endPoint=120,390
-startPoint=120,82
+startPoint=120,62
 
 [7-wall@0,0|3]
 endPoint=280,390
-startPoint=280,82
+startPoint=280,62
 
 [7-wall@0,0|4]
-endPoint=280,82
-startPoint=120,82
+endPoint=280,62
+startPoint=120,62
 
-[7-sign@132,82|5]
+[7-sign@132,62|5]
 Comment=
 botWallVisible=false
-height=296
+height=316
 leftWallVisible=false
 rightWallVisible=false
 topWallVisible=false
 width=2
 
-[7-sign@266,82|6]
+[7-sign@266,62|6]
 Comment=
 botWallVisible=false
-height=296
+height=316
 leftWallVisible=false
 rightWallVisible=false
 topWallVisible=false
 width=2
 
-[7-sign@120,96|7]
+[7-sign@120,76|7]
 Comment=
 botWallVisible=false
 height=2
@@ -947,7 +1339,7 @@ rightWallVisible=false
 topWallVisible=false
 width=160
 
-[7-sign@120,182|10]
+[7-sign@120,174|10]
 Comment=
 botWallVisible=false
 height=2
@@ -956,7 +1348,7 @@ rightWallVisible=false
 topWallVisible=false
 width=160
 
-[7-sign@120,272|11]
+[7-sign@120,264|11]
 Comment=
 botWallVisible=false
 height=2
@@ -965,25 +1357,25 @@ rightWallVisible=false
 topWallVisible=false
 width=160
 
-[7-sign@199,82|12]
+[7-sign@199,62|12]
 Comment=
 botWallVisible=false
-height=100
+height=112
 leftWallVisible=false
 rightWallVisible=false
 topWallVisible=false
 width=2
 
-[7-sign@199,272|13]
+[7-sign@199,264|13]
 Comment=
 botWallVisible=false
-height=106
+height=114
 leftWallVisible=false
 rightWallVisible=false
 topWallVisible=false
 width=2
 
-[7-windmill@120,213|14]
+[7-windmill@120,205|14]
 botWallVisible=false
 bottom=true
 height=30
@@ -993,26 +1385,68 @@ speed=5
 topWallVisible=false
 width=160
 
+[7-poolball@160,110|15]
+number=1
+
 [7-ball@166,352]
 dummykey=true
 
-[7-cup@232,130|15]
+[7-cup@232,112|16]
 dummykey=true
 
-[7-sign@14,86|16]
-Comment=I also wrote <b>Kolf</b>, the game you’re playing, for KDE in 2002. Play the original courses at kolf.golf.
-botWallVisible=true
-height=172
-leftWallVisible=true
-rightWallVisible=true
-topWallVisible=true
-width=100
+[7-wall@0,0|17]
+endPoint=296,328
+startPoint=296,296
 
-[7-sign@286,86|17]
-Comment=<center><b>Thanks for playing!</b></center>My résumé is linked in the toolbar.
+[7-wall@0,0|18]
+endPoint=297,312
+startPoint=310,296
+
+[7-wall@0,0|19]
+endPoint=310,328
+startPoint=297,312
+
+[7-wall@0,0|20]
+endPoint=332,296
+startPoint=318,296
+
+[7-wall@0,0|21]
+endPoint=332,328
+startPoint=332,296
+
+[7-wall@0,0|22]
+endPoint=318,328
+startPoint=332,328
+
+[7-wall@0,0|23]
+endPoint=318,296
+startPoint=318,328
+
+[7-wall@0,0|24]
+endPoint=340,328
+startPoint=340,296
+
+[7-wall@0,0|25]
+endPoint=354,328
+startPoint=340,328
+
+[7-wall@0,0|26]
+endPoint=362,328
+startPoint=362,296
+
+[7-wall@0,0|27]
+endPoint=376,296
+startPoint=362,296
+
+[7-wall@0,0|28]
+endPoint=373,312
+startPoint=362,312
+
+[7-sign@290,342|29]
+Comment=I wrote Kolf in 2002.
 botWallVisible=true
-height=112
+height=42
 leftWallVisible=true
 rightWallVisible=true
 topWallVisible=true
-width=100
+width=96

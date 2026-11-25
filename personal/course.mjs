@@ -2,7 +2,8 @@
 //   node personal/course.mjs      writes personal/katz-brown.kolf
 //
 // A Kolf course file is written out here from plain JavaScript so the layout
-// can use a little geometry (the skating oval, rows of Scrabble tiles).
+// can use a little geometry (Alaska's coast, the skating oval, words spelled in
+// bumpers and sand). Signs say little: at most ten words a hole.
 // Coordinates are Kolf's: the course is 400 x 400 inside a border at 10..390;
 // balls, cups, puddles, sand, bumpers and black holes are placed by their
 // centre; signs, slopes, bridges, windmills and floaters by their top left.
@@ -38,145 +39,172 @@ const TILE = 32, STEP = 33;
 const tile = (x, y, ch) => sign(x, y, TILE, TILE, `<b>${ch}</b><small><small>${VALUES[ch]}</small></small>`);
 const word = (x, y, text, down = false, skip = -1) => [...text].forEach((ch, i) => { if (i !== skip) tile(x + (down ? 0 : i * STEP), y + (down ? i * STEP : 0), ch); });
 
+const poolball = (cx, cy, n) => add('poolball', cx, cy, { number: n });
+// a rack of pool balls, pointing up at (cx, top)
+const rack = (cx, top, rows = 5) => { let n = 1; for (let r = 0; r < rows; r++) for (let k = 0; k <= r; k++) poolball(cx + (k - r / 2) * 7.4, top + r * 6.5, n++); };
+
+// Words spelled in dots: bumpers, sand or water, on a 3 x 5 grid per letter.
+const FONT = {
+	A: ['010', '101', '111', '101', '101'], E: ['111', '100', '110', '100', '111'], H: ['101', '101', '111', '101', '101'],
+	I: ['111', '010', '010', '010', '111'], K: ['101', '110', '100', '110', '101'], O: ['111', '101', '101', '101', '111'],
+	T: ['111', '010', '010', '010', '010'], V: ['101', '101', '101', '101', '010'], '!': ['1', '1', '1', '0', '1'],
+	0: ['111', '101', '101', '101', '111'], 5: ['111', '100', '111', '001', '111'], 7: ['111', '001', '010', '010', '010'],
+};
+// dot(x, y) puts one dot centred at (x, y); pitch is the distance between dots
+function spell(text, x, y, pitch, dot, gap = pitch) {
+	for (const ch of text) {
+		const g = FONT[ch];
+		g.forEach((row, j) => [...row].forEach((on, i) => { if (on === '1') dot(x + i * pitch, y + j * pitch); }));
+		x += g[0].length * pitch + gap;
+	}
+}
+const spellWidth = (text, pitch, gap = pitch) => [...text].reduce((w, ch) => w + FONT[ch][0].length * pitch + gap, -gap) - pitch;
+
 // ---------------------------------------------------------------- 1 Welcome
-// Three lanes, back and forth, past a stop for each theme in the order the
-// holes take them: Alaska, skating, righteous fights, engineering, Scrabble.
-hole(4);
-sign(18, 14, 364, 62, '<h3>Hi! I’m Jason Katz-Brown.</h3>Welcome to my minigolf course. Each hole is a part of my life, most recent first. This one passes them all.');
-// lanes: bottom (going right), middle (going left), top (going right)
-wall(10, 300, 300, 300);
-wall(92, 190, 390, 190);
-ball(36, 350);
-// Alaska: a lake, and a mountain to roll around
-sign(44, 302, 64, 20, '<center>Alaska</center>');
-puddle(150, 360, 64, 34);
-slope(206, 316, 64, 64, 'Elliptic', 3, true);
-// skating: a skater gliding back and forth across the lane
-sign(314, 192, 70, 20, '<center>Skating</center>');
-floater(300, 226, 300, 262, 26, 14, 2);
-// righteous fights: pushback
-sign(138, 278, 130, 20, '<center>Righteous fights</center>');
-bumper(180, 230);
-bumper(220, 248);
-bumper(140, 248);
-// engineering and analytics: the machine you go up through
-windmill(10, 170, 82, 40, 4, { t: false, b: false, l: false, r: true });
-sign(96, 192, 178, 20, '<center>Engineering &amp; analytics</center>');
-// Scrabble: tiles in the way
-sign(184, 156, 76, 20, '<center>Scrabble</center>');
-word(150, 106, 'JASON');
-cup(360, 132);
+// You tee off on a steep slope: the ball runs down by itself into a rack of
+// pool balls, and everything cascades down through HI! in bumpers, which
+// flash as they're hit, to the bottom, where the cup is.
+hole(3);
+sign(14, 14, 150, 64, '<b>Jason Katz-Brown</b>: Alaska, skating, code, politics, Scrabble, badminton.');
+slope(170, 12, 60, 168, 'Vertical', 8, true);
+ball(200, 24);
+rack(200, 186);
+// the cascade: downhill all the way through the letters
+slope(12, 12, 376, 330, 'Vertical', 3, true);
+spell('HI!', 200 - spellWidth('HI!', 22, 18) / 2, 232, 22, bumper, 18);
+cup(340, 366);
 
 // ---------------------------------------------------------------- 2 Alaska
-// Anchorage across the water. You start aboard the Alaska Railroad: it carries
-// you over, and you putt off at the far shore. (Or skate around: a narrow
-// strip of land runs up the right side.)
+// The walls are Alaska's coast. Tee off on the North Slope; the cup is
+// Anchorage; Denali is in the way; the Aleutians trail off as bumpers.
 hole(3);
-sign(16, 14, 368, 76, '<h3>2 · Alaska</h3>Anchorage has been home since 2022. You’re aboard the Alaska Railroad: ride it across the water, then putt into town.');
-// the water, and the train across it (it starts at the south end, with you on board)
-puddle(176, 208, 380, 92);
-floater(40, 104, 40, 262, 60, 30, 2, { t: false, b: false });
-sign(106, 268, 120, 20, '<center>Alaska Railroad</center>', { t: false, b: false, l: false, r: false });
-ball(70, 277);
-// the north shore: Anchorage, under the Chugach
-sign(196, 136, 84, 20, '<center>Anchorage</center>', { t: false, b: false, l: false, r: false });
-cup(176, 118);
-slope(286, 94, 70, 62, 'Elliptic', 4, true);
-// the south shore: school
-sign(16, 300, 230, 84, 'Since 2023 I’ve also been a substitute teacher in the Anchorage School District: computer science, Life Skills, and Japanese immersion.');
-sign(270, 262, 104, 20, '<center>Skate around</center>', { t: false, b: false, l: false, r: false });
+{
+	const coast = [
+		[-156.8, 71.3], [-152.5, 70.9], [-148.5, 70.4], [-144.5, 70.1], [-141.0, 69.7],
+		[-141.0, 60.3], [-137.6, 59.0], [-135.4, 59.6], [-133.6, 58.0], [-131.6, 56.6], [-130.0, 55.9], [-130.8, 54.7],
+		[-133.4, 55.6], [-135.2, 57.2], [-136.6, 58.2], [-139.8, 59.6], [-143.5, 60.0], [-146.6, 60.9],
+		[-148.5, 60.0], [-150.0, 59.3], [-151.8, 59.2], [-151.4, 60.4], [-150.0, 61.1], [-151.9, 61.4],
+		[-153.6, 59.6], [-156.0, 57.8], [-159.0, 56.0], [-162.5, 54.9], [-160.0, 56.6], [-157.6, 58.6],
+		[-161.8, 58.7], [-164.7, 60.4], [-165.4, 62.2], [-164.5, 63.1], [-161.2, 64.4], [-165.0, 64.5],
+		[-168.0, 65.6], [-164.4, 66.5], [-161.9, 66.6], [-163.8, 67.6], [-166.5, 68.3], [-163.0, 69.6], [-159.8, 70.8],
+	];
+	// longitude/latitude -> the course: Alaska (and two of the Aleutians) fitted into 18..382
+	const aleutians = [[-164.6, 54.5], [-166.7, 53.9]];
+	const raw = (lon, lat) => [lon * Math.cos(63 * Math.PI / 180), -lat];
+	const all = [...coast, ...aleutians].map(([lon, lat]) => raw(lon, lat));
+	const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]));
+	const y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
+	const k = 364 / Math.max(x1 - x0, y1 - y0), ox = 18 + (364 - (x1 - x0) * k) / 2, oy = 18 + (364 - (y1 - y0) * k) / 2;
+	const P = (lon, lat) => { const [x, y] = raw(lon, lat); return [ox + (x - x0) * k, oy + (y - y0) * k]; };
+	const pts = coast.map(([lon, lat]) => P(lon, lat));
+	path([...pts, pts[0]]);
+	// the Aleutians
+	for (const [lon, lat] of aleutians) bumper(...P(lon, lat));
+	// Denali, and the Yukon and Kuskokwim country
+	slope(...P(-152.4, 64.2), 46, 46, 'Elliptic', 6, true);
+	sand(...P(-158.5, 62.3), 44, 26);
+	// Anchorage, at the head of Cook Inlet
+	cup(...P(-149.75, 61.35));
+	ball(...P(-148.6, 69.9));
+	sign(...P(-139.8, 70.9), 104, 40, '<b>Alaska</b>: home since 2022.');
+}
 
 // ---------------------------------------------------------------- 3 Skating
-// Half a lap of a speed skating oval.
+// Half a lap of a speed skating oval, with 750 (miles to Haines) in the infield.
 hole(3);
-sign(14, 12, 372, 112, '<h3>3 · Skating</h3>I rollerblade long distances: from Anchorage to Haines, 750 miles (2023); to Seward; up the Dalton Highway to Prudhoe Bay; and to Homer (2025). I’ve also skated across Japan, California, Montana, Wyoming, and western China.');
+sign(14, 12, 372, 40, 'Skated 750 miles to Haines; Arctic Winter Games coach.');
 {
-	const cy = 258, x0 = 136, x1 = 264, R = 118, r = 66, N = 14;
+	const cy = 228, x0 = 142, x1 = 258, R = 124, r = 64, N = 16;
 	const arc = (cx, rad, from, to) => Array.from({ length: N + 1 }, (_, i) => { const a = from + (to - from) * i / N; return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)]; });
-	// outer: top straight, right bend, bottom straight, left bend
-	path([[x0, cy - R], [x1, cy - R], ...arc(x1, R, -Math.PI / 2, Math.PI / 2).slice(1), [x0, cy + R], ...arc(x0, R, Math.PI / 2, 1.5 * Math.PI).slice(1)]);
-	path([[x0, cy - r], [x1, cy - r], ...arc(x1, r, -Math.PI / 2, Math.PI / 2).slice(1), [x0, cy + r], ...arc(x0, r, Math.PI / 2, 1.5 * Math.PI).slice(1)]);
-	sign(x0 - 40, cy - r + 8, x1 - x0 + 80, 2 * r - 16, '<center><b>On the ice</b></center>Coach of Team Alaska’s speed skaters at the 2026 Arctic Winter Games (assistant coach in 2024). Board member, Alaska Speed Skating Club.', { t: false, b: false, l: false, r: false });
-	ball(x0 + 6, cy + (R + r) / 2);
-	cup(x0 + 6, cy - (R + r) / 2);
+	const oval = (rad) => [[x0, cy - rad], [x1, cy - rad], ...arc(x1, rad, -Math.PI / 2, Math.PI / 2).slice(1), [x0, cy + rad], ...arc(x0, rad, Math.PI / 2, 1.5 * Math.PI).slice(1)];
+	const squash = (pts) => pts.map(([x, y]) => [x, cy + (y - cy) * 1.2]);
+	path(squash(oval(R)));
+	path(squash(oval(r)));
+	spell('750', 200 - spellWidth('750', 10, 10) / 2, cy - 20, 10, (x, y) => sand(x, y, 11, 11), 10);
+	ball(x0 + 8, cy + (R + r) / 2 * 1.2);
+	cup(x0 + 8, cy - (R + r) / 2 * 1.2);
 	// the start line
-	sign(x0 - 14, cy + r + 2, 4, R - r - 4, '', { t: false, b: false, l: false, r: false });
+	sign(x0 - 12, cy + r * 1.2 + 3, 4, (R - r) * 1.2 - 6, '', { t: false, b: false, l: false, r: false });
 }
 
 // ---------------------------------------------------------------- 4 Righteous fights
-// Uphill, from 2018 at the bottom to the Alaska Legislature at the top.
-hole(4);
-sign(14, 14, 372, 50, '<h3>4 · Righteous fights</h3>Campaigns, data, and now the Legislature.');
-wall(150, 68, 150, 390);
-wall(250, 68, 250, 390);
-sign(256, 72, 130, 98, '<b>2026</b> Sydney Scout won North Anchorage’s seat on the Assembly. I managed her campaign.');
-sign(14, 72, 130, 48, '<b>Now</b> I work in the Alaska Legislature.');
-sign(14, 140, 130, 70, '<b>2024</b> Harris for President: analytics engineering.');
-sign(256, 182, 130, 116, '<b>2020–</b> CTO of Data for Progress: built its polling. My polls of Alaska are cited by Alaska Public Media.');
-sign(14, 222, 130, 70, '<b>2019–20</b> Warren for President: led Organizing Technology.');
-sign(256, 310, 130, 74, '<b>2018</b> Data for the Iowa Democrats’ campaign.');
-ball(200, 370);
-slope(152, 292, 96, 44, 'Vertical', 3, true);
-slope(152, 166, 96, 54, 'Vertical', 4, true);
-bumper(176, 250);
-bumper(224, 250);
-bumper(200, 128);
-cup(200, 90);
+// Uphill against the slopes, through VOTE in bumpers.
+hole(3);
+sign(14, 12, 372, 40, 'Righteous fights: campaigns, polls; now aide to Senator Bryce Edgmon.');
+slope(12, 290, 376, 60, 'Vertical', 3, true);
+slope(12, 60, 376, 70, 'Vertical', 3, true);
+spell('VOTE', 200 - spellWidth('VOTE', 20, 22) / 2, 156, 20, bumper, 22);
+ball(96, 370);
+cup(306, 84);
 
 // ---------------------------------------------------------------- 5 Engineering & analytics
-// Up through the machines: MIT and Google at the bottom, Airbnb at the top.
-hole(4);
-sign(14, 12, 372, 46, '<h3>5 · Engineering &amp; analytics</h3>From machine translation to a fast-growing startup.');
-wall(10, 284, 306, 284);
-wall(94, 172, 390, 172);
-windmill(306, 264, 84, 40, 5, { t: false, b: false, l: true, r: false });
-windmill(10, 152, 84, 40, 5, { t: false, b: false, l: false, r: true });
-ball(30, 344);
-sign(56, 286, 246, 64, '<b>MIT</b>, B.S. and M.S. in computer science (2004–08). Google internships: its first Japanese translation system.');
-sign(96, 174, 290, 64, '<b>Google Japan</b>, Tokyo (2008–11): founding member of the translation quality team; Google’s first Thai translation.');
-sign(14, 62, 290, 64, '<b>Airbnb</b>, San Francisco (2011–18): the 16th engineer. Led internationalization (airbnb.jp in a week) and engagement email.');
-cup(354, 140);
+// A bar chart in walls, going up and to the right, with the cup on top.
+hole(3);
+sign(14, 12, 372, 40, 'Engineering: Google Translate, Airbnb, Data for Progress polls.');
+{
+	const base = 372, bars = [[70, 70], [140, 124], [210, 178], [280, 232]];
+	path([[40, 62], [40, base], [388, base]]);          // the axes
+	for (const [x, h] of bars) path([[x, base], [x, base - h], [x + 44, base - h], [x + 44, base]]);
+	// the trend: a floater sliding up and to the right
+	floater(70, 280, 250, 110, 26, 14, 2);
+	ball(58, 356);
+	cup(350, 112);
+}
 
 // ---------------------------------------------------------------- 6 Scrabble
-// A crossword in the way.
+// A crossword in the way, on a board with water for premium squares.
 hole(3);
-sign(14, 12, 214, 112, '<h3>6 · Scrabble</h3>In 2006 I was the world’s #1-ranked Scrabble player. I played for the USA at the World Championships in 2005, 2007 and 2009.');
-sign(236, 12, 150, 112, 'With John O’Laughlin I wrote <b>Quackle</b>, the open-source Scrabble AI; in 2006 it beat a former world champion.');
-// WAYBILLS across, QUACKLE down through its A
+sign(14, 12, 372, 40, 'Scrabble: world #1 in 2006. I co-wrote Quackle.');
 word(57, 206, 'WAYBILLS');
 word(90, 140, 'QUACKLE', true, 2);
-sign(228, 300, 158, 66, '<b>WAYBILLS</b>: 107 points at the 2005 Nationals, where I came 6th.');
+for (const [x, y] of [[180, 160], [300, 160], [250, 300], [330, 330], [60, 110]]) puddle(x, y, 16, 16);
 ball(40, 362);
 cup(196, 172);
 
 // ---------------------------------------------------------------- 7 Badminton
 // A badminton court: through the net (a windmill) into the far court.
 hole(3);
-sign(14, 12, 372, 62, '<h3>7 · Badminton</h3>My newest obsession: these days, I mostly play badminton.');
+sign(14, 12, 372, 30, 'Badminton: my new obsession.');
 {
-	const L = 120, R = 280, top = 82, base = 378, net = 228;
-	// the sidelines and the far baseline are walls; the near baseline is the border
+	const L = 120, R = 280, top = 62, base = 378, net = 220;
 	wall(L, top, L, 390);
 	wall(R, top, R, 390);
 	wall(L, top, R, top);
-	// the court's white lines (signs with no walls: the ball rolls over them)
 	const line = (x, y, w, h) => sign(x, y, w, h, '', { t: false, b: false, l: false, r: false });
-	line(L + 12, top, 2, base - top);                 // singles sidelines
+	line(L + 12, top, 2, base - top);
 	line(R - 14, top, 2, base - top);
-	line(L, top + 14, R - L, 2);                      // doubles long service lines
+	line(L, top + 14, R - L, 2);
 	line(L, base - 14, R - L, 2);
-	line(L, base, R - L, 2);                          // near baseline
-	line(L, net - 46, R - L, 2);                      // short service lines
+	line(L, base, R - L, 2);
+	line(L, net - 46, R - L, 2);
 	line(L, net + 44, R - L, 2);
-	line(199, top, 2, net - 46 - top);                // centre lines
+	line(199, top, 2, net - 46 - top);
 	line(199, net + 44, 2, base - net - 44);
-	// the net: go through when the shuttle's not in the way
 	windmill(L, net - 15, R - L, 30, 5, { t: false, b: false, l: true, r: true });
+	// a shuttlecock, resting in the far court
+	poolball(160, 110, 1);
 	ball(166, 352);
-	cup(232, 130);
+	cup(232, 112);
 }
-sign(14, 86, 100, 172, 'I also wrote <b>Kolf</b>, the game you’re playing, for KDE in 2002. Play the original courses at kolf.golf.');
-sign(286, 86, 100, 112, '<center><b>Thanks for playing!</b></center>My résumé is linked in the toolbar.');
+// KOLF in walls, small, by the court
+{
+	const kx = 296, ky = 296, w = 14, hh = 32, g = 8;
+	path([[kx, ky], [kx, ky + hh]]); path([[kx + w, ky], [kx + 1, ky + hh / 2], [kx + w, ky + hh]]);
+	const o = kx + w + g; path([[o, ky], [o + w, ky], [o + w, ky + hh], [o, ky + hh], [o, ky]]);
+	const l = o + w + g; path([[l, ky], [l, ky + hh], [l + w, ky + hh]]);
+	const f = l + w + g; path([[f, ky], [f, ky + hh]]); path([[f, ky], [f + w, ky]]); path([[f, ky + hh / 2], [f + w - 3, ky + hh / 2]]);
+}
+sign(290, 342, 96, 42, 'I wrote Kolf in 2002.');
+
+// ---------------------------------------------------------------- at most ten words a hole
+holes.forEach((h, i) => {
+	const signs = h.items.filter((it) => it.type === 'sign');
+	const tiles = signs.filter((it) => /^<b>[A-Z]<\/b><small>/.test(it.props.Comment));
+	const text = signs.filter((it) => !tiles.includes(it)).map((it) => it.props.Comment.replace(/<[^>]+>/g, ' ')).join(' ');
+	const words = text.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length + (tiles.length ? (i === 5 ? 2 : 1) : 0);
+	if (words > 10) throw new Error(`hole ${i + 1} has ${words} words of sign text (at most 10): ${text}`);
+	h.words = words;
+});
 
 // ---------------------------------------------------------------- write it out
 const out = ['[0-course@-50,-50]', 'author=Jason Katz-Brown', 'name=Jason Katz-Brown', ''];
@@ -190,4 +218,4 @@ holes.forEach((h, i) => {
 	}
 });
 fs.writeFileSync(new URL('./katz-brown.kolf', import.meta.url), out.join('\n'));
-console.log(`personal/katz-brown.kolf: ${holes.length} holes, par ${holes.reduce((s, h) => s + h.par, 0)}`);
+console.log(`personal/katz-brown.kolf: ${holes.length} holes, par ${holes.reduce((s, h) => s + h.par, 0)}; words a hole: ${holes.map((h) => h.words).join(' ')}`);
