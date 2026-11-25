@@ -35,8 +35,10 @@ async function uidFor(token) {
 export default {
 	async fetch(request, env) {
 		const url = new URL(request.url);
-		if (url.hostname.startsWith('www.')) {
-			url.hostname = url.hostname.slice(4);
+		// one address per site: www.kolf.golf and kolf.golf. (the fully qualified name,
+		// with its trailing dot, which browsers treat as another site) go to kolf.golf
+		if (url.hostname.startsWith('www.') || url.hostname.endsWith('.')) {
+			url.hostname = url.hostname.replace(/^www\./, '').replace(/\.+$/, '');
 			return Response.redirect(url.toString(), 301);
 		}
 		if (url.pathname === '/api/store' || url.pathname.startsWith('/api/room/')) {
