@@ -23,6 +23,8 @@ const MAX_DOC = 256 * 1024;
 const MAX_MSG = 4096;
 const MAX_PRESENCE = 1800; // stored as the socket's attachment (2 KiB cap)
 const PERSONAL_HOSTS = new Set(['katz-brown.com']);
+// other names for those sites (see wrangler.toml's routes)
+const ALIASES = { 'jasonkatz-brown.com': 'katz-brown.com', 'jasonkatzbrown.com': 'katz-brown.com' };
 const PATH_RE = /^[A-Za-z0-9_\-.~:@+]{1,200}(\/[A-Za-z0-9_\-.~:@+]{1,200}){0,15}$/;
 
 async function uidFor(token) {
@@ -35,10 +37,14 @@ async function uidFor(token) {
 export default {
 	async fetch(request, env) {
 		const url = new URL(request.url);
-		// one address per site: www.kolf.golf and kolf.golf. (the fully qualified name,
-		// with its trailing dot, which browsers treat as another site) go to kolf.golf
-		if (url.hostname.startsWith('www.') || url.hostname.endsWith('.')) {
-			url.hostname = url.hostname.replace(/^www\./, '').replace(/\.+$/, '');
+		// one address per site, in one hop: www.kolf.golf and kolf.golf. (the fully
+		// qualified name, with its trailing dot, which browsers treat as another site)
+		// go to kolf.golf; Jason's other domains, www or not, go to katz-brown.com
+		const bare = url.hostname.replace(/\.+$/, '').replace(/^www\./, '');
+		const canonical = ALIASES[bare] || bare;
+		if (canonical !== url.hostname) {
+			url.hostname = canonical;
+			url.protocol = 'https:';
 			return Response.redirect(url.toString(), 301);
 		}
 		if (url.pathname === '/api/store' || url.pathname.startsWith('/api/room/')) {

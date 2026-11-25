@@ -13,6 +13,11 @@ routes = [
   # Jason Katz-Brown's site: the same Worker, opening on his course (see worker/index.js)
   { pattern = "katz-brown.com", custom_domain = true },
   { pattern = "www.katz-brown.com", custom_domain = true },
+  # ...and his other domains, which redirect to katz-brown.com
+  { pattern = "jasonkatz-brown.com", custom_domain = true },
+  { pattern = "www.jasonkatz-brown.com", custom_domain = true },
+  { pattern = "jasonkatzbrown.com", custom_domain = true },
+  { pattern = "www.jasonkatzbrown.com", custom_domain = true },
 ]
 
 [assets]
