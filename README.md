@@ -58,18 +58,20 @@ katz-brown.com it opens on his own course (`personal/`), a one-player game alrea
 and the toolbar has one thing Kolf never had, a **Résumé** link. Everything else, New Game,
 the editor, online play with kolf.golf's players, is Kolf as usual.
 
-The course is seven holes, a part of his life each, most recent first, with at most ten
-words of sign text a hole: the rest is spelled in the course itself. Hole 1 tees off on a
-steep slope: the ball rolls down by itself into a rack of fifteen pool balls, and everything
-cascades through HI! in bumpers (each flashing as it's hit) to the cup at the bottom. Then
-Alaska (its coastline in walls, the Aleutians as bumpers, the cup at Anchorage), skating
-(half a lap of a speed skating oval, 750 in sand in the infield), righteous fights (uphill
-through VOTE in bumpers), engineering and analytics (a bar chart in walls, the cup on top),
-Scrabble (WAYBILLS and QUACKLE in tiles, water for premium squares), and badminton (through
-the net, a windmill, on a court drawn in white lines; KOLF in walls beside it). It's written
-out by `personal/course.mjs` (which `npm run build` runs, and which refuses a hole with more
-than ten words) into `personal/katz-brown.kolf`, and the build puts the page at
-`dist-site/katz-brown/index.html`.
+The course is seven holes, a part of his life each, most recent first, and not a word of
+text: everything is drawn with Kolf's own pieces. Hole 1 spells **JKB**: you tee off on a
+steep chute, the ball runs down by itself and breaks a rack of fifteen pool balls, and
+they cascade past a shuttlecock to a funnel and stack up as the stem of the B (the J and K
+are bumpers, by the Alaska flag's Big Dipper and North Star). Then Alaska, the coast and
+all 81 islands from the Census Bureau's map, every one of the Aleutians included (tee off
+at Dutch Harbor, putt into a model of the State Capitol in Juneau); a speed skating oval
+with a roller skate in the infield; VOTE in bumpers, uphill, by a ballot box; a bar chart
+in walls with data points trending up; a Scrabble board with its premium squares in their
+real places (sand for word premiums, water for letter premiums), QUACKLE and WAYBILLS
+crossing in tiles; and a badminton court, KOLF in walls beside it. `personal/course.mjs`
+(which `npm run build` runs, and which refuses any sign with text) writes it to
+`personal/katz-brown.kolf`; `personal/make-alaska.mjs` made `personal/alaska.json` from
+the Census map. The build puts the page at `dist-site/katz-brown/index.html`.
 
 ```sh
 npx wrangler dev --var PERSONAL_PREVIEW:1   # then http://127.0.0.1:8787/?personal

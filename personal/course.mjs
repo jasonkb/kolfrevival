@@ -1,12 +1,14 @@
-// katz-brown.com's course: Jason Katz-Brown's life, one hole per theme.
+// katz-brown.com's course: Jason Katz-Brown's life, one hole per theme, in
+// pictures only: no sign says a word. Everything is drawn with Kolf's own
+// pieces: walls, sand, water, bumpers, slopes, pool balls.
 //   node personal/course.mjs      writes personal/katz-brown.kolf
 //
 // A Kolf course file is written out here from plain JavaScript so the layout
-// can use a little geometry (Alaska's coast, the skating oval, words spelled in
-// bumpers and sand). Signs say little: at most ten words a hole.
-// Coordinates are Kolf's: the course is 400 x 400 inside a border at 10..390;
-// balls, cups, puddles, sand, bumpers and black holes are placed by their
-// centre; signs, slopes, bridges, windmills and floaters by their top left.
+// can use real geometry: Alaska's coast and every island from the Census
+// Bureau's map (personal/alaska.json, made by personal/make-alaska.mjs), the
+// skating oval, a Scrabble board's premium squares. Coordinates are Kolf's: the course is 400 x 400 inside a border at
+// 10..390; balls, cups, puddles, sand, bumpers and pool balls are placed by
+// their centre; signs, slopes, bridges, windmills and floaters by their top left.
 import fs from 'node:fs';
 
 const holes = [];
@@ -16,7 +18,6 @@ function hole(par, maxstrokes = 10) {
 	holes.push(cur);
 	return cur;
 }
-const r1 = (v) => Math.round(v * 10) / 10;
 function add(type, x, y, props = {}, withId = true) {
 	cur.items.push({ type, x: Math.round(x), y: Math.round(y), id: withId ? cur.id++ : null, props });
 }
@@ -25,185 +26,266 @@ const cup = (x, y) => add('cup', x, y, { dummykey: 'true' });
 const wall = (x1, y1, x2, y2) => cur.items.push({ type: 'wall', x: 0, y: 0, id: cur.id++, props: { startPoint: `${Math.round(x1)},${Math.round(y1)}`, endPoint: `${Math.round(x2)},${Math.round(y2)}` } });
 const path = (pts) => { for (let i = 1; i < pts.length; i++) wall(...pts[i - 1], ...pts[i]); };
 const walls = (o = {}) => ({ topWallVisible: o.t ?? true, botWallVisible: o.b ?? true, leftWallVisible: o.l ?? true, rightWallVisible: o.r ?? true });
-const sign = (x, y, w, h, html, o) => add('sign', x, y, { Comment: html, width: w, height: h, ...walls(o) });
-const puddle = (cx, cy, w, h) => add('puddle', cx, cy, { changeEnabled: 'false', changeEvery: 50, width: w, height: h });
-const sand = (cx, cy, w, h) => add('sand', cx, cy, { changeEnabled: 'false', changeEvery: 50, width: w, height: h });
+// a plain white shape (a sign with nothing written on it, and no walls: the ball rolls over it)
+const paint = (x, y, w, h) => add('sign', x, y, { Comment: '', width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)), ...walls({ t: false, b: false, l: false, r: false }) });
+const puddle = (cx, cy, w, h) => add('puddle', cx, cy, { changeEnabled: 'false', changeEvery: 50, width: Math.max(2, Math.round(w)), height: Math.max(2, Math.round(h)) });
+const sand = (cx, cy, w, h) => add('sand', cx, cy, { changeEnabled: 'false', changeEvery: 50, width: Math.max(2, Math.round(w)), height: Math.max(2, Math.round(h)) });
 const slope = (x, y, w, h, gradient, grade, reversed = false) => add('slope', x, y, { grade, gradient, width: w, height: h, reversed: String(reversed), stuckOnGround: 'false' });
 const bumper = (cx, cy) => add('bumper', cx, cy, { dummykey: 'true' });
 const windmill = (x, y, w, h, speed, o) => add('windmill', x, y, { width: w, height: h, speed, bottom: 'true', ...walls(o) });
-// a floater: its deck's top left travels between (sx, sy) and (ex, ey)
-const floater = (sx, sy, ex, ey, w, h, speed, o) => add('floater', ex, ey, { startPoint: `${sx},${sy}`, endPoint: `${ex},${ey}`, width: w, height: h, speed, ...walls(o) });
-// a Scrabble tile: the letter, its value in the corner
-const VALUES = { A: 1, B: 3, C: 3, D: 2, E: 1, F: 4, G: 2, H: 4, I: 1, J: 8, K: 5, L: 1, M: 3, N: 1, O: 1, P: 3, Q: 10, R: 1, S: 1, T: 1, U: 1, V: 4, W: 4, X: 8, Y: 4, Z: 10 };
-const TILE = 32, STEP = 33;
-const tile = (x, y, ch) => sign(x, y, TILE, TILE, `<b>${ch}</b><small><small>${VALUES[ch]}</small></small>`);
-const word = (x, y, text, down = false, skip = -1) => [...text].forEach((ch, i) => { if (i !== skip) tile(x + (down ? 0 : i * STEP), y + (down ? i * STEP : 0), ch); });
+const poolball = (cx, cy, n = 1) => add('poolball', cx, cy, { number: n });
+const arc = (cx, cy, rx, ry, from, to, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const a = from + (to - from) * i / n; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
 
-const poolball = (cx, cy, n) => add('poolball', cx, cy, { number: n });
-// a rack of pool balls, pointing up at (cx, top)
-const rack = (cx, top, rows = 5) => { let n = 1; for (let r = 0; r < rows; r++) for (let k = 0; k <= r; k++) poolball(cx + (k - r / 2) * 7.4, top + r * 6.5, n++); };
-
-// Words spelled in dots: bumpers, sand or water, on a 3 x 5 grid per letter.
-const FONT = {
-	A: ['010', '101', '111', '101', '101'], E: ['111', '100', '110', '100', '111'], H: ['101', '101', '111', '101', '101'],
-	I: ['111', '010', '010', '010', '111'], K: ['101', '110', '100', '110', '101'], O: ['111', '101', '101', '101', '111'],
-	T: ['111', '010', '010', '010', '010'], V: ['101', '101', '101', '101', '010'], '!': ['1', '1', '1', '0', '1'],
-	0: ['111', '101', '101', '101', '111'], 5: ['111', '100', '111', '001', '111'], 7: ['111', '001', '010', '010', '010'],
+// Words spelled in dots (bumpers, sand, water) on a 3 x 5 grid per letter
+const DOTS = {
+	J: ['111', '001', '001', '101', '111'], K: ['101', '110', '100', '110', '101'],
+	O: ['111', '101', '101', '101', '111'], T: ['111', '010', '010', '010', '010'],
+	V: ['101', '101', '101', '101', '010'], E: ['111', '100', '110', '100', '111'],
 };
-// dot(x, y) puts one dot centred at (x, y); pitch is the distance between dots
 function spell(text, x, y, pitch, dot, gap = pitch) {
 	for (const ch of text) {
-		const g = FONT[ch];
+		const g = DOTS[ch];
 		g.forEach((row, j) => [...row].forEach((on, i) => { if (on === '1') dot(x + i * pitch, y + j * pitch); }));
 		x += g[0].length * pitch + gap;
 	}
 }
-const spellWidth = (text, pitch, gap = pitch) => [...text].reduce((w, ch) => w + FONT[ch][0].length * pitch + gap, -gap) - pitch;
+const spellWidth = (text, pitch, gap = pitch) => [...text].reduce((w, ch) => w + DOTS[ch][0].length * pitch + gap, -gap) - pitch;
 
-// ---------------------------------------------------------------- 1 Welcome
-// You tee off on a steep slope: the ball runs down by itself into a rack of
-// pool balls, and everything cascades down through HI! in bumpers, which
-// flash as they're hit, to the bottom, where the cup is.
-hole(3);
-sign(14, 14, 150, 64, '<b>Jason Katz-Brown</b>: Alaska, skating, code, politics, Scrabble, badminton.');
-slope(170, 12, 60, 168, 'Vertical', 8, true);
-ball(200, 24);
-rack(200, 186);
-// the cascade: downhill all the way through the letters
-slope(12, 12, 376, 330, 'Vertical', 3, true);
-spell('HI!', 200 - spellWidth('HI!', 22, 18) / 2, 232, 22, bumper, 18);
-cup(340, 366);
+// Letters drawn in walls, on a 4 x 6 grid (for Scrabble tiles)
+const STROKES = {
+	Q: [[[0, 0], [4, 0], [4, 6], [0, 6], [0, 0]], [[2.6, 4.4], [4.4, 6.4]]],
+	U: [[[0, 0], [0, 6], [4, 6], [4, 0]]],
+	A: [[[0, 6], [0, 1.5], [2, 0], [4, 1.5], [4, 6]], [[0, 3.6], [4, 3.6]]],
+	C: [[[4, 0], [0, 0], [0, 6], [4, 6]]],
+	K: [[[0, 0], [0, 6]], [[4, 0], [0, 3.2], [4, 6]]],
+	L: [[[0, 0], [0, 6], [4, 6]]],
+	E: [[[4, 0], [0, 0], [0, 6], [4, 6]], [[0, 3], [3, 3]]],
+	W: [[[0, 0], [1, 6], [2, 2.6], [3, 6], [4, 0]]],
+	Y: [[[0, 0], [2, 3], [4, 0]], [[2, 3], [2, 6]]],
+	B: [[[0, 3], [0, 0], [3, 0], [4, 1], [4, 2], [3, 3], [0, 3], [0, 6], [3, 6], [4, 5], [4, 4], [3, 3]]],
+	I: [[[2, 0], [2, 6]], [[0.8, 0], [3.2, 0]], [[0.8, 6], [3.2, 6]]],
+	S: [[[4, 0], [0, 0], [0, 3], [4, 3], [4, 6], [0, 6]]],
+};
+// a Scrabble tile: a square of walls with its letter drawn inside
+function tile(cx, cy, size, ch) {
+	const h = size / 2;
+	path([[cx - h, cy - h], [cx + h, cy - h], [cx + h, cy + h], [cx - h, cy + h], [cx - h, cy - h]]);
+	const k = size / 9.5, ox = cx - 2 * k, oy = cy - 3 * k;
+	for (const stroke of STROKES[ch]) path(stroke.map(([x, y]) => [ox + x * k, oy + y * k]));
+}
 
-// ---------------------------------------------------------------- 2 Alaska
-// The walls are Alaska's coast. Tee off on the North Slope; the cup is
-// Anchorage; Denali is in the way; the Aleutians trail off as bumpers.
+// ---------------------------------------------------------------- 1 JKB
+// (a ball putted back through the gap is lost down the funnel: a short hole, then)
+// You tee off at the top of a steep chute. Your ball shoots through a gap in
+// the wall into a rack of pool balls; they cascade down through a shuttlecock
+// to a funnel, and stack up in a narrow channel: the stem of the B in J K B.
+// Your ball stays on its own side, under the Alaska flag's stars (bumpers),
+// and you putt to the cup between the J and the K.
 hole(3);
 {
-	const coast = [
-		[-156.8, 71.3], [-152.5, 70.9], [-148.5, 70.4], [-144.5, 70.1], [-141.0, 69.7],
-		[-141.0, 60.3], [-137.6, 59.0], [-135.4, 59.6], [-133.6, 58.0], [-131.6, 56.6], [-130.0, 55.9], [-130.8, 54.7],
-		[-133.4, 55.6], [-135.2, 57.2], [-136.6, 58.2], [-139.8, 59.6], [-143.5, 60.0], [-146.6, 60.9],
-		[-148.5, 60.0], [-150.0, 59.3], [-151.8, 59.2], [-151.4, 60.4], [-150.0, 61.1], [-151.9, 61.4],
-		[-153.6, 59.6], [-156.0, 57.8], [-159.0, 56.0], [-162.5, 54.9], [-160.0, 56.6], [-157.6, 58.6],
-		[-161.8, 58.7], [-164.7, 60.4], [-165.4, 62.2], [-164.5, 63.1], [-161.2, 64.4], [-165.0, 64.5],
-		[-168.0, 65.6], [-164.4, 66.5], [-161.9, 66.6], [-163.8, 67.6], [-166.5, 68.3], [-163.0, 69.6], [-159.8, 70.8],
-	];
-	// longitude/latitude -> the course: Alaska (and two of the Aleutians) fitted into 18..382
-	const aleutians = [[-164.6, 54.5], [-166.7, 53.9]];
-	const raw = (lon, lat) => [lon * Math.cos(63 * Math.PI / 180), -lat];
-	const all = [...coast, ...aleutians].map(([lon, lat]) => raw(lon, lat));
+	const gapY = 34, sep = 182;
+	// the chute, and the wall with a gap in it
+	slope(12, 16, 150, 36, 'Horizontal', 8, true);
+	ball(26, gapY);
+	wall(sep, 10, sep, gapY - 8);
+	wall(sep, gapY + 8, sep, 236);
+	// the rack, its first ball in the gap itself (so your ball stops short of it,
+	// on your side; the break sends the rest down the far side)
+	let n = 1;
+	for (let c = 0; c < 5; c++) for (let k = 0; k <= c; k++) poolball(sep + c * 6.5, gapY + (k - c / 2) * 7.4, n++);
+	// the cascade: downhill all the way to the bottom
+	// (flat just where the rack sits, so it waits to be hit; everywhere else steep
+	// enough, grade 5, that no ball can come to rest on the way down)
+	const rackR = sep + 44;
+	slope(sep + 2, 58, 388 - sep - 2, 196, 'Vertical', 5, true);
+	// (the funnel's neck and the stem are gentler: balls still slide down and stack,
+	// but once they come to rest, they lie still)
+	slope(sep + 2, 254, 388 - sep - 2, 134, 'Vertical', 4, true);
+	slope(rackR, 12, 388 - rackR, 46, 'Vertical', 5, true);
+	// (where the rack sits it tilts gently away from the gap: too gently to start a
+	// resting ball, but anything the break sets moving keeps going)
+	slope(sep + 2, 12, rackR - sep - 2, 46, 'Horizontal', 4, true);
+	// a shuttlecock: the feathers a V of walls, the cork a bumper
+	const sx = 290;
+	path([[sx - 52, 96], [sx - 12, 170]]);
+	path([[sx + 52, 96], [sx + 12, 170]]);
+	path([[sx - 30, 96], [sx - 6, 150]]);
+	path([[sx + 30, 96], [sx + 6, 150]]);
+	bumper(sx, 186);
+	// the funnel into the stem of the B
+	const stemL = 214, stemR = 225, top = 276, bot = 386;
+	wall(sep, 236, stemL, top);
+	wall(388, 126, stemR, top);
+	wall(stemL, top, stemL, bot);
+	wall(stemR, top, stemR, bot);
+	wall(stemL, bot, stemR, bot);
+	// the B's bowls (under the funnel, out of reach)
+	path([[stemR, top + 2], ...arc(stemR + 6, top + 27, 26, 25, -Math.PI / 2, Math.PI / 2).slice(0), [stemR, top + 52]]);
+	path([[stemR, top + 52], ...arc(stemR + 8, top + 80, 30, 28, -Math.PI / 2, Math.PI / 2).slice(0), [stemR, bot - 2]]);
+	// J and K in bumpers
+	spell('J', 30, 300, 17, bumper);
+	spell('K', 112, 300, 17, bumper);
+	// the Alaska flag: the Big Dipper, and the North Star
+	const star = (u, v) => bumper(26 + u * 108, 58 + v * 108);
+	[[0.02, 0.74], [0.16, 0.6], [0.31, 0.56], [0.46, 0.58], [0.5, 0.82], [0.72, 0.84], [0.74, 0.56]].forEach(([u, v]) => star(u, v));
+	star(0.9, 0.06);
+	cup(88, 334);
+}
+
+// ---------------------------------------------------------------- 2 Alaska
+// Alaska from Attu to the Canadian border, from the Census Bureau's map
+// (personal/alaska.json): the coast and all 81 islands in walls, every one of
+// the Aleutians among them. Tee off by Dutch Harbor, and sail to the State
+// Capitol in Juneau, drawn below the panhandle: the cup is through its front door.
+hole(3);
+{
+	const { polygons } = JSON.parse(fs.readFileSync(new URL('./alaska.json', import.meta.url), 'utf8'));
+	const raw = (lon, lat) => [lon * Math.cos(58 * Math.PI / 180), -lat];
+	const all = polygons.flat().map(([lon, lat]) => raw(lon, lat));
 	const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]));
-	const y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
-	const k = 364 / Math.max(x1 - x0, y1 - y0), ox = 18 + (364 - (x1 - x0) * k) / 2, oy = 18 + (364 - (y1 - y0) * k) / 2;
-	const P = (lon, lat) => { const [x, y] = raw(lon, lat); return [ox + (x - x0) * k, oy + (y - y0) * k]; };
-	const pts = coast.map(([lon, lat]) => P(lon, lat));
-	path([...pts, pts[0]]);
-	// the Aleutians
-	for (const [lon, lat] of aleutians) bumper(...P(lon, lat));
-	// Denali, and the Yukon and Kuskokwim country
-	slope(...P(-152.4, 64.2), 46, 46, 'Elliptic', 6, true);
-	sand(...P(-158.5, 62.3), 44, 26);
-	// Anchorage, at the head of Cook Inlet
-	cup(...P(-149.75, 61.35));
-	ball(...P(-148.6, 69.9));
-	sign(...P(-139.8, 70.9), 104, 40, '<b>Alaska</b>: home since 2022.');
+	const y0 = Math.min(...all.map((p) => p[1]));
+	const k = 372 / (x1 - x0);
+	const P = (lon, lat) => { const [x, y] = raw(lon, lat); return [14 + (x - x0) * k, 16 + (y - y0) * k]; };
+	for (const poly of polygons) {
+		const pts = poly.map(([lon, lat]) => P(lon, lat));
+		// (an islet smaller than a pixel or two: a short stroke, which draws as a dot)
+		const w = Math.max(...pts.map((q) => q[0])) - Math.min(...pts.map((q) => q[0]));
+		const h = Math.max(...pts.map((q) => q[1])) - Math.min(...pts.map((q) => q[1]));
+		if (w < 1.5 && h < 1.5) { const [cx, cy] = pts[0]; wall(cx, cy, cx + 1, cy); continue; }
+		const ring = [...pts, pts[0]].filter((q, i, arr) => i === 0 || Math.round(q[0]) !== Math.round(arr[i - 1][0]) || Math.round(q[1]) !== Math.round(arr[i - 1][1]));
+		path(ring);
+	}
+	// Dutch Harbor, on Unalaska: tee off just south of it, on the Pacific side
+	ball(...P(-166.55, 53.15));
+	// the Alaska State Capitol, Juneau: a brick block of six floors, four marble
+	// columns holding up the portico, and the front door between the middle two
+	const bx = 268, by = 300, bw = 108, bh = 64, door = 14;
+	const cxm = bx + bw / 2;
+	path([[cxm - door / 2, by + bh], [bx, by + bh], [bx, by], [bx + bw, by], [bx + bw, by + bh], [cxm + door / 2, by + bh]]);
+	for (let f = 0; f < 5; f++) for (let w = 0; w < 9; w++) if (!(f >= 2 && w >= 3 && w <= 5)) sand(bx + 8 + w * 11.5, by + 8 + f * 11, 4, 5);
+	wall(cxm - 30, by + 26, cxm + 30, by + 26);                       // the portico's balcony
+	for (const c of [-24, -door / 2 - 1, door / 2 + 1, 24]) wall(cxm + c, by + 28, cxm + c, by + bh + 8);
+	wall(cxm - 30, by + bh + 8, cxm - door / 2 - 4, by + bh + 8);      // the front steps
+	wall(cxm + door / 2 + 4, by + bh + 8, cxm + 30, by + bh + 8);
+	cup(cxm, by + bh - 12);
+	// a dotted line from Juneau down to the model
+	const [jx, jy] = P(-134.42, 58.3);
+	for (let t = 0.12; t < 0.95; t += 0.11) paint(jx + (cxm - jx) * t - 1, jy + (by - 4 - jy) * t - 1, 2, 2);
 }
 
 // ---------------------------------------------------------------- 3 Skating
-// Half a lap of a speed skating oval, with 750 (miles to Haines) in the infield.
+// Half a lap of a speed skating oval, with a roller skate in the infield.
 hole(3);
-sign(14, 12, 372, 40, 'Skated 750 miles to Haines; Arctic Winter Games coach.');
 {
-	const cy = 228, x0 = 142, x1 = 258, R = 124, r = 64, N = 16;
-	const arc = (cx, rad, from, to) => Array.from({ length: N + 1 }, (_, i) => { const a = from + (to - from) * i / N; return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)]; });
-	const oval = (rad) => [[x0, cy - rad], [x1, cy - rad], ...arc(x1, rad, -Math.PI / 2, Math.PI / 2).slice(1), [x0, cy + rad], ...arc(x0, rad, Math.PI / 2, 1.5 * Math.PI).slice(1)];
-	const squash = (pts) => pts.map(([x, y]) => [x, cy + (y - cy) * 1.2]);
-	path(squash(oval(R)));
-	path(squash(oval(r)));
-	spell('750', 200 - spellWidth('750', 10, 10) / 2, cy - 20, 10, (x, y) => sand(x, y, 11, 11), 10);
-	ball(x0 + 8, cy + (R + r) / 2 * 1.2);
-	cup(x0 + 8, cy - (R + r) / 2 * 1.2);
-	// the start line
-	sign(x0 - 12, cy + r * 1.2 + 3, 4, (R - r) * 1.2 - 6, '', { t: false, b: false, l: false, r: false });
+	const cy = 214, x0 = 142, x1 = 258, R = 124, r = 70, N = 16, sq = 1.25;
+	const ring = (rad) => [[x0, cy - rad], [x1, cy - rad], ...arc(x1, cy, rad, rad, -Math.PI / 2, Math.PI / 2, N).slice(1), [x0, cy + rad], ...arc(x0, cy, rad, rad, Math.PI / 2, 1.5 * Math.PI, N).slice(1)];
+	const squash = (pts) => pts.map(([x, y]) => [x, cy + (y - cy) * sq]);
+	path(squash(ring(R)));
+	path(squash(ring(r)));
+	ball(x0 + 8, cy + (R + r) / 2 * sq);
+	cup(x0 + 8, cy - (R + r) / 2 * sq);
+	paint(x0 - 12, cy + r * sq + 3, 4, (R - r) * sq - 6);   // the start line
+	// a quad roller skate, side on, toe to the right
+	const sk = [[150, 160], [150, 230], [254, 230], [262, 222], [258, 210], [234, 204], [214, 196], [204, 172], [204, 160], [150, 160]];
+	path(sk);
+	path([[150, 238], [258, 238]]);                         // the plate
+	for (const [lx, ly] of [[200, 172], [206, 184], [212, 194]]) path([[lx - 10, ly], [lx + 2, ly]]);  // laces
+	for (const wx of [166, 192, 218, 244]) bumper(wx, 252);  // the wheels
+	sand(266, 244, 10, 12);                                  // the toe stop
 }
 
 // ---------------------------------------------------------------- 4 Righteous fights
 // Uphill against the slopes, through VOTE in bumpers.
 hole(3);
-sign(14, 12, 372, 40, 'Righteous fights: campaigns, polls; now aide to Senator Bryce Edgmon.');
 slope(12, 290, 376, 60, 'Vertical', 3, true);
-slope(12, 60, 376, 70, 'Vertical', 3, true);
+slope(12, 40, 376, 90, 'Vertical', 3, true);
 spell('VOTE', 200 - spellWidth('VOTE', 20, 22) / 2, 156, 20, bumper, 22);
+// a ballot box: a slot in the top, and a check mark
+path([[262, 28], [262, 120], [378, 120], [378, 28], [330, 28]]);
+wall(262, 28, 310, 28);
+path([[296, 72], [314, 92], [346, 52]]);
 ball(96, 370);
-cup(306, 84);
+cup(320, 104);
 
 // ---------------------------------------------------------------- 5 Engineering & analytics
-// A bar chart in walls, going up and to the right, with the cup on top.
+// A bar chart in walls, going up and to the right, with data points (pool balls)
+// scattered along the trend, and the cup on top.
 hole(3);
-sign(14, 12, 372, 40, 'Engineering: Google Translate, Airbnb, Data for Progress polls.');
 {
 	const base = 372, bars = [[70, 70], [140, 124], [210, 178], [280, 232]];
-	path([[40, 62], [40, base], [388, base]]);          // the axes
+	path([[40, 30], [40, base], [388, base]]);
+	path([[34, 40], [40, 30], [46, 40]]);                  // arrowheads on the axes
+	path([[378, base - 6], [388, base], [378, base + 6]]);
 	for (const [x, h] of bars) path([[x, base], [x, base - h], [x + 44, base - h], [x + 44, base]]);
-	// the trend: a floater sliding up and to the right
-	floater(70, 280, 250, 110, 26, 14, 2);
+	// the data: noisy, but trending up
+	[[60, 270], [104, 250], [128, 214], [176, 196], [196, 160], [244, 150], [262, 112], [318, 96], [338, 64]].forEach(([x, y], i) => poolball(x, y, i + 1));
 	ball(58, 356);
-	cup(350, 112);
+	cup(354, 112);
 }
 
 // ---------------------------------------------------------------- 6 Scrabble
-// A crossword in the way, on a board with water for premium squares.
+// A Scrabble board, its premium squares where they really are: water for the
+// letter premiums (big for triple), sand for the word premiums (big for
+// triple), a bumper for the star; QUACKLE and WAYBILLS crossing in tiles.
 hole(3);
-sign(14, 12, 372, 40, 'Scrabble: world #1 in 2006. I co-wrote Quackle.');
-word(57, 206, 'WAYBILLS');
-word(90, 140, 'QUACKLE', true, 2);
-for (const [x, y] of [[180, 160], [300, 160], [250, 300], [330, 330], [60, 110]]) puddle(x, y, 16, 16);
-ball(40, 362);
-cup(196, 172);
+{
+	const cell = 380 / 15, X = (c) => 10 + (c + 0.5) * cell, Y = (r) => 10 + (r + 0.5) * cell;
+	const sym = (list) => { const s = new Set(); for (const [r, c] of list) for (const [a, b] of [[r, c], [c, r], [14 - r, c], [r, 14 - c], [14 - r, 14 - c], [c, 14 - r], [14 - c, r], [14 - c, 14 - r]]) s.add(a + ',' + b); return [...s].map((p) => p.split(',').map(Number)); };
+	const TW = sym([[0, 0], [0, 7]]);
+	const DW = sym([[1, 1], [2, 2], [3, 3], [4, 4]]);
+	const TL = sym([[1, 5], [5, 5]]);
+	const DL = sym([[0, 3], [2, 6], [3, 7], [6, 6]]);
+	// the tiles: QUACKLE across the middle row, WAYBILLS down through its A
+	const tiles = new Map();
+	[...'QUACKLE'].forEach((ch, i) => tiles.set(`7,${4 + i}`, ch));
+	[...'WAYBILLS'].forEach((ch, i) => tiles.set(`${6 + i},6`, ch));
+	const free = ([r, c]) => !tiles.has(`${r},${c}`);
+	for (const [r, c] of TW.filter(free)) sand(X(c), Y(r), 22, 22);
+	for (const [r, c] of DW.filter(free)) sand(X(c), Y(r), 14, 14);
+	for (const [r, c] of TL.filter(free)) puddle(X(c), Y(r), 20, 20);
+	for (const [r, c] of DL.filter(free)) puddle(X(c), Y(r), 12, 12);
+	if (free([7, 7])) bumper(X(7), Y(7));
+	for (const [rc, ch] of tiles) { const [r, c] = rc.split(',').map(Number); tile(X(c), Y(r), cell - 3, ch); }
+	ball(X(3), Y(13));
+	cup(X(9), Y(2));
+}
 
 // ---------------------------------------------------------------- 7 Badminton
-// A badminton court: through the net (a windmill) into the far court.
+// A badminton court: through the net (a windmill) into the far court, where
+// a shuttlecock lies. KOLF beside it, in walls.
 hole(3);
-sign(14, 12, 372, 30, 'Badminton: my new obsession.');
 {
-	const L = 120, R = 280, top = 62, base = 378, net = 220;
+	const L = 120, R = 280, top = 40, base = 378, net = 210;
 	wall(L, top, L, 390);
 	wall(R, top, R, 390);
 	wall(L, top, R, top);
-	const line = (x, y, w, h) => sign(x, y, w, h, '', { t: false, b: false, l: false, r: false });
-	line(L + 12, top, 2, base - top);
-	line(R - 14, top, 2, base - top);
-	line(L, top + 14, R - L, 2);
-	line(L, base - 14, R - L, 2);
-	line(L, base, R - L, 2);
-	line(L, net - 46, R - L, 2);
-	line(L, net + 44, R - L, 2);
-	line(199, top, 2, net - 46 - top);
-	line(199, net + 44, 2, base - net - 44);
+	paint(L + 12, top, 2, base - top);
+	paint(R - 14, top, 2, base - top);
+	paint(L, top + 14, R - L, 2);
+	paint(L, base - 14, R - L, 2);
+	paint(L, base, R - L, 2);
+	paint(L, net - 46, R - L, 2);
+	paint(L, net + 44, R - L, 2);
+	paint(199, top, 2, net - 46 - top);
+	paint(199, net + 44, 2, base - net - 44);
 	windmill(L, net - 15, R - L, 30, 5, { t: false, b: false, l: true, r: true });
-	// a shuttlecock, resting in the far court
-	poolball(160, 110, 1);
+	// a shuttlecock in the far court: a cork, and its feathers
+	poolball(160, 96);
+	path([[156, 92], [140, 74]]); path([[160, 91], [152, 70]]); path([[164, 92], [166, 70]]); path([[140, 74], [166, 70]]);
 	ball(166, 352);
-	cup(232, 112);
+	cup(232, 100);
 }
-// KOLF in walls, small, by the court
 {
-	const kx = 296, ky = 296, w = 14, hh = 32, g = 8;
+	const kx = 300, ky = 300, w = 14, hh = 32, g = 8;
 	path([[kx, ky], [kx, ky + hh]]); path([[kx + w, ky], [kx + 1, ky + hh / 2], [kx + w, ky + hh]]);
 	const o = kx + w + g; path([[o, ky], [o + w, ky], [o + w, ky + hh], [o, ky + hh], [o, ky]]);
 	const l = o + w + g; path([[l, ky], [l, ky + hh], [l + w, ky + hh]]);
 	const f = l + w + g; path([[f, ky], [f, ky + hh]]); path([[f, ky], [f + w, ky]]); path([[f, ky + hh / 2], [f + w - 3, ky + hh / 2]]);
 }
-sign(290, 342, 96, 42, 'I wrote Kolf in 2002.');
 
-// ---------------------------------------------------------------- at most ten words a hole
+// ---------------------------------------------------------------- not a word on any sign
 holes.forEach((h, i) => {
-	const signs = h.items.filter((it) => it.type === 'sign');
-	const tiles = signs.filter((it) => /^<b>[A-Z]<\/b><small>/.test(it.props.Comment));
-	const text = signs.filter((it) => !tiles.includes(it)).map((it) => it.props.Comment.replace(/<[^>]+>/g, ' ')).join(' ');
-	const words = text.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length + (tiles.length ? (i === 5 ? 2 : 1) : 0);
-	if (words > 10) throw new Error(`hole ${i + 1} has ${words} words of sign text (at most 10): ${text}`);
-	h.words = words;
+	for (const it of h.items) if (it.type === 'sign' && it.props.Comment) throw new Error(`hole ${i + 1} has sign text: ${it.props.Comment}`);
 });
 
 // ---------------------------------------------------------------- write it out
@@ -218,4 +300,4 @@ holes.forEach((h, i) => {
 	}
 });
 fs.writeFileSync(new URL('./katz-brown.kolf', import.meta.url), out.join('\n'));
-console.log(`personal/katz-brown.kolf: ${holes.length} holes, par ${holes.reduce((s, h) => s + h.par, 0)}; words a hole: ${holes.map((h) => h.words).join(' ')}`);
+console.log(`personal/katz-brown.kolf: ${holes.length} holes, par ${holes.reduce((s, h) => s + h.par, 0)}; ${holes.map((h) => h.items.length).join(' ')} items`);
