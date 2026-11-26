@@ -39,10 +39,14 @@ export default {
 		const url = new URL(request.url);
 		// one address per site, in one hop: www.kolf.golf and kolf.golf. (the fully
 		// qualified name, with its trailing dot, which browsers treat as another site)
-		// go to kolf.golf; Jason's other domains, www or not, go to katz-brown.com
+		// go to kolf.golf; Jason's other domains, www or not, go to katz-brown.com.
+		// And always https (except locally, under wrangler dev)
 		const bare = url.hostname.replace(/\.+$/, '').replace(/^www\./, '');
 		const canonical = ALIASES[bare] || bare;
-		if (canonical !== url.hostname) {
+		// (wrangler dev hands the Worker the route's address, kolf.golf, over http, from
+		// a loopback address that no real visitor has)
+		const local = request.headers.has('mf-original-hostname') || /^(127\.|::1$)/.test(request.headers.get('cf-connecting-ip') || '');
+		if (canonical !== url.hostname || (url.protocol === 'http:' && !local)) {
 			url.hostname = canonical;
 			url.protocol = 'https:';
 			return Response.redirect(url.toString(), 301);
