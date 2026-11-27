@@ -195,17 +195,24 @@ hole(3);
 }
 
 // ---------------------------------------------------------------- 4 Righteous fights
-// Uphill against the slopes, through VOTE in bumpers.
+// Uphill against the slopes, between the O and the T of VOTE (bumpers), and
+// in through the slot of a ballot box, where the cup is.
 hole(3);
-slope(12, 290, 376, 60, 'Vertical', 3, true);
-slope(12, 40, 376, 90, 'Vertical', 3, true);
-spell('VOTE', 200 - spellWidth('VOTE', 20, 22) / 2, 156, 20, bumper, 22);
-// a ballot box: a slot in the top, and a check mark
-path([[262, 28], [262, 120], [378, 120], [378, 28], [330, 28]]);
-wall(262, 28, 310, 28);
-path([[296, 72], [314, 92], [346, 52]]);
-ball(96, 370);
-cup(320, 104);
+slope(12, 290, 376, 60, 'Vertical', 2, true);
+slope(12, 112, 376, 34, 'Vertical', 3, true);
+spell('VOTE', 200 - spellWidth('VOTE', 20, 34) / 2, 156, 20, bumper, 34);
+{
+	// the box, against the top wall; its slot opens toward you, with lips to guide the ball in
+	const x0 = 140, x1 = 260, y1 = 100, s0 = 182, s1 = 218;
+	path([[x0, 10], [x0, y1], [s0, y1]]);
+	path([[s1, y1], [x1, y1], [x1, 10]]);
+	wall(s0 - 24, y1 + 20, s0, y1);
+	wall(s1 + 24, y1 + 20, s1, y1);
+	// a check mark on the ballot
+	path([[218, 50], [230, 66], [250, 30]]);
+	cup(200, 48);
+}
+ball(200, 370);
 
 // ---------------------------------------------------------------- 5 Engineering & analytics
 // A bar chart in walls, going up and to the right, with data points (pool balls)
@@ -252,7 +259,7 @@ hole(3);
 
 // ---------------------------------------------------------------- 7 Badminton
 // A badminton court: through the net (a windmill) into the far court, where
-// a shuttlecock lies. KOLF beside it, in walls.
+// a shuttlecock lies. A racket waits on each side of the net.
 hole(3);
 {
 	const L = 120, R = 280, top = 40, base = 378, net = 210;
@@ -275,13 +282,19 @@ hole(3);
 	ball(166, 352);
 	cup(232, 100);
 }
-{
-	const kx = 300, ky = 300, w = 14, hh = 32, g = 8;
-	path([[kx, ky], [kx, ky + hh]]); path([[kx + w, ky], [kx + 1, ky + hh / 2], [kx + w, ky + hh]]);
-	const o = kx + w + g; path([[o, ky], [o + w, ky], [o + w, ky + hh], [o, ky + hh], [o, ky]]);
-	const l = o + w + g; path([[l, ky], [l, ky + hh], [l + w, ky + hh]]);
-	const f = l + w + g; path([[f, ky], [f, ky + hh]]); path([[f, ky], [f + w, ky]]); path([[f, ky + hh / 2], [f + w - 3, ky + hh / 2]]);
+// two rackets, one each side of the net: a frame of walls, strings in paint
+function racket(cx, cy, up) {
+	const rx = 28, ry = 38, d = up ? -1 : 1; // d: which way the handle points
+	path(arc(cx, cy, rx, ry, 0, 2 * Math.PI, 28));
+	const neck = cy + d * ry, shaft = neck + d * 22, end = shaft + d * 52;
+	path([[cx - 12, neck - d * 4], [cx, shaft], [cx + 12, neck - d * 4]]);
+	wall(cx, shaft, cx, shaft + d * 14);
+	path([[cx - 4, shaft + d * 14], [cx - 4, end], [cx + 4, end], [cx + 4, shaft + d * 14], [cx - 4, shaft + d * 14]]);
+	for (let x = cx - rx + 7; x < cx + rx - 4; x += 7) { const h = ry * Math.sqrt(1 - ((x - cx) / rx) ** 2) - 3; paint(x, cy - h, 1, 2 * h); }
+	for (let y = cy - ry + 7; y < cy + ry - 4; y += 7) { const w = rx * Math.sqrt(1 - ((y - cy) / ry) ** 2) - 3; paint(cx - w, y, 2 * w, 1); }
 }
+racket(62, 262, false);
+racket(338, 150, true);
 
 // ---------------------------------------------------------------- not a word on any sign
 holes.forEach((h, i) => {

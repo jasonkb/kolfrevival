@@ -65,10 +65,10 @@ they cascade past a shuttlecock to a funnel and stack up as the stem of the B (t
 are bumpers, by the Alaska flag's Big Dipper and North Star). Then Alaska, the coast and
 all 81 islands from the Census Bureau's map, every one of the Aleutians included (tee off
 at Dutch Harbor, putt into a model of the State Capitol in Juneau); a speed skating oval
-with a roller skate in the infield; VOTE in bumpers, uphill, by a ballot box; a bar chart
+with a roller skate in the infield; VOTE in bumpers, uphill, with the cup in a ballot box; a bar chart
 in walls with data points trending up; a Scrabble board with its premium squares in their
 real places (sand for word premiums, water for letter premiums), QUACKLE and WAYBILLS
-crossing in tiles; and a badminton court, KOLF in walls beside it. `personal/course.mjs`
+crossing in tiles; and a badminton court, a racket on each side of the net. `personal/course.mjs`
 (which `npm run build` runs, and which refuses any sign with text) writes it to
 `personal/katz-brown.kolf`; `personal/make-alaska.mjs` made `personal/alaska.json` from
 the Census map. The build puts the page at `dist-site/katz-brown/index.html`.
