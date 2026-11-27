@@ -60,15 +60,17 @@ the editor, online play with kolf.golf's players, is Kolf as usual.
 
 The course is seven holes, a part of his life each, most recent first, and not a word of
 text: everything is drawn with Kolf's own pieces. Hole 1 spells **JKB**: you tee off on a
-steep chute, the ball runs down by itself and breaks a rack of fifteen pool balls, and
-they cascade past a shuttlecock to a funnel and stack up as the stem of the B (the J and K
-are bumpers, by the Alaska flag's Big Dipper and North Star). Then Alaska, the coast and
-all 81 islands from the Census Bureau's map, every one of the Aleutians included (tee off
-at Dutch Harbor, putt into a model of the State Capitol in Juneau); a speed skating oval
-with a roller skate in the infield; VOTE in bumpers, uphill, with the cup in a ballot box; a bar chart
-in walls with data points trending up; a Scrabble board with its premium squares in their
-real places (sand for word premiums, water for letter premiums), QUACKLE and WAYBILLS
-crossing in tiles; and a badminton court, a racket on each side of the net. `personal/course.mjs`
+steep chute, the ball runs down by itself and breaks a rack of 21 pool balls, and they
+cascade past a shuttlecock to a funnel and on into a channel shaped like a J, which they
+fill, every one of them, to make the J (the K and B are bumpers, by the Alaska flag's Big
+Dipper and North Star). Then Alaska, the coast and all 81 islands from the Census Bureau's
+map, every one of the Aleutians included (tee off at Dutch Harbor, putt into a model of
+the State Capitol in Juneau); a 400 m speed skating oval to the ISU's dimensions, with a
+roller skate below it; VOTE in bumpers, uphill, with the cup in a ballot box; the Data for
+Progress logo's four bars, measured from the logo; a Scrabble board with its premium squares
+in their real places (sand for word premiums, water for letter premiums), QUACKLE played
+as an opening move (through the star, its Q on a double letter) and WAYBILLS crossing it;
+and a badminton court, a racket on each side of the net. `personal/course.mjs`
 (which `npm run build` runs, and which refuses any sign with text) writes it to
 `personal/katz-brown.kolf`; `personal/make-alaska.mjs` made `personal/alaska.json` from
 the Census map. The build puts the page at `dist-site/katz-brown/index.html`.

@@ -39,7 +39,7 @@ const arc = (cx, cy, rx, ry, from, to, n = 12) => Array.from({ length: n + 1 }, 
 // Words spelled in dots (bumpers, sand, water) on a 3 x 5 grid per letter
 const DOTS = {
 	J: ['111', '001', '001', '101', '111'], K: ['101', '110', '100', '110', '101'],
-	O: ['111', '101', '101', '101', '111'], T: ['111', '010', '010', '010', '010'],
+	O: ['111', '101', '101', '101', '111'], B: ['110', '101', '110', '101', '110'], T: ['111', '010', '010', '010', '010'],
 	V: ['101', '101', '101', '101', '010'], E: ['111', '100', '110', '100', '111'],
 };
 function spell(text, x, y, pitch, dot, gap = pitch) {
@@ -75,61 +75,64 @@ function tile(cx, cy, size, ch) {
 }
 
 // ---------------------------------------------------------------- 1 JKB
+// You tee off at the top of a steep chute. Your ball shoots left through a gap
+// in the wall into a rack of pool balls; they cascade down through a
+// shuttlecock to a funnel, and on into a channel shaped like a J: down its
+// stem, along its foot, up into its hook, where they stack up until the J is
+// all pool balls. Your ball stays on its own side, under the Alaska flag's
+// stars (bumpers), and you putt to the cup between the K and the B.
 // (a ball putted back through the gap is lost down the funnel: a short hole, then)
-// You tee off at the top of a steep chute. Your ball shoots through a gap in
-// the wall into a rack of pool balls; they cascade down through a shuttlecock
-// to a funnel, and stack up in a narrow channel: the stem of the B in J K B.
-// Your ball stays on its own side, under the Alaska flag's stars (bumpers),
-// and you putt to the cup between the J and the K.
 hole(3);
 {
-	const gapY = 34, sep = 182;
+	const gapY = 34, sep = 217, rackL = sep - 44;
 	// the chute, and the wall with a gap in it
-	slope(12, 16, 150, 36, 'Horizontal', 8, true);
-	ball(26, gapY);
+	slope(237, 16, 150, 36, 'Horizontal', 8, false);
+	ball(373, gapY);
 	wall(sep, 10, sep, gapY - 8);
 	wall(sep, gapY + 8, sep, 236);
-	// the rack, its first ball in the gap itself (so your ball stops short of it,
+	// the rack (21 balls, just enough for the J), its first ball in the gap itself (so your ball stops short of it,
 	// on your side; the break sends the rest down the far side)
 	let n = 1;
-	for (let c = 0; c < 5; c++) for (let k = 0; k <= c; k++) poolball(sep + c * 6.5, gapY + (k - c / 2) * 7.4, n++);
+	for (let c = 0; c < 6; c++) for (let k = 0; k <= c; k++) poolball(sep - c * 6.5, gapY + (k - c / 2) * 7.4, n++);
 	// the cascade: downhill all the way to the bottom
 	// (flat just where the rack sits, so it waits to be hit; everywhere else steep
 	// enough, grade 5, that no ball can come to rest on the way down)
-	const rackR = sep + 44;
-	slope(sep + 2, 58, 388 - sep - 2, 196, 'Vertical', 5, true);
-	// (the funnel's neck and the stem are gentler: balls still slide down and stack,
-	// but once they come to rest, they lie still)
-	slope(sep + 2, 254, 388 - sep - 2, 134, 'Vertical', 4, true);
-	slope(rackR, 12, 388 - rackR, 46, 'Vertical', 5, true);
+	slope(11, 58, sep - 13, 196, 'Vertical', 5, true);
+	slope(11, 12, rackL - 11, 46, 'Vertical', 5, true);
 	// (where the rack sits it tilts gently away from the gap: too gently to start a
 	// resting ball, but anything the break sets moving keeps going)
-	slope(sep + 2, 12, rackR - sep - 2, 46, 'Horizontal', 4, true);
+	slope(rackL, 12, sep - 2 - rackL, 46, 'Horizontal', 4, false);
 	// a shuttlecock: the feathers a V of walls, the cork a bumper
-	const sx = 290;
+	const sx = 109;
 	path([[sx - 52, 96], [sx - 12, 170]]);
 	path([[sx + 52, 96], [sx + 12, 170]]);
 	path([[sx - 30, 96], [sx - 6, 150]]);
 	path([[sx + 30, 96], [sx + 6, 150]]);
 	bumper(sx, 186);
-	// the funnel into the stem of the B
-	const stemL = 214, stemR = 225, top = 276, bot = 386;
-	wall(sep, 236, stemL, top);
-	wall(388, 126, stemR, top);
-	wall(stemL, top, stemL, bot);
-	wall(stemR, top, stemR, bot);
-	wall(stemL, bot, stemR, bot);
-	// the B's bowls (under the funnel, out of reach)
-	path([[stemR, top + 2], ...arc(stemR + 6, top + 27, 26, 25, -Math.PI / 2, Math.PI / 2).slice(0), [stemR, top + 52]]);
-	path([[stemR, top + 52], ...arc(stemR + 8, top + 80, 30, 28, -Math.PI / 2, Math.PI / 2).slice(0), [stemR, bot - 2]]);
-	// J and K in bumpers
-	spell('J', 30, 300, 17, bumper);
-	spell('K', 112, 300, 17, bumper);
+	// the funnel, into the J
+	const sL = 174, sR = 185, top = 276;           // the stem
+	const fy0 = 375, fy1 = 386;                    // the foot
+	const tL = 139, tR = 150, tTop = 348;          // the hook
+	wall(sep, 236, sR, top);
+	wall(11, 126, sL, top);
+	path([[sR, top], [sR, fy1], [tL, fy1], [tL, tTop], [tR, tTop], [tR, fy0], [sL, fy0], [sL, top]]);
+	// (the funnel's neck steep, so nothing rests against its walls; then gentle
+	// slopes, grade 2, along the J toward its hook: balls slide down the stem, left
+	// along the foot, up into the hook, and stack. Any steeper and a full J keeps
+	// jostling: at grade 2 it comes to rest, in 12 to 32 s, in 30 runs of 30)
+	slope(140, 254, sep - 2 - 140, 22, 'Vertical', 5, true);
+	slope(sL - 2, top, sep - sL, fy0 - top, 'Vertical', 2, true);
+	slope(sR + 3, fy0, sep - 5 - sR, 388 - fy0, 'Vertical', 4, true);
+	slope(tR, fy0, sR + 3 - tR, 388 - fy0, 'Horizontal', 2, false);
+	slope(tL - 2, tTop - 2, tR - tL + 2, 388 - tTop + 2, 'Vertical', 2, false);
+	// K and B in bumpers, and the cup between them
+	spell('K', 253, 300, 17, bumper);
+	spell('B', 335, 300, 17, bumper);
 	// the Alaska flag: the Big Dipper, and the North Star
-	const star = (u, v) => bumper(26 + u * 108, 58 + v * 108);
+	const star = (u, v) => bumper(280 + u * 108, 58 + v * 108);
 	[[0.02, 0.74], [0.16, 0.6], [0.31, 0.56], [0.46, 0.58], [0.5, 0.82], [0.72, 0.84], [0.74, 0.56]].forEach(([u, v]) => star(u, v));
 	star(0.9, 0.06);
-	cup(88, 334);
+	cup(311, 334);
 }
 
 // ---------------------------------------------------------------- 2 Alaska
@@ -174,60 +177,76 @@ hole(3);
 }
 
 // ---------------------------------------------------------------- 3 Skating
-// Half a lap of a speed skating oval, with a roller skate in the infield.
+// A 400 m speed skating oval, to scale (the ISU's standard track: curves with
+// an inner radius of 26 m, straights of 110.43 m, two lanes of 4 m, and a 4 m
+// warm-up lane inside them). Walls at the warm-up lane's inner edge and the
+// outer lane's outer edge; the lane lines painted. Skate it counterclockwise,
+// as skaters do: down the home straight, through the far curve, to the cup on
+// the back straight. Below the oval, a quad roller skate.
 hole(3);
 {
-	const cy = 214, x0 = 142, x1 = 258, R = 124, r = 70, N = 16, sq = 1.25;
-	const ring = (rad) => [[x0, cy - rad], [x1, cy - rad], ...arc(x1, cy, rad, rad, -Math.PI / 2, Math.PI / 2, N).slice(1), [x0, cy + rad], ...arc(x0, cy, rad, rad, Math.PI / 2, 1.5 * Math.PI, N).slice(1)];
-	const squash = (pts) => pts.map(([x, y]) => [x, cy + (y - cy) * sq]);
-	path(squash(ring(R)));
-	path(squash(ring(r)));
-	ball(x0 + 8, cy + (R + r) / 2 * sq);
-	cup(x0 + 8, cy - (R + r) / 2 * sq);
-	paint(x0 - 12, cy + r * sq + 3, 4, (R - r) * sq - 6);   // the start line
+	const k = 2.05, cx = 200, cy = 132, half = 110.43 / 2 * k;  // px per metre
+	const x0 = cx - half, x1 = cx + half;                        // the curves' centres
+	const ring = (m) => { const r = m * k; return [[x0, cy - r], [x1, cy - r], ...arc(x1, cy, r, r, -Math.PI / 2, Math.PI / 2, 24).slice(1), [x0, cy + r], ...arc(x0, cy, r, r, Math.PI / 2, 1.5 * Math.PI, 24).slice(1)]; };
+	path(ring(34));
+	path(ring(22));
+	// the lane lines, at 26 m (the inner lane's inner edge) and 30 m (between the lanes)
+	for (const m of [26, 30]) {
+		const r = m * k;
+		paint(x0, cy - r - 0.5, x1 - x0, 1);
+		paint(x0, cy + r - 0.5, x1 - x0, 1);
+		const n = Math.round(Math.PI * r / 2.5);
+		for (let i = 1; i < n; i++) {
+			const t = -Math.PI / 2 + Math.PI * i / n;
+			paint(x1 + r * Math.cos(t) - 0.5, cy + r * Math.sin(t) - 0.5, 1.5, 1.5);
+			paint(x0 - r * Math.cos(t) - 0.5, cy - r * Math.sin(t) - 0.5, 1.5, 1.5);
+		}
+	}
+	// the finish line, across both lanes at the end of the home straight
+	paint(x1 - 20, cy + 26 * k, 2, 8 * k);
+	ball(x1 - 70, cy + 28 * k);
+	cup(x1 - 40, cy - 28 * k);
 	// a quad roller skate, side on, toe to the right
-	const sk = [[150, 160], [150, 230], [254, 230], [262, 222], [258, 210], [234, 204], [214, 196], [204, 172], [204, 160], [150, 160]];
-	path(sk);
-	path([[150, 238], [258, 238]]);                         // the plate
-	for (const [lx, ly] of [[200, 172], [206, 184], [212, 194]]) path([[lx - 10, ly], [lx + 2, ly]]);  // laces
-	for (const wx of [166, 192, 218, 244]) bumper(wx, 252);  // the wheels
-	sand(266, 244, 10, 12);                                  // the toe stop
+	const sc = 1.15, S = ([x, y]) => [200 + (x - 206) * sc, 300 + (y - 211) * sc];
+	path([[150, 160], [150, 230], [254, 230], [262, 222], [258, 210], [234, 204], [214, 196], [204, 172], [204, 160], [150, 160]].map(S));
+	path([[150, 238], [258, 238]].map(S));                  // the plate
+	for (const [lx, ly] of [[200, 172], [206, 184], [212, 194]]) path([[lx - 10, ly], [lx + 2, ly]].map(S));  // laces
+	for (const wx of [172, 238]) bumper(...S([wx, 254]));    // the wheels, front and back
+	sand(...S([266, 244]), 12, 14);                            // the toe stop
 }
 
 // ---------------------------------------------------------------- 4 Righteous fights
 // Uphill against the slopes, between the O and the T of VOTE (bumpers), and
-// in through the slot of a ballot box, where the cup is.
+// in through the narrow slot of a ballot box; the cup is inside, in a corner.
 hole(3);
 slope(12, 290, 376, 60, 'Vertical', 2, true);
 slope(12, 112, 376, 34, 'Vertical', 3, true);
 spell('VOTE', 200 - spellWidth('VOTE', 20, 34) / 2, 156, 20, bumper, 34);
 {
-	// the box, against the top wall; its slot opens toward you, with lips to guide the ball in
-	const x0 = 140, x1 = 260, y1 = 100, s0 = 182, s1 = 218;
+	// the box, against the top wall; its slot opens toward you
+	const x0 = 140, x1 = 260, y1 = 100, s0 = 187, s1 = 213;
 	path([[x0, 10], [x0, y1], [s0, y1]]);
 	path([[s1, y1], [x1, y1], [x1, 10]]);
-	wall(s0 - 24, y1 + 20, s0, y1);
-	wall(s1 + 24, y1 + 20, s1, y1);
 	// a check mark on the ballot
 	path([[218, 50], [230, 66], [250, 30]]);
-	cup(200, 48);
+	cup(162, 32);
 }
 ball(200, 370);
 
 // ---------------------------------------------------------------- 5 Engineering & analytics
-// A bar chart in walls, going up and to the right, with data points (pool balls)
-// scattered along the trend, and the cup on top.
+// The Data for Progress mark: four bars side by side, as in its logo (each 45
+// wide, standing 96, 139, 125 and 175 tall, measured from the logo), in walls.
+// Up the side and over the bars to the cup, on top of the tallest.
 hole(3);
 {
-	const base = 372, bars = [[70, 70], [140, 124], [210, 178], [280, 232]];
-	path([[40, 30], [40, base], [388, base]]);
-	path([[34, 40], [40, 30], [46, 40]]);                  // arrowheads on the axes
-	path([[378, base - 6], [388, base], [378, base + 6]]);
-	for (const [x, h] of bars) path([[x, base], [x, base - h], [x + 44, base - h], [x + 44, base]]);
-	// the data: noisy, but trending up
-	[[60, 270], [104, 250], [128, 214], [176, 196], [196, 160], [244, 150], [262, 112], [318, 96], [338, 64]].forEach(([x, y], i) => poolball(x, y, i + 1));
-	ball(58, 356);
-	cup(354, 112);
+	const k = 1.7, w = 45 * k, base = 380, left = 200 - 2 * w;
+	const tops = [96, 139, 125, 175].map((h) => base - h * k);
+	const xs = [0, 1, 2, 3, 4].map((i) => left + i * w);
+	wall(xs[0], base, xs[4], base);
+	for (let i = 0; i <= 4; i++) wall(xs[i], base, xs[i], Math.min(tops[i - 1] ?? base, tops[i] ?? base));
+	tops.forEach((t, i) => wall(xs[i], t, xs[i + 1], t));
+	ball(28, 370);
+	cup(xs[3] + w / 2, tops[3] - 22);
 }
 
 // ---------------------------------------------------------------- 6 Scrabble
@@ -242,10 +261,11 @@ hole(3);
 	const DW = sym([[1, 1], [2, 2], [3, 3], [4, 4]]);
 	const TL = sym([[1, 5], [5, 5]]);
 	const DL = sym([[0, 3], [2, 6], [3, 7], [6, 6]]);
-	// the tiles: QUACKLE across the middle row, WAYBILLS down through its A
+	// the tiles: QUACKLE as the opening play, through the centre star with its Q
+	// on the double letter square (8D: D8 to J8), and WAYBILLS down through its A
 	const tiles = new Map();
-	[...'QUACKLE'].forEach((ch, i) => tiles.set(`7,${4 + i}`, ch));
-	[...'WAYBILLS'].forEach((ch, i) => tiles.set(`${6 + i},6`, ch));
+	[...'QUACKLE'].forEach((ch, i) => tiles.set(`7,${3 + i}`, ch));
+	[...'WAYBILLS'].forEach((ch, i) => tiles.set(`${6 + i},5`, ch));
 	const free = ([r, c]) => !tiles.has(`${r},${c}`);
 	for (const [r, c] of TW.filter(free)) sand(X(c), Y(r), 22, 22);
 	for (const [r, c] of DW.filter(free)) sand(X(c), Y(r), 14, 14);
