@@ -83,7 +83,7 @@ class Kolf {
 	act(opts) {
 		const a = new Action(opts);
 		if (opts.shortcut) {
-			a.shortcutText = opts.shortcut.replace('Ctrl', isMac ? '⌘' : 'Ctrl');
+			a.shortcutText = isMac && opts.macShortcut ? opts.macShortcut : opts.shortcut.replace('Ctrl', isMac ? '⌘' : 'Ctrl');
 		}
 		this.actions.push(a);
 		return a;
@@ -110,7 +110,7 @@ class Kolf {
 		this.editingAction = this.act({ text: '&Edit', icon: 'pencil', shortcut: 'Ctrl+E', checkable: true, onTrigger: () => g() && g().toggleEditMode() });
 		this.newHoleAction = this.act({ text: '&New', icon: 'document-new', shortcut: 'Ctrl+Shift+N', onTrigger: () => g() && g().addNewHole() });
 		this.clearHoleAction = this.act({ text: '&Clear', icon: 'locationbar_erase', shortcut: 'Ctrl+Delete', onTrigger: () => g() && g().clearHole() });
-		this.resetHoleAction = this.act({ text: '&Reset', shortcut: 'Ctrl+R', onTrigger: () => g() && g().resetHole() });
+		this.resetHoleAction = this.act({ text: '&Reset', shortcut: 'Ctrl+R', macShortcut: '⌃R', onTrigger: () => g() && g().resetHole() });
 		this.undoEditAction = this.act({ text: 'U&ndo Edit', icon: 'edit-undo', shortcut: 'Ctrl+Z', onTrigger: () => g() && g().undoEdit() });
 		this.redoEditAction = this.act({ text: 'Re&do Edit', icon: 'edit-redo', shortcut: 'Ctrl+Shift+Z', onTrigger: () => g() && g().redoEdit() });
 		this.undoEditAction.setEnabled(false);
@@ -291,8 +291,10 @@ class Kolf {
 		if (this.replayer && (e.key === 'Escape' || e.key === ' ')) { e.preventDefault(); this.stopReplay(); return; }
 		const t = e.target;
 		if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
-		const ctrl = e.ctrlKey || e.metaKey;
 		const k = e.key;
+		// ⌘R (and ⌘⇧R) reloads the page, as the browser means it to; Reset is Control+R on a Mac
+		if (e.metaKey && !e.ctrlKey && k.toLowerCase() === 'r') return;
+		const ctrl = e.ctrlKey || e.metaKey;
 		const sc = (ctrl ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey && (ctrl || e.altKey) ? 'Shift+' : '') + (k.length === 1 ? k.toUpperCase() : k.replace('Arrow', ''));
 		const map = {
 			'Ctrl+N': this.newAction, 'Ctrl+End': this.endAction, 'Ctrl+S': this.saveAction, 'Ctrl+O': this.loadGameAction, 'Ctrl+P': this.printAction, 'Ctrl+H': this.highScoreAction,
