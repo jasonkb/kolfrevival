@@ -167,26 +167,35 @@ hole(3);
 	const bank = { x: 384, y: 216 };
 	const ux = -0.692, uy = 0.722;
 	const along = (t) => [bank.x + ux * t, bank.y + uy * t];
-	// (each dot a little different, as if dabbed on by hand; every one but the B's
-	// top left kept a few pixels off the bank shot, so the raft has one dot to
-	// carry you over)
+	// the K in strokes of water, the B in dabs (each a little different, as if
+	// dabbed on by hand), close together, the B a little lower: the bank shot
+	// crosses the K's leg and one dab of the B, close together, and nothing else
+	// (any other dab of the B near the line is moved off it)
+	const KX = 238, KY = 254, BX = 290, BY = 278, P = 17;
+	const stroke = (x0, y0, x1, y1) => {
+		const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 5));
+		for (let k = 0; k <= n; k++) puddle(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, 13, 13);
+	};
+	stroke(KX, KY, KX, KY + 4 * P);
+	stroke(KX + 2 * P, KY, KX, KY + 2 * P);
+	stroke(KX, KY + 2 * P, KX + 2 * P, KY + 4 * P);
 	let seed = 7;
 	const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-	const [rcx, rcy] = along(80);
 	const dab = (x, y) => {
 		x += (rnd() - 0.5) * 5; y += (rnd() - 0.5) * 5;
 		const w = 12 + rnd() * 7, h = 12 + rnd() * 7, r = Math.max(w, h) / 2;
 		const d = (x - bank.x) * uy - (y - bank.y) * ux; // across the line
-		if (Math.hypot(x - rcx, y - rcy) > 12 && Math.abs(d) < r + 9) {
-			const k = (r + 9 - Math.abs(d)) * Math.sign(d);
+		const t = (x - bank.x) * ux + (y - bank.y) * uy; // along it
+		if (!(Math.abs(d) < r && t > 118 && t < 162) && Math.abs(d) < r + 6) {
+			const k = (r + 6 - Math.abs(d)) * Math.sign(d);
 			x += uy * k; y -= ux * k;
 		}
 		puddle(x, y, w, h);
 	};
-	spell('K', 248, 272, 17, dab);
-	spell('B', 330, 272, 17, dab);
-	// the raft sails back and forth along the bank shot, over that dot
-	const RAFT = 24, [r0x, r0y] = along(35), [r1x, r1y] = along(125);
+	spell('B', BX, BY, P, dab);
+	// the raft sails back and forth along the bank shot, over the K's leg and the
+	// B's dab
+	const RAFT = 52, [r0x, r0y] = along(112), [r1x, r1y] = along(160);
 	floater(r0x - RAFT / 2, r0y - RAFT / 2, r1x - RAFT / 2, r1y - RAFT / 2, RAFT, RAFT, 2);
 	// the Alaska flag: the Big Dipper and the North Star, gold (in sand), where
 	// they are on the flag (its 1416 x 1000 field, in Wikimedia's drawing)

@@ -65,9 +65,10 @@ cascade past a shuttlecock to a funnel and on into a channel shaped like a J, wh
 fill to make the J; at its tip a black hole fires balls back up over the shuttlecock's
 feathers for a while before the J settles. Your ball rolls on down and comes to rest as the
 third star of the Big Dipper's handle, the Dipper and North Star placed as on the Alaska flag
-in gold sand; the K and B are dabs of water, and a raft sails back and forth along the bank
-shot off the right wall, across the one dot in its way, to a kicker that turns it into the
-tunnel under the J and on to the cup: a hole in one, if you time it with the raft. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
+in gold sand; the K is drawn in water and the B in dabs of it, and a big raft sails back and
+forth along the bank shot off the right wall, over the bits of both letters in its way, to a
+kicker that turns it into the tunnel under the J and on to the cup: a hole in one, if you time
+it with the raft. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
 of the Aleutians included, the Brooks Range and the Alaska Range as ridges: tee off at
 Dutch Harbor, then take the Alaska Marine Highway ferry across the North Pacific or fly
 Alaska Airlines through a black hole past Kodiak, to the State Capitol, which glides back
