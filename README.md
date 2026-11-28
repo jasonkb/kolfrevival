@@ -66,18 +66,20 @@ fill to make the J; at its tip a black hole fires balls back up over the shuttle
 feathers for a while before the J settles. Your ball comes to rest as the end star of the
 Big Dipper's handle, the Dipper and North Star placed as on the Alaska flag in gold sand;
 the K and B are dabs of water with a raft gliding across them along the bank shot, and
-the cup is through a tunnel under the J. Then Alaska, the coast and all 81 islands from
+the cup is through a tunnel under the J, where a kicker at the foot of your side turns a
+well-aimed putt for a hole in one. Then Alaska, the coast and all 81 islands from
 the Census Bureau's map, every one of the Aleutians included (tee off at Dutch Harbor, putt
 into a model of the State Capitol in Juneau); a 400 m speed skating oval to the ISU's
-dimensions laid corner to corner, sand blocks marking its curves and a windmill on each
-straight to time your putt through, with an inline speed skate and a long-track clap skate;
-VOTE in bumpers, with the cup in a ballot box in the corner and a mail truck carrying a
-black hole drop box that delivers you to it; the Data for Progress logo's four bars over
-DFP, with MIT's bars, Google's G in four colors and Airbnb's Bélo; a Scrabble board with
+dimensions laid corner to corner, rows of sand blocks marking its curves, with an inline speed skate and a long-track clap skate;
+VOTE as an Election Day pinball table: bumpers in the middle, an orbit lane round the
+top with the ballot box hanging under it, a skill shot up the plunger lane, and a voting
+booth whose black hole sends you round the orbit; the Data for Progress logo's four bars over
+DFP, with MIT's bars, Google's G in four colors (with a black hole at its heart: I'm Feeling Lucky) and
+Airbnb's Bélo; a Scrabble board with
 its premium squares in their real places (sand for word premiums, water for letter
 premiums), QUACKLE played as an opening move (through the star, its Q on a double letter)
-and WAYBILLS crossing it, a few tiles askew, and the cup on the triple word square at the
-top; and a badminton court with no border but its own walls, the windmill's arm sweeping
+and WAYBILLS crossing it, a few tiles askew, the cup on the triple word square at the
+top and a double word square that plays a bingo, a black hole that rolls you toward it; and a badminton court with no border but its own walls, the windmill's arm sweeping
 the net, a black hole to serve through, the shuttlecock in the way and a racket tilted on
 each side. `personal/course.mjs`
 (which `npm run build` runs, and which refuses any sign with text) writes it to

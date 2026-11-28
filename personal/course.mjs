@@ -162,10 +162,10 @@ hole(3);
 	let seed = 7;
 	const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 	const dab = (x, y) => puddle(x + (rnd() - 0.5) * 5, y + (rnd() - 0.5) * 5, 12 + rnd() * 7, 12 + rnd() * 7);
-	spell('K', 252, 272, 17, dab);
-	spell('B', 320, 272, 17, dab);
+	spell('K', 256, 272, 17, dab);
+	spell('B', 324, 272, 17, dab);
 	// (the raft runs along the bank shot off the right wall, over the K, to the tunnel)
-	floater(362, 190, 194, 352, 22, 18, 1);
+	floater(362, 190, 194, 352, 22, 18, 2);
 	// the Alaska flag: the Big Dipper and the North Star, gold (in sand), where
 	// they are on the flag (its 1416 x 1000 field, in Wikimedia's drawing)
 	const at = ([fx, fy]) => [236 + (fx - 229) * 0.14, 81 + (fy - 187) * 0.14];
@@ -173,7 +173,11 @@ hole(3);
 	// (the end of the handle is your ball, once it comes to rest after the break)
 	[[396, 461], [479, 550], [563, 643], [552, 774], [740, 836], [813, 732]].forEach((p) => flag(p, 11));
 	flag([1158, 187], 18);
-	cup(56, 374);
+	// a kicker at the foot of your side: a ball coming straight down is turned
+	// left, into the tunnel and along it to the cup. Putt straight down from the
+	// Dipper's handle, just hard enough, for a hole in one
+	wall(222, 388, 251, 359);
+	cup(58, 363);
 }
 
 // ---------------------------------------------------------------- 2 Alaska
@@ -223,16 +227,13 @@ hole(3);
 // warm-up lane inside them), laid corner to corner across the field, as big as
 // it fits. Walls at the warm-up lane's inner edge and the outer lane's outer
 // edge. Round the curves, the inner edge and the line between the lanes are
-// marked as on a real oval, by rows of little blocks (sand); along the straights
-// the lane lines are painted. Across each straight stands a windmill: its two
-// ends close off the warm-up lane and the outer lane, so the way through is in
-// the inner lane, timed past its sweeping guard. Skate it counterclockwise, as skaters
-// do: tee off on the home straight, through the first windmill, across the
-// finish line and round the far curve, then up the back straight, through the
-// second windmill, to the cup. In the corners, the two kinds of skate: an inline
+// marked as on a real oval, by rows of little blocks (sand), close together;
+// along the straights the lane lines are painted. Skate it counterclockwise, as
+// skaters do: tee off on the home straight, across the finish line and round the
+// far curve, banking off its outer edge, then up the back straight to the cup. In the corners, the two kinds of skate: an inline
 // speed skate on three big wheels, and a long-track clap skate, its blade hinged
 // at the toe and the heel lifted off it.
-hole(4);
+hole(3);
 {
 	const L = 110.43, k = 2.5, C = 199.5, r2 = Math.SQRT1_2;
 	// (s, d) in metres: s along the oval (towards the bottom right), d out from
@@ -261,29 +262,18 @@ hole(4);
 		}
 	}
 	// round the curves, the inner edge (26 m) and the line between the lanes
-	// (30 m) marked with blocks, every 10 m or so, the rows staggered (each block
-	// a dab of sand: a ball rolling over one loses a little speed, and closer
-	// together they'd stop it dead in the curve)
-	for (const [m, off] of [[26, 0], [30, 0.5]]) {
-		const nb = Math.round(Math.PI * m / 10);
+	// (30 m) marked with blocks, as on a real oval: every 2 m on the inner edge,
+	// every 4 m on the line between the lanes (each a small dab of sand: a ball
+	// whose centre crosses one loses a little speed)
+	for (const [m, every, off] of [[26, 2, 0], [30, 4, 0.5]]) {
+		const nb = Math.round(Math.PI * m / every);
 		for (let i = 0; i <= nb; i++) {
 			const t = Math.PI * (i + off) / nb;
 			if (t > Math.PI) continue;
-			sand(...P(L / 2 + m * Math.sin(t), m * Math.cos(t)), 3, 3);
-			sand(...P(-L / 2 - m * Math.sin(t), -m * Math.cos(t)), 3, 3);
+			sand(...P(L / 2 + m * Math.sin(t), m * Math.cos(t)), 2, 2);
+			sand(...P(-L / 2 - m * Math.sin(t), -m * Math.cos(t)), 2, 2);
 		}
 	}
-	// a windmill across a straight: its bottom edge runs level from wall to wall,
-	// its ends close off the warm-up lane and the outer lane, and the gap between
-	// them, the inner lane, is swept by its guard: time the putt
-	const gate = (s, side, speed) => {
-		const c = s - side * 28;                        // a level line: s - d = c
-		const [xa, y] = P(c + side * 22, side * 22), [xb] = P(c + side * 34, side * 34);
-		const w = 52, x = Math.round((xa + xb) / 2 - w / 2);    // its ends reach just past the walls
-		windmill(x, Math.round(y) - 6, w, 6, speed, { t: false, b: false, l: false, r: false });
-	};
-	gate(-14, -1, 3);         // on the home straight
-	gate(6, 1, 4);            // on the back straight
 	// the finish line, across the track near the end of the home straight
 	for (let d = -34; d <= -22.01; d += 0.65) paint(...P(44, d).map((v) => v - 1), 2, 2);
 	// and behind the tee, across the start of the home straight, a wall: skaters
@@ -332,35 +322,64 @@ hole(4);
 }
 
 // ---------------------------------------------------------------- 4 Righteous fights
-// Vote by mail. The ballot box is in the top left corner: in through the slot in
-// its floor, and the cup is in its far corner. Between you and it, VOTE, in
-// bumpers, uphill: chaos. But a mail truck drives back and forth across the
-// course just above you, its back door open toward you and a mail slot (a black
-// hole) inside: time a putt in through its door, and your ballot comes out
-// under the ballot box, up through the slot, and in. Or walk it in: up the
-// alley on the left, through the slot yourself.
+// Election Day, as a pinball table. The ballot box hangs under the orbit lane
+// across the top, its slot in the lane's floor and the cup inside; the lane
+// tilts down toward its floor, and arches carry it round both top corners,
+// up the plunger lane on the right and down a return lane on the left.
+// - The skill shot: putt right along the bottom, round the corner, up the
+//   plunger lane and round the arch. How fast you come round decides where you
+//   drop onto the floor: just right, into the slot, and it's a hole in one. Too
+//   hard and you sail past it, round the far arch and back down; too soft and
+//   you drop short, maybe through a gap into VOTE.
+// - The voting booth, bottom left: a curtain slides back and forth across its
+//   door. Get in while it's open and your ballot (a black hole) goes round the
+//   orbit by itself, to the lane's floor by the slot (or, now and then, in).
+// - Or up the middle into VOTE, in bumpers: chaos, but a lucky bounce up
+//   through a gap in the lane's floor can still find its way to the slot.
 hole(3);
-slope(60, 290, 312, 60, 'Vertical', 2, true);
-slope(60, 128, 312, 22, 'Vertical', 3, true);
-spell('VOTE', 82, 156, 18, bumper, 28);
 {
-	// the box, in the corner; its slot opens downward
-	const x1 = 128, y1 = 100, s0 = 28, s1 = 58;
-	path([[11, y1], [s0, y1]]);
-	path([[s1, y1], [x1, y1], [x1, 10]]);
-	// a check mark on the ballot (off the line from the slot to the cup)
-	path([[86, 76], [96, 88], [116, 60]]);
-	cup(108, 28);
-	// the mail truck: a floater with walls on three sides, its back door (the
-	// bottom side) open toward the tee, and the mail slot inside, riding with it
-	const tw = 30, th = 34, ty = 244, tx0 = 16, tx1 = 344;
-	floater(tx0, ty, tx1, ty, tw, th, 2, { t: true, b: false, l: true, r: true });
-	// (it starts at its right end: the slot goes there too, and rides along.
-	// The ballot comes out under the ballot box heading up through its slot (Kolf
-	// measures exitDeg counterclockwise from the right, with y up: 70 is up and a
-	// little right), lands in the box, and, only off a firm putt that still drops
-	// into the mail slot, rolls on into the cup)
-	blackhole(tx1 + tw / 2, ty + 13, 36, 116, 70, 1, 3.5);
+	const L = 352;                          // the plunger lane's inside wall
+	const fy = 58;                          // the orbit lane's floor
+	const R = 46;                           // the arches' radius
+	// the ballot box, under the lane, its slot in the lane's floor
+	const b0 = 52, b1 = 150, by = 146, s0 = 82, s1 = 112;
+	path([[s0, fy], [b0, fy], [b0, by], [b1, by], [b1, fy], [s1, fy]]);
+	// a check mark on the ballot
+	path([[60, 116], [68, 126], [82, 108]]);
+	const cx = (b0 + b1) / 2, cy = (fy + by) / 2;
+	cup(cx, cy);
+	// (a dip in the box's floor: an Elliptic slope is a circle, and reversed
+	// it's a dip, not a mound)
+	slope(cx - 44, cy - 44, 88, 88, 'Elliptic', 3, true);
+	// the lane's floor, on to the right, with two gaps down into VOTE
+	// (out toward the arch, past where a ballot from the booth lands)
+	path([[b1, fy], [292, fy]]);
+	path([[306, fy], [322, fy]]);
+	path([[336, fy], [L, fy]]);
+	// the lane tilts toward its floor
+	slope(b0 - 4, 12, L - b0 + 4, fy - 13, 'Vertical', 3, true);
+	// the arches, top right and top left
+	path(arc(389 - R, fy, R, fy - 11, 0, -Math.PI / 2, 10));
+	path(arc(11 + R, fy, R, fy - 11, -Math.PI / 2, -Math.PI, 10));
+	// the plunger lane up the right; the return lane down the left
+	path([[L, fy], [L, 318]]);
+	path([[b0, by], [b0, 200]]);
+	// (the return lane, and the corner above it, steeply downhill, so a ball
+	// that sails past the slot comes back down into play)
+	slope(12, 12, b0 - 13, 200 - 12, 'Vertical', 5, true);
+	// the corner at the bottom right, curving a ball rolling right along the
+	// bottom up into the plunger lane
+	path(arc(389 - 49, 340, 49, 49, Math.PI / 2, 0, 10));
+	// VOTE, in bumpers
+	const w = spellWidth('VOTE', 16, 20);
+	spell('VOTE', (L + b0) / 2 - w / 2 + 6, 172, 16, bumper, 20);
+	// the voting booth, its door facing you, a curtain sliding across it
+	const k0 = 20, k1 = 84, t0 = 268, t1 = 336;
+	path([[k1, t0 + 18], [k1, t0], [k0, t0], [k0, t1], [k1, t1], [k1, t1 - 18]]);
+	// (open at the top of its travel, drawn across the door at the bottom)
+	floater(k1 + 2, t0 - 25, k1 + 2, t0 + 15, 6, 40, 1, { t: true, b: true, l: true, r: true });
+	// the ballot: out at the foot of the plunger lane, heading up it
+	blackhole((k0 + k1) / 2, (t0 + t1) / 2, 370, 300, 90, 3.5, 3.95);
 }
 ball(200, 370);
 
@@ -370,7 +389,9 @@ ball(200, 370);
 // with DFP beneath, and the cup above the tallest, on a crown: a gentle mound that
 // takes touch to stop a ball on. Between you and it: MIT's logo (its seven
 // bars, from MIT's own drawing; the i's gray bar painted, with its walls up), Airbnb's Bélo in walls (traced from its drawing), and Google's G in its four colours
-// (red bumpers, yellow sand, green mounds, blue water).
+// (red bumpers, yellow sand, green mounds, blue water). Putt from the tee through
+// the gap at the top of the G, into the black hole at its centre, and you're
+// feeling lucky: it sends you out toward the cup, as fast as you went in.
 hole(3);
 {
 	const rect = (x0, y0, x1, y1) => path([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]);
@@ -407,11 +428,13 @@ hole(3);
 	// Google's G
 	{
 		const cx = 95, cy = 270, R = 50, P = (deg) => [cx + R * Math.cos(deg * Math.PI / 180), cy - R * Math.sin(deg * Math.PI / 180)];
-		for (const d of [52, 92, 132]) bumper(...P(d)); // red
+		for (const d of [52, 84, 132]) bumper(...P(d)); // red (a ball's width apart over the tee's line to the centre)
 		for (const d of [160, 177, 194]) sand(...P(d), 15, 15); // yellow
 		for (const d of [214, 232, 250, 268, 286, 304]) { const [x, y] = P(d); slope(x - 8, y - 8, 16, 16, 'Elliptic', 6, false); } // green
 		for (const d of [322, 340, 358]) puddle(...P(d), 15, 15); // blue
 		puddle(cx + R / 2 + 4, cy, R - 6, 13); // its bar
+		// I'm Feeling Lucky: a black hole at its centre, out toward the cup on its crown
+		blackhole(cx, cy, xs[3] + w / 2 - 66, tops[3] - 20, 0, 0, 8);
 	}
 	// Airbnb's Bélo, exactly: the outline of its shape in Airbnb's logo (Wikimedia
 	// Commons, Airbnb_Logo_Bélo.svg: a 93 x 100 drawing), its curves flattened to
@@ -430,6 +453,9 @@ hole(3);
 // letter premiums (big for triple), sand for the word premiums (big for
 // triple), a bumper for the star; QUACKLE and WAYBILLS crossing in tiles, a
 // few of them set down a little askew. The cup is on the top's triple word score.
+// One double word square near the tee is a black hole: play it with the right
+// touch and your ball comes up on the top left double word square, rolling for the
+// triple word cup: a bingo, in one.
 hole(3);
 {
 	const cell = 380 / 15, X = (c) => 10 + (c + 0.5) * cell, Y = (r) => 10 + (r + 0.5) * cell;
@@ -448,13 +474,19 @@ hole(3);
 	// the gaps between them stay far too narrow for a ball)
 	const askew = new Map([['7,3', -6], ['7,6', 3], ['7,9', 8], ['7,5', -2], ['6,5', 6], ['8,5', -3], ['10,5', 4], ['13,5', -8]]);
 	const cupAt = [0, 7];
-	const free = ([r, c]) => !tiles.has(`${r},${c}`) && !(r === cupAt[0] && c === cupAt[1]);
+	const bh = [10, 4], out = [1, 1];
+	const free = ([r, c]) => !tiles.has(`${r},${c}`) && !(r === cupAt[0] && c === cupAt[1]) && !(r === bh[0] && c === bh[1]) && !(r === out[0] && c === out[1]);
 	for (const [r, c] of TW.filter(free)) sand(X(c), Y(r), 22, 22);
 	for (const [r, c] of DW.filter(free)) sand(X(c), Y(r), 14, 14);
 	for (const [r, c] of TL.filter(free)) puddle(X(c), Y(r), 20, 20);
 	for (const [r, c] of DL.filter(free)) puddle(X(c), Y(r), 12, 12);
 	if (free([7, 7])) bumper(X(7), Y(7));
 	for (const [rc, ch] of tiles) { const [r, c] = rc.split(',').map(Number); tile(X(c), Y(r), cell - 3, ch, askew.get(rc) || 0); }
+	// (the black hole sends the ball out at the speed it went in, scaled: drop it in
+	// gently and it comes out just right for the cup, 150 px away; too hard and it
+	// rolls past)
+	const toCup = Math.round(Math.atan2(Y(out[0]) - Y(cupAt[0]), X(cupAt[1]) - X(out[1])) * 180 / Math.PI);
+	blackhole(X(bh[1]), Y(bh[0]), X(out[1]), Y(out[0]), toCup, 0, 18);
 	ball(X(3), Y(13));
 	cup(X(cupAt[1]), Y(cupAt[0]));
 }
@@ -495,8 +527,6 @@ hole(3, 10, { border: false });
 	// service court, heading down into it and a little right (Kolf's exitDeg:
 	// counter-clockwise, y up, so 290 is down and a little right)
 	blackhole(230, net + 62, 150, 70, 290, 1, 3.2);
-	// the water behind the cup
-	puddle(268, 80, 20, 26);
 	// a shuttlecock right in the way, past the net: its cork toward the tee (a
 	// ring of walls, filled with sand for the cork's colour), its feathers flaring
 	// toward the cup; go round it, or off a wall
