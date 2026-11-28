@@ -33,6 +33,8 @@ const sand = (cx, cy, w, h) => add('sand', cx, cy, { changeEnabled: 'false', cha
 const slope = (x, y, w, h, gradient, grade, reversed = false) => add('slope', x, y, { grade, gradient, width: w, height: h, reversed: String(reversed), stuckOnGround: 'false' });
 const bumper = (cx, cy) => add('bumper', cx, cy, { dummykey: 'true' });
 const windmill = (x, y, w, h, speed, o) => add('windmill', x, y, { width: w, height: h, speed, bottom: 'true', ...walls(o) });
+// a bridge (by its top left), standing still: a ball on it is over water but dry
+const bridge = (x, y, w, h, o = { t: false, b: false, l: false, r: false }) => add('bridge', x, y, { width: Math.round(w), height: Math.round(h), ...walls(o) });
 const poolball = (cx, cy, n = 1) => add('poolball', cx, cy, { number: n });
 // a black hole (by its centre): a ball that drops in comes out at the exit, heading exitDeg (Kolf's angles: counter-clockwise, 0 = right, 90 = up, 270 = down)
 const blackhole = (cx, cy, ex, ey, exitDeg, minspeed, maxspeed) => add('blackhole', cx, cy, { exit: `${Math.round(ex)},${Math.round(ey)}`, exitDeg, minspeed, maxspeed });
@@ -97,13 +99,14 @@ hole(3);
 {
 	const gapY = 34, sep = 217;
 	// the chute, and the wall with a gap in it
-	slope(237, 16, 150, 36, 'Horizontal', 8, false);
+	// (every slope here runs right up to the walls around it)
+	slope(237, 10, 390 - 237, 46, 'Horizontal', 8, false);
 	// (where your ball stops after the break, steeply downhill, so it rolls out of
 	// line with the gap: a pool ball bouncing back can't knock it onto the chute,
 	// which would send it back through the gap after them. It rolls on down, past
 	// the end of the Big Dipper's handle, off a little cushion and right, to rest
 	// on the Dipper as the third star of its handle: see the flag, below)
-	slope(221, 12, 16, 44, 'Vertical', 5, true);
+	slope(sep, 10, 237 - sep, 46, 'Vertical', 5, true);
 	wall(222, 126, 236, 138);
 	ball(373, gapY);
 	wall(sep, 10, sep, gapY - 6);
@@ -117,19 +120,26 @@ hole(3);
 	// the cascade: downhill all the way to the bottom
 	// (flat just where the rack sits, so it waits to be hit; everywhere else steep
 	// enough, grade 5, that no ball can come to rest on the way down)
-	slope(11, 58, sep - 13, 250 - 22 - 58, 'Vertical', 5, true);
-	slope(11, 12, sep - 44 - 11, 46, 'Vertical', 5, true);
+	// (the cascade in strips, each from the top wall down to the funnel's walls, and on down
+	// through the funnel's neck to the J)
+	const funnel = (x) => x <= 169 ? 120 + (x - 11) * 112 / 158 : x <= 174 ? 232 + (x - 169) * 18 / 5 : x <= 185 ? 250 : 210 + (sep - x) * 22 / 32;
+	for (let x = 10; x < sep; x += 2) {
+		const bot = Math.ceil(Math.max(...[0, 0.5, 1, 1.5, 2].map((d) => funnel(Math.min(x + d, sep)))));
+		slope(x, 10, 2, bot - 10, 'Vertical', 5, true);
+	}
 	// (where the rack sits it tilts gently away from the gap: too gently to start a
 	// resting ball, but anything the break sets moving keeps going. A slope that
 	// gentle would also hold a ball the break barely nudged, so around the rack,
-	// right up to the balls, strips of the steep slope are laid over it: a ball
-	// feels the smallest slope under it)
-	slope(sep - 44, 12, 42, 46, 'Horizontal', 4, false);
-	for (let x = sep - 44; x < sep - 2; x += 2) {
+	// right up to the balls, strips of the steep slope are laid over it, all of
+	// them smaller than the cascade's strips: a ball feels the smallest slope under it)
+	for (let x = sep - 44; x < sep; x += 2) {
 		const over = rack.filter(([cx]) => cx - 3.5 < x + 2 && cx + 3.5 > x);
 		const top = over.length ? Math.floor(Math.min(...over.map(([, cy]) => cy - 3.5)) - 0.5) : 62;
 		const bot = over.length ? Math.ceil(Math.max(...over.map(([, cy]) => cy + 3.5)) + 0.5) : 62;
-		if (top > 12) slope(x, 12, 2, top - 12, 'Vertical', 5, true);
+		if (top > 10) slope(x, 10, 2, top - 10, 'Vertical', 5, true);
+		// (the gentle slope, under the steep strips: each piece of it a little bigger
+		// than any of them, so they win, and smaller than the cascade's strips)
+		slope(x, 10, x + 3 <= sep ? 3 : 2, 48, 'Horizontal', 4, false);
 		if (bot < 62) slope(x, bot, 2, 62 - bot, 'Vertical', 5, true);
 	}
 	// a shuttlecock: the feathers a V of walls, the cork a bumper
@@ -152,7 +162,6 @@ hole(3);
 	// slopes, grade 2, along the J toward its hook: balls slide down the stem, left
 	// along the foot, up into the hook, and stack. Any steeper and a full J keeps
 	// jostling: at grade 2 it comes to rest)
-	slope(140, top - 22, sep - 2 - 140, 22, 'Vertical', 5, true);
 	slope(sL - 1, top, sR - sL + 2, fy0 - top, 'Vertical', 2, true);
 	slope(tR, fy0, sR + 1 - tR, fy1 - fy0, 'Horizontal', 2, false);
 	slope(tL - 1, tMid, tR - tL + 2, fy1 - tMid, 'Vertical', 2, false);
@@ -195,7 +204,7 @@ hole(3);
 	spell('B', BX, BY, P, dab);
 	// the raft sails back and forth along the bank shot, over the K's leg and the
 	// B's dab
-	const RAFT = 52, [r0x, r0y] = along(112), [r1x, r1y] = along(160);
+	const RAFT = 52, [r0x, r0y] = along(100), [r1x, r1y] = along(160);
 	floater(r0x - RAFT / 2, r0y - RAFT / 2, r1x - RAFT / 2, r1y - RAFT / 2, RAFT, RAFT, 2);
 	// the Alaska flag: the Big Dipper and the North Star, gold (in sand), where
 	// they are on the flag (its 1416 x 1000 field, in Wikimedia's drawing)
@@ -219,8 +228,10 @@ hole(3);
 // Capitol, and the Capitol won't sit still: Alaskans have voted more than once
 // to move the capital from Juneau, so it floats back and forth along the Gulf
 // between Juneau and Anchorage, its front door to the south. Putt in through
-// the door as it goes by.
-hole(3);
+// the door as it goes by. All round Alaska is the sea, right out past the edges
+// (no border walls): from the tee a boardwalk runs down to the ferry terminal,
+// and from the ferry's landing another runs up to Juneau.
+hole(3, 10, { border: false });
 {
 	const { polygons } = JSON.parse(fs.readFileSync(new URL('./alaska.json', import.meta.url), 'utf8'));
 	const raw = (lon, lat) => [lon * Math.cos(58 * Math.PI / 180), -lat];
@@ -238,6 +249,9 @@ hole(3);
 		const ring = [...pts, pts[0]].filter((q, i, arr) => i === 0 || Math.round(q[0]) !== Math.round(arr[i - 1][0]) || Math.round(q[1]) !== Math.round(arr[i - 1][1]));
 		path(ring);
 	}
+	// Juneau: a stretch of the mainland's shore below the Panhandle, where the
+	// Capitol glides along the waterfront
+	const JUNEAU = { x0: 236, y0: 222, x1: 400, y1: 300 };
 	// the mountains, as mounds along their ridgelines (lon, lat, size)
 	const mound = ([lon, lat, w, h]) => { const [x, y] = P(lon, lat); slope(x - w / 2, y - h / 2, w, h, 'Elliptic', 4, false); };
 	// the Brooks Range, across the north from the De Longs to the border
@@ -245,8 +259,10 @@ hole(3);
 	// the Alaska Range, its arc from Lake Clark round past Denali to the border
 	[[-153.8, 61.0], [-153.2, 61.6], [-152.5, 62.2], [-151.8, 62.7], [-149.9, 63.25], [-148.6, 63.4], [-147.3, 63.45], [-146.0, 63.3], [-144.7, 63.0], [-143.4, 62.7], [-142.2, 62.4]].forEach(([lon, lat]) => mound([lon, lat, 14, 10]));
 	mound([-151.0, 63.07, 24, 18]); // Denali
-	// Dutch Harbor, on Unalaska: tee off just south of it, on the Pacific side
-	ball(...P(-166.55, 53.15));
+	// Dutch Harbor, on Unalaska: tee off just south of it, on the Pacific side,
+	// at the head of the boardwalk
+	const [dhx, dhy] = P(-166.55, 53.15);
+	ball(dhx + 9, dhy);
 	// the Alaska State Capitol, in brown floaters moving together: the building
 	// (walls on three sides, the front open), the front wall either side of the
 	// door, the portico's four marble columns and the front steps; the cup inside
@@ -261,26 +277,76 @@ hole(3);
 	// overlap: a ball on one deck goes through every other floater's walls)
 	for (let i = 0; i < 3; i++) piece(bw / 2 - 8 - i * 2, bh + 15 + i * 3, 16 + i * 4, 2, { t: false, b: false, l: false, r: false });
 	cup(CAP.bx + bw / 2, CAP.y + 13);
-	// Juneau's seawall, just behind the Capitol's path: a putt or a landing that
-	// misses the door comes back to the shore instead of out into the Gulf
-	wall(296, CAP.y - 5, 389, CAP.y - 5);
-	// the North Pacific, between Dutch Harbor and the Capitol's front steps
-	// (kept well clear of the ferry terminal: a ball putted at the dock that runs
-	// on past it stays on dry land)
-	puddle(262, 300, 82, 100);
-	puddle(264, 358, 82, 60);
-	puddle(282, 330, 40, 90);
-	// the Alaska Marine Highway: a ferry across it, from a dock south of Dutch
-	// Harbor to the Gulf shore below the Capitol (it picks up a ball waiting on the dock)
-	// (a pier at the dock: the ferry comes in under a ball waiting against it)
+	// the boardwalk from Dutch Harbor down to the ferry terminal, railed round
+	// sides, and the terminal's deck, railed but for the boardwalk's end (a ball
+	// riding the ferry goes through the rail: on a ferry, only its own walls
+	// count). The deck's west rail is the pier: the ferry comes in under a ball
+	// waiting against it. And from where the ferry comes in at Juneau, a boardwalk
+	// up to the shore, railed both sides. (Before the ferry: of things at the same
+	// height, the one made later is drawn over the others)
+	bridge(150, 234, 18, 312 - 234, { t: true, b: false, l: true, r: true });
+	bridge(150, 312, 50, 46, { t: false, b: true, l: true, r: true });
+	bridge(168, 311, 200 - 168, 1, { t: true, b: true, l: true, r: true }); // (the deck's rail beside the boardwalk)
+	bridge(340, JUNEAU.y1 - 4, 48, 324 + 6 - (JUNEAU.y1 - 4), { t: false, b: false, l: true, r: true });
+	// the Alaska Marine Highway: a ferry across the Gulf, from the terminal to
+	// Juneau (it picks up a ball waiting at the terminal)
 	floater(145, 324, 356, 324, 26, 18, 2);
-	wall(150, 322, 150, 344);
-	// (and a curved quay round the south of the dock, just clear of the ferry's
-	// lane, so a putt at the dock that runs past it comes back to it)
-	path(arc(167, 333, 22, 22, 0.2 * Math.PI, 0.8 * Math.PI, 8));
-	// (a round hollow at the dock, against the pier, to settle a ball where the
-	// ferry boards it; stuck to the ground, so the ferry doesn't sail off with it)
+	// (a round hollow in the terminal's deck, to settle a ball where the ferry
+	// boards it; stuck to the ground, so the ferry doesn't sail off with it)
 	add('slope', 151, 317, { grade: 5, gradient: 'Elliptic', width: 32, height: 32, reversed: 'true', stuckOnGround: 'true' });
+	// the sea: everywhere that isn't Alaska or Juneau, in round pools of water as
+	// big as fit, each reaching to within a pixel or two of the shore (the last of
+	// it under the coastline's walls)
+	{
+		const O = 16, N = 400 + 2 * O, land = new Uint8Array(N * N);
+		for (const poly of polygons) {
+			const pts = poly.map(([lon, lat]) => P(lon, lat).map((v) => v + O));
+			for (let y = 0; y < N; y++) {
+				const yc = y + 0.5, xs = [];
+				for (let i = 0; i < pts.length; i++) {
+					const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+					if ((ay <= yc) !== (by <= yc)) xs.push(ax + (yc - ay) * (bx - ax) / (by - ay));
+				}
+				xs.sort((a, b) => a - b);
+				for (let j = 0; j + 1 < xs.length; j += 2) for (let x = Math.max(0, Math.ceil(xs[j] - 0.5)); x < Math.min(N, xs[j + 1] - 0.5); x++) land[y * N + x] ^= 1;
+			}
+		}
+		// (Juneau's corners rounded, toward the sea)
+		const RJ = 18;
+		for (let y = JUNEAU.y0; y < JUNEAU.y1; y++) for (let x = JUNEAU.x0; x < JUNEAU.x1; x++) {
+			const cx = Math.max(JUNEAU.x0 + RJ, x + 0.5), cy = Math.min(Math.max(JUNEAU.y0 + RJ, y + 0.5), JUNEAU.y1 - RJ);
+			if (x + 0.5 >= JUNEAU.x0 + RJ || (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= RJ * RJ) land[(y + O) * N + x + O] = 1;
+		}
+		// how far each pixel is from land (the nearest land pixel, found in two passes)
+		const sx = new Int32Array(N * N).fill(-1e5), sy = new Int32Array(N * N).fill(-1e5);
+		for (let i = 0; i < N * N; i++) if (land[i]) { sx[i] = i % N; sy[i] = (i / N) | 0; }
+		const d2 = (i, x, y) => (sx[i] - x) ** 2 + (sy[i] - y) ** 2;
+		const relax = (x, y, nx, ny) => {
+			if (nx < 0 || ny < 0 || nx >= N || ny >= N) return;
+			const i = y * N + x, j = ny * N + nx;
+			if (sx[j] > -1e4 && d2(j, x, y) < d2(i, x, y)) { sx[i] = sx[j]; sy[i] = sy[j]; }
+		};
+		for (let y = 0; y < N; y++) {
+			for (let x = 0; x < N; x++) { relax(x, y, x - 1, y); relax(x, y, x, y - 1); relax(x, y, x - 1, y - 1); relax(x, y, x + 1, y - 1); }
+			for (let x = N - 1; x >= 0; x--) relax(x, y, x + 1, y);
+		}
+		for (let y = N - 1; y >= 0; y--) {
+			for (let x = N - 1; x >= 0; x--) { relax(x, y, x + 1, y); relax(x, y, x, y + 1); relax(x, y, x + 1, y + 1); relax(x, y, x - 1, y + 1); }
+			for (let x = 0; x < N; x++) relax(x, y, x - 1, y);
+		}
+		const dist = (i) => Math.sqrt(d2(i, i % N, (i / N) | 0));
+		// the biggest pool first, then the biggest that fits where there's no water yet
+		const order = [];
+		for (let i = 0; i < N * N; i++) if (!land[i] && dist(i) >= 2) order.push(i);
+		order.sort((a, b) => dist(b) - dist(a) || a - b);
+		const wet = new Uint8Array(N * N);
+		for (const i of order) {
+			if (wet[i]) continue;
+			const x = i % N, y = (i / N) | 0, r = dist(i) + 0.5;
+			puddle(x + 0.5 - O, y + 0.5 - O, 2 * r, 2 * r);
+			for (let yy = Math.max(0, Math.floor(y - r)); yy <= Math.min(N - 1, y + r); yy++) for (let xx = Math.max(0, Math.floor(x - r)); xx <= Math.min(N - 1, x + r); xx++) if ((xx - x) ** 2 + (yy - y) ** 2 <= r * r) wet[yy * N + xx] = 1;
+		}
+	}
 }
 
 // ---------------------------------------------------------------- 3 Skating
@@ -294,8 +360,8 @@ hole(3);
 // skaters do: tee off on the home straight, across the finish line and round the
 // far curve, banking off its outer edge, then up the back straight to the cup. In the corners, the two kinds of skate: an inline
 // speed skate on three big wheels, and a long-track clap skate, its blade hinged
-// at the toe and the heel lifted off it.
-hole(3);
+// at the toe and the heel lifted off it. (No border walls: the oval is the hole.)
+hole(3, 10, { border: false });
 {
 	const L = 110.43, k = 2.5, C = 199.5, r2 = Math.SQRT1_2;
 	// (s, d) in metres: s along the oval (towards the bottom right), d out from
@@ -400,11 +466,17 @@ hole(3);
 //   or past it, back down the return lane and into the booth again).
 // - Or up the middle into VOTE, in bumpers: chaos, but a lucky bounce up
 //   through a gap in the lane's floor can still find its way to the slot.
-hole(3);
+// (No border walls: the table's own sides, with the arches and the curved
+// corner for its corners, and nothing outside them.)
+hole(3, 10, { border: false });
 {
 	const L = 352;                          // the plunger lane's inside wall
 	const fy = 58;                          // the orbit lane's floor
 	const R = 46;                           // the arches' radius
+	// the table's sides, between its curved corners (the booth's corner square)
+	path([[11 + R, 11], [389 - R, 11]]);
+	path([[389, fy], [389, 340]]);
+	path([[340, 389], [11, 389], [11, fy]]);
 	// the ballot box, under the lane, its slot in the lane's floor
 	const b0 = 52, b1 = 150, by = 146, s0 = 82, s1 = 112;
 	path([[s0, fy], [b0, fy], [b0, by], [b1, by], [b1, fy], [s1, fy]]);
@@ -430,7 +502,12 @@ hole(3);
 	path([[b0, by], [b0, 200]]);
 	// (the return lane, and the corner above it, steeply downhill, so a ball
 	// that sails past the slot comes back down into play)
-	slope(12, 12, b0 - 13, 200 - 12, 'Vertical', 5, true);
+	// (in strips, each from the arch down: none outside the table's corner)
+	for (let x = 12; x < b0 - 1; x += 2) {
+		const yAt = (u) => fy - (fy - 11) * Math.sqrt(Math.max(0, 1 - ((11 + R - u) / R) ** 2));
+		const y0 = Math.floor(Math.min(yAt(x), yAt(x + 2)));
+		slope(x, y0, 2, 200 - y0, 'Vertical', 5, true);
+	}
 	// the corner at the bottom right, curving a ball rolling right along the
 	// bottom up into the plunger lane
 	path(arc(389 - 49, 340, 49, 49, Math.PI / 2, 0, 10));
