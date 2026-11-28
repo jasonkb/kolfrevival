@@ -183,8 +183,12 @@ hole(3);
 // ---------------------------------------------------------------- 2 Alaska
 // Alaska from Attu to the Canadian border, from the Census Bureau's map
 // (personal/alaska.json): the coast and all 81 islands in walls, every one of
-// the Aleutians among them. Tee off by Dutch Harbor, and sail to the State
-// Capitol in Juneau, drawn below the panhandle: the cup is through its front door.
+// the Aleutians among them, with the Brooks Range and the Alaska Range (Denali
+// the highest) raised inland. Tee off at Dutch Harbor. The cup is in the State
+// Capitol, and the Capitol won't sit still: Alaskans have voted more than once
+// to move the capital from Juneau, so it floats back and forth along the Gulf
+// between Juneau and Anchorage, its front door to the south. Putt in through
+// the door as it goes by.
 hole(3);
 {
 	const { polygons } = JSON.parse(fs.readFileSync(new URL('./alaska.json', import.meta.url), 'utf8'));
@@ -203,22 +207,45 @@ hole(3);
 		const ring = [...pts, pts[0]].filter((q, i, arr) => i === 0 || Math.round(q[0]) !== Math.round(arr[i - 1][0]) || Math.round(q[1]) !== Math.round(arr[i - 1][1]));
 		path(ring);
 	}
+	// the mountains, as mounds along their ridgelines (lon, lat, size)
+	const mound = ([lon, lat, w, h]) => { const [x, y] = P(lon, lat); slope(x - w / 2, y - h / 2, w, h, 'Elliptic', 4, true); };
+	// the Brooks Range, across the north from the De Longs to the border
+	for (let lon = -162; lon <= -142; lon += 1.6) mound([lon, 68.0 + Math.max(0, (lon + 150) / 10) * 0.9 + (lon < -158 ? 0.2 : 0), 15, 11]);
+	// the Alaska Range, its arc from Lake Clark round past Denali to the border
+	[[-153.8, 61.0], [-153.2, 61.6], [-152.5, 62.2], [-151.8, 62.7], [-149.9, 63.25], [-148.6, 63.4], [-147.3, 63.45], [-146.0, 63.3], [-144.7, 63.0], [-143.4, 62.7], [-142.2, 62.4]].forEach(([lon, lat]) => mound([lon, lat, 14, 10]));
+	mound([-151.0, 63.07, 24, 18]); // Denali
 	// Dutch Harbor, on Unalaska: tee off just south of it, on the Pacific side
 	ball(...P(-166.55, 53.15));
-	// the Alaska State Capitol, Juneau: a brick block of six floors, four marble
-	// columns holding up the portico, and the front door between the middle two
-	const bx = 268, by = 300, bw = 108, bh = 64, door = 14;
-	const cxm = bx + bw / 2;
-	path([[cxm - door / 2, by + bh], [bx, by + bh], [bx, by], [bx + bw, by], [bx + bw, by + bh], [cxm + door / 2, by + bh]]);
-	for (let f = 0; f < 5; f++) for (let w = 0; w < 9; w++) if (!(f >= 2 && w >= 3 && w <= 5)) sand(bx + 8 + w * 11.5, by + 8 + f * 11, 4, 5);
-	wall(cxm - 30, by + 26, cxm + 30, by + 26);                       // the portico's balcony
-	for (const c of [-24, -door / 2 - 1, door / 2 + 1, 24]) wall(cxm + c, by + 28, cxm + c, by + bh + 8);
-	wall(cxm - 30, by + bh + 8, cxm - door / 2 - 4, by + bh + 8);      // the front steps
-	wall(cxm + door / 2 + 4, by + bh + 8, cxm + 30, by + bh + 8);
-	cup(cxm, by + bh - 12);
-	// a dotted line from Juneau down to the model
-	const [jx, jy] = P(-134.42, 58.3);
-	for (let t = 0.12; t < 0.95; t += 0.11) paint(jx + (cxm - jx) * t - 1, jy + (by - 4 - jy) * t - 1, 2, 2);
+	// the Alaska State Capitol, in brown floaters moving together: the building
+	// (walls on three sides, the front open), the front wall either side of the
+	// door, the portico's four marble columns and the front steps; the cup inside
+	const CAP = { ax: 250, bx: 322, y: 228, speed: 1 };
+	const piece = (dx, dy, w, h, o) => floater(CAP.ax + dx, CAP.y + dy, CAP.bx + dx, CAP.y + dy, w, h, CAP.speed, o);
+	const bw = 64, bh = 34, door = 20;
+	piece(0, 0, bw, bh, { t: true, b: false, l: true, r: true });
+	piece(0, bh, (bw - door) / 2, 5, { t: false, b: true, l: true, r: true });
+	piece((bw + door) / 2, bh, (bw - door) / 2, 5, { t: false, b: true, l: true, r: true });
+	for (const cx of [9, 19, bw - 19, bw - 9]) piece(cx - 1, bh + 5, 3, 9, { t: false, b: true, l: true, r: true });
+	// the front steps, three of them, no wider than the door. (Floaters must not
+	// overlap: a ball on one deck goes through every other floater's walls)
+	for (let i = 0; i < 3; i++) piece(bw / 2 - 8 - i * 2, bh + 15 + i * 3, 16 + i * 4, 2, { t: false, b: false, l: false, r: false });
+	cup(CAP.bx + bw / 2, CAP.y + 13);
+	// Juneau's seawall, just behind the Capitol's path: a putt or a landing that
+	// misses the door comes back to the shore instead of out into the Gulf
+	wall(296, CAP.y - 5, 389, CAP.y - 5);
+	// the North Pacific, between Dutch Harbor and the Capitol's front steps
+	puddle(238, 300, 120, 100);
+	puddle(236, 356, 130, 64);
+	puddle(275, 330, 50, 90);
+	// the Alaska Marine Highway: a ferry across it, from a dock south of Dutch
+	// Harbor to the Gulf shore below the Capitol (it picks up a ball waiting on the dock)
+	// (a pier at the dock: the ferry comes in under a ball waiting against it)
+	floater(145, 324, 308, 324, 26, 18, 2);
+	wall(150, 322, 150, 344);
+	// Alaska Airlines: an airport out past Kodiak; fly from there and you land on the
+	// shore below the Capitol (exitDeg: 0 is right, 90 up, 180 left). (Keep the exit
+	// clear of the floaters, ferry and Capitol: one passing within 25 px would carry it off)
+	blackhole(262, 200, 320, 372, 90, 1.4, 3.4);
 }
 
 // ---------------------------------------------------------------- 3 Skating

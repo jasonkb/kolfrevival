@@ -67,9 +67,11 @@ feathers for a while before the J settles. Your ball comes to rest as the end st
 Big Dipper's handle, the Dipper and North Star placed as on the Alaska flag in gold sand;
 the K and B are dabs of water with a raft gliding across them along the bank shot, and
 the cup is through a tunnel under the J, where a kicker at the foot of your side turns a
-well-aimed putt for a hole in one. Then Alaska, the coast and all 81 islands from
-the Census Bureau's map, every one of the Aleutians included (tee off at Dutch Harbor, putt
-into a model of the State Capitol in Juneau); a 400 m speed skating oval to the ISU's
+well-aimed putt for a hole in one. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
+of the Aleutians included, the Brooks Range and the Alaska Range as ridges: tee off at
+Dutch Harbor, then take the Alaska Marine Highway ferry across the North Pacific or fly
+Alaska Airlines through a black hole past Kodiak, to the State Capitol, which glides back
+and forth between Juneau and Anchorage with the cup inside its door; a 400 m speed skating oval to the ISU's
 dimensions laid corner to corner, rows of sand blocks marking its curves, with an inline speed skate and a long-track clap skate;
 VOTE as an Election Day pinball table: bumpers in the middle, an orbit lane round the
 top with the ballot box hanging under it, a skill shot up the plunger lane, and a voting
