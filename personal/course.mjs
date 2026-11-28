@@ -80,59 +80,73 @@ function tile(cx, cy, size, ch) {
 // shuttlecock to a funnel, and on into a channel shaped like a J: down its
 // stem, along its foot, up into its hook, where they stack up until the J is
 // all pool balls. Your ball stays on its own side, under the Alaska flag's
-// stars (bumpers), and you putt to the cup between the K and the B.
+// stars (bumpers), beside the K and the B; the cup is in the lower left, through
+// the tunnel under the J.
 // (a ball putted back through the gap is lost down the funnel: a short hole, then)
 hole(3);
 {
-	const gapY = 34, sep = 217, rackL = sep - 44;
+	const gapY = 34, sep = 217;
 	// the chute, and the wall with a gap in it
 	slope(237, 16, 150, 36, 'Horizontal', 8, false);
 	ball(373, gapY);
 	wall(sep, 10, sep, gapY - 8);
-	wall(sep, gapY + 8, sep, 236);
+	wall(sep, gapY + 8, sep, 210);
 	// the rack (21 balls, just enough for the J), its first ball in the gap itself (so your ball stops short of it,
 	// on your side; the break sends the rest down the far side)
 	let n = 1;
-	for (let c = 0; c < 6; c++) for (let k = 0; k <= c; k++) poolball(sep - c * 6.5, gapY + (k - c / 2) * 7.4, n++);
+	const rack = [];
+	for (let c = 0; c < 6; c++) for (let k = 0; k <= c; k++) rack.push([sep - c * 6.5, gapY + (k - c / 2) * 7.4]);
+	for (const [x, y] of rack) poolball(x, y, n++);
 	// the cascade: downhill all the way to the bottom
 	// (flat just where the rack sits, so it waits to be hit; everywhere else steep
 	// enough, grade 5, that no ball can come to rest on the way down)
-	slope(11, 58, sep - 13, 196, 'Vertical', 5, true);
-	slope(11, 12, rackL - 11, 46, 'Vertical', 5, true);
+	slope(11, 58, sep - 13, 250 - 22 - 58, 'Vertical', 5, true);
+	slope(11, 12, sep - 44 - 11, 46, 'Vertical', 5, true);
 	// (where the rack sits it tilts gently away from the gap: too gently to start a
-	// resting ball, but anything the break sets moving keeps going)
-	slope(rackL, 12, sep - 2 - rackL, 46, 'Horizontal', 4, false);
+	// resting ball, but anything the break sets moving keeps going. A slope that
+	// gentle would also hold a ball the break barely nudged, so around the rack,
+	// right up to the balls, strips of the steep slope are laid over it: a ball
+	// feels the smallest slope under it)
+	slope(sep - 44, 12, 42, 46, 'Horizontal', 4, false);
+	for (let x = sep - 44; x < sep - 2; x += 2) {
+		const over = rack.filter(([cx]) => cx - 3.5 < x + 2 && cx + 3.5 > x);
+		const top = over.length ? Math.floor(Math.min(...over.map(([, cy]) => cy - 3.5)) - 0.5) : 62;
+		const bot = over.length ? Math.ceil(Math.max(...over.map(([, cy]) => cy + 3.5)) + 0.5) : 62;
+		if (top > 12) slope(x, 12, 2, top - 12, 'Vertical', 5, true);
+		if (bot < 62) slope(x, bot, 2, 62 - bot, 'Vertical', 5, true);
+	}
 	// a shuttlecock: the feathers a V of walls, the cork a bumper
 	const sx = 109;
-	path([[sx - 52, 96], [sx - 12, 170]]);
-	path([[sx + 52, 96], [sx + 12, 170]]);
-	path([[sx - 30, 96], [sx - 6, 150]]);
-	path([[sx + 30, 96], [sx + 6, 150]]);
-	bumper(sx, 186);
-	// the funnel, into the J
-	const sL = 174, sR = 185, top = 276;           // the stem
-	const fy0 = 375, fy1 = 386;                    // the foot
-	const tL = 139, tR = 150, tTop = 348;          // the hook
-	wall(sep, 236, sR, top);
-	wall(11, 126, sL, top);
+	path([[sx - 52, 70], [sx - 12, 144]]);
+	path([[sx + 52, 70], [sx + 12, 144]]);
+	path([[sx - 30, 70], [sx - 6, 124]]);
+	path([[sx + 30, 70], [sx + 6, 124]]);
+	bumper(sx, 160);
+	// the funnel, into the J; under the J, a tunnel from your side to the cup
+	const sL = 174, sR = 185, top = 250;           // the stem
+	const fy0 = 349, fy1 = 360;                    // the foot
+	const tL = 139, tR = 150, tTop = 322;          // the hook
+	// (its last stretch nearly vertical, so two balls can't wedge across its mouth)
+	path([[sep, 210], [sR + 5, top - 18], [sR, top]]);
+	path([[11, 120], [sL - 5, top - 18], [sL, top]]);
 	path([[sR, top], [sR, fy1], [tL, fy1], [tL, tTop], [tR, tTop], [tR, fy0], [sL, fy0], [sL, top]]);
 	// (the funnel's neck steep, so nothing rests against its walls; then gentle
 	// slopes, grade 2, along the J toward its hook: balls slide down the stem, left
 	// along the foot, up into the hook, and stack. Any steeper and a full J keeps
-	// jostling: at grade 2 it comes to rest, in 12 to 32 s, in 30 runs of 30)
-	slope(140, 254, sep - 2 - 140, 22, 'Vertical', 5, true);
-	slope(sL - 2, top, sep - sL, fy0 - top, 'Vertical', 2, true);
-	slope(sR + 3, fy0, sep - 5 - sR, 388 - fy0, 'Vertical', 4, true);
-	slope(tR, fy0, sR + 3 - tR, 388 - fy0, 'Horizontal', 2, false);
-	slope(tL - 2, tTop - 2, tR - tL + 2, 388 - tTop + 2, 'Vertical', 2, false);
-	// K and B in bumpers, and the cup between them
-	spell('K', 253, 300, 17, bumper);
-	spell('B', 335, 300, 17, bumper);
-	// the Alaska flag: the Big Dipper, and the North Star
-	const star = (u, v) => bumper(280 + u * 108, 58 + v * 108);
+	// jostling: at grade 2 it comes to rest)
+	slope(140, top - 22, sep - 2 - 140, 22, 'Vertical', 5, true);
+	slope(sL - 1, top, sR - sL + 2, fy0 - top, 'Vertical', 2, true);
+	slope(tR, fy0, sR + 1 - tR, fy1 - fy0, 'Horizontal', 2, false);
+	slope(tL - 1, tTop - 2, tR - tL + 2, fy1 - tTop + 2, 'Vertical', 2, false);
+	// K and B, painted on (bumpers here turned a missed putt into pinball, and
+	// sooner or later back through the gap and down into the J)
+	spell('K', 262, 272, 17, (x, y) => paint(x - 6, y - 6, 12, 12));
+	spell('B', 335, 272, 17, (x, y) => paint(x - 6, y - 6, 12, 12));
+	// the Alaska flag: the Big Dipper, and the North Star, gold (in sand)
+	const star = (u, v) => sand(280 + u * 108, 58 + v * 108, 12, 12);
 	[[0.02, 0.74], [0.16, 0.6], [0.31, 0.56], [0.46, 0.58], [0.5, 0.82], [0.72, 0.84], [0.74, 0.56]].forEach(([u, v]) => star(u, v));
 	star(0.9, 0.06);
-	cup(311, 334);
+	cup(56, 374);
 }
 
 // ---------------------------------------------------------------- 2 Alaska

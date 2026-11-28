@@ -62,8 +62,9 @@ The course is seven holes, a part of his life each, most recent first, and not a
 text: everything is drawn with Kolf's own pieces. Hole 1 spells **JKB**: you tee off on a
 steep chute, the ball runs down by itself and breaks a rack of 21 pool balls, and they
 cascade past a shuttlecock to a funnel and on into a channel shaped like a J, which they
-fill, every one of them, to make the J (the K and B are bumpers, by the Alaska flag's Big
-Dipper and North Star). Then Alaska, the coast and all 81 islands from the Census Bureau's
+fill, every one of them, to make the J (the K and B are painted beside it, under the
+Alaska flag's Big Dipper and North Star in gold sand); the cup is through a tunnel under
+the J. Then Alaska, the coast and all 81 islands from the Census Bureau's
 map, every one of the Aleutians included (tee off at Dutch Harbor, putt into a model of
 the State Capitol in Juneau); a 400 m speed skating oval to the ISU's dimensions, with a
 roller skate below it; VOTE in bumpers, uphill, with the cup in a ballot box; the Data for
