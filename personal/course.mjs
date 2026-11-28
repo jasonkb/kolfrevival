@@ -99,12 +99,13 @@ hole(3);
 	slope(237, 16, 150, 36, 'Horizontal', 8, false);
 	// (where your ball stops after the break, steeply downhill, so it rolls out of
 	// line with the gap: a pool ball bouncing back can't knock it onto the chute,
-	// which would send it back through the gap after them. It rolls just far
-	// enough to come to rest on the Big Dipper, as the end star of its handle)
+	// which would send it back through the gap after them. It drops into a little
+	// black hole, and comes out at rest on the Big Dipper, as the third star of its
+	// handle: see the flag, below)
 	slope(221, 12, 16, 30, 'Vertical', 5, true);
 	ball(373, gapY);
-	wall(sep, 10, sep, gapY - 8);
-	wall(sep, gapY + 8, sep, 210);
+	wall(sep, 10, sep, gapY - 6);
+	wall(sep, gapY + 6, sep, 210);
 	// the rack (21 balls, just enough for the J), its first ball in the gap itself (so your ball stops short of it,
 	// on your side; the break sends the rest down the far side)
 	let n = 1;
@@ -164,19 +165,23 @@ hole(3);
 	const dab = (x, y) => puddle(x + (rnd() - 0.5) * 5, y + (rnd() - 0.5) * 5, 12 + rnd() * 7, 12 + rnd() * 7);
 	spell('K', 256, 272, 17, dab);
 	spell('B', 324, 272, 17, dab);
-	// (the raft runs along the bank shot off the right wall, over the K, to the tunnel)
-	floater(362, 190, 194, 352, 22, 18, 2);
+	// (a big raft rides up and down over the K's stem, where the hole in one crosses it)
+	floater(235, 254, 235, 262, 30, 88, 3);
 	// the Alaska flag: the Big Dipper and the North Star, gold (in sand), where
 	// they are on the flag (its 1416 x 1000 field, in Wikimedia's drawing)
 	const at = ([fx, fy]) => [236 + (fx - 229) * 0.14, 81 + (fy - 187) * 0.14];
 	const flag = (p, d) => sand(...at(p), d, d);
-	// (the end of the handle is your ball, once it comes to rest after the break)
-	[[396, 461], [479, 550], [563, 643], [552, 774], [740, 836], [813, 732]].forEach((p) => flag(p, 11));
+	// (the handle's third star is your ball: after the break it drops into the
+	// black hole below the gap and comes out there, at rest. Kolf sets an ejected
+	// ball 10 px along its way from the exit, so the exit is 10 px above the star)
+	[[229, 399], [396, 461], [563, 643], [552, 774], [740, 836], [813, 732]].forEach((p) => flag(p, 11));
 	flag([1158, 187], 18);
-	// a kicker at the foot of your side: a ball coming straight down is turned
-	// left, into the tunnel and along it to the cup. Putt straight down from the
-	// Dipper's handle, just hard enough, for a hole in one
-	wall(222, 388, 251, 359);
+	const [sx3, sy3] = at([479, 550]);
+	blackhole(229, 52, sx3, sy3 - 10, 270, 0, 0);
+	// a kicker at the foot of your side, angled so that a putt from your ball's
+	// star, aimed at it over the K's stem (on the raft), is turned dead level into
+	// the tunnel and along it to the cup: the hole in one
+	wall(221, 379, 255, 350);
 	cup(58, 363);
 }
 
@@ -242,6 +247,9 @@ hole(3);
 	// (a pier at the dock: the ferry comes in under a ball waiting against it)
 	floater(145, 324, 308, 324, 26, 18, 2);
 	wall(150, 322, 150, 344);
+	// (a round hollow at the dock, against the pier, to settle a ball where the
+	// ferry boards it; stuck to the ground, so the ferry doesn't sail off with it)
+	add('slope', 151, 317, { grade: 5, gradient: 'Elliptic', width: 32, height: 32, reversed: 'true', stuckOnGround: 'true' });
 	// Alaska Airlines: an airport out past Kodiak; fly from there and you land on the
 	// shore below the Capitol (exitDeg: 0 is right, 90 up, 180 left). (Keep the exit
 	// clear of the floaters, ferry and Capitol: one passing within 25 px would carry it off)

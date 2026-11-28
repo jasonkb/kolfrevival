@@ -28,12 +28,12 @@ width=16
 dummykey=true
 
 [1-wall@0,0|3]
-endPoint=217,26
+endPoint=217,28
 startPoint=217,10
 
 [1-wall@0,0|4]
 endPoint=217,210
-startPoint=217,42
+startPoint=217,40
 
 [1-poolball@217,34|5]
 number=1
@@ -617,24 +617,24 @@ changeEvery=50
 height=14
 width=17
 
-[1-floater@194,352|104]
+[1-floater@235,262|104]
 botWallVisible=false
-endPoint=194,352
-height=18
+endPoint=235,262
+height=88
 leftWallVisible=false
 rightWallVisible=false
-speed=2
-startPoint=362,190
+speed=3
+startPoint=235,254
 topWallVisible=false
-width=22
+width=30
 
-[1-sand@259,119|105]
+[1-sand@236,111|105]
 changeEnabled=false
 changeEvery=50
 height=11
 width=11
 
-[1-sand@271,132|106]
+[1-sand@259,119|106]
 changeEnabled=false
 changeEvery=50
 height=11
@@ -670,11 +670,17 @@ changeEvery=50
 height=18
 width=18
 
-[1-wall@0,0|112]
-endPoint=251,359
-startPoint=222,388
+[1-blackhole@229,52|112]
+exit=271,122
+exitDeg=270
+maxspeed=0
+minspeed=0
 
-[1-cup@58,363|113]
+[1-wall@0,0|113]
+endPoint=255,350
+startPoint=221,379
+
+[1-cup@58,363|114]
 dummykey=true
 
 [2-hole@-50,-50|0]
@@ -3112,7 +3118,15 @@ width=26
 endPoint=150,344
 startPoint=150,322
 
-[2-blackhole@262,200|562]
+[2-slope@151,317|562]
+grade=5
+gradient=Elliptic
+height=32
+reversed=true
+stuckOnGround=true
+width=32
+
+[2-blackhole@262,200|563]
 exit=320,372
 exitDeg=90
 maxspeed=3.4
