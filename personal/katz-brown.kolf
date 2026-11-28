@@ -2775,7 +2775,7 @@ startPoint=367,200
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2783,7 +2783,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2791,7 +2791,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2799,7 +2799,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2807,7 +2807,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2815,7 +2815,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2823,7 +2823,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2831,7 +2831,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2839,7 +2839,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2847,7 +2847,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2855,7 +2855,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2863,7 +2863,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2871,7 +2871,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=11
-reversed=true
+reversed=false
 stuckOnGround=false
 width=15
 
@@ -2879,7 +2879,7 @@ width=15
 grade=4
 gradient=Elliptic
 height=10
-reversed=true
+reversed=false
 stuckOnGround=false
 width=14
 
@@ -2887,7 +2887,7 @@ width=14
 grade=4
 gradient=Elliptic
 height=10
-reversed=true
+reversed=false
 stuckOnGround=false
 width=14
 
@@ -2895,7 +2895,7 @@ width=14
 grade=4
 gradient=Elliptic
 height=10
-reversed=true
+reversed=false
 stuckOnGround=false
 width=14
 
@@ -2903,7 +2903,7 @@ width=14
 grade=4
 gradient=Elliptic
 height=10
-reversed=true
+reversed=false
 stuckOnGround=false
 width=14
 
@@ -2911,7 +2911,7 @@ width=14
 grade=4
 gradient=Elliptic
 height=10
-reversed=true
+reversed=false
 stuckOnGround=false
 width=14
 
@@ -2919,7 +2919,7 @@ width=14
 grade=4
 gradient=Elliptic
 height=10
-reversed=true
+reversed=false
 stuckOnGround=false
 width=14
 
@@ -2927,7 +2927,7 @@ width=14
 grade=4
 gradient=Elliptic
 height=10
-reversed=true
+reversed=false
 stuckOnGround=false
 width=14
 
@@ -2935,7 +2935,7 @@ width=14
 grade=4
 gradient=Elliptic
 height=10
-reversed=true
+reversed=false
 stuckOnGround=false
 width=14
 
@@ -2943,7 +2943,7 @@ width=14
 grade=4
 gradient=Elliptic
 height=10
-reversed=true
+reversed=false
 stuckOnGround=false
 width=14
 
@@ -2951,7 +2951,7 @@ width=14
 grade=4
 gradient=Elliptic
 height=10
-reversed=true
+reversed=false
 stuckOnGround=false
 width=14
 
@@ -2959,7 +2959,7 @@ width=14
 grade=4
 gradient=Elliptic
 height=10
-reversed=true
+reversed=false
 stuckOnGround=false
 width=14
 
@@ -2967,7 +2967,7 @@ width=14
 grade=4
 gradient=Elliptic
 height=18
-reversed=true
+reversed=false
 stuckOnGround=false
 width=24
 
@@ -3109,9 +3109,9 @@ changeEvery=50
 height=90
 width=40
 
-[2-floater@308,324|560]
+[2-floater@356,324|560]
 botWallVisible=false
-endPoint=308,324
+endPoint=356,324
 height=18
 leftWallVisible=false
 rightWallVisible=false
@@ -7398,37 +7398,32 @@ dummykey=true
 dummykey=true
 
 [4-wall@0,0|85]
-endPoint=84,268
-startPoint=84,286
+endPoint=82,336
+startPoint=10,336
 
 [4-wall@0,0|86]
-endPoint=20,268
-startPoint=84,268
+endPoint=82,268
+startPoint=82,336
 
-[4-wall@0,0|87]
-endPoint=20,336
-startPoint=20,268
-
-[4-wall@0,0|88]
-endPoint=84,336
-startPoint=20,336
-
-[4-wall@0,0|89]
-endPoint=84,318
-startPoint=84,336
-
-[4-floater@86,283|90]
-botWallVisible=true
-endPoint=86,283
-height=40
-leftWallVisible=true
+[4-windmill@10,260|87]
+botWallVisible=false
+bottom=true
+height=8
+leftWallVisible=false
 rightWallVisible=true
-speed=1
-startPoint=86,243
-topWallVisible=true
-width=6
+speed=3
+topWallVisible=false
+width=72
 
-[4-blackhole@52,302|91]
+[4-slope@16,272|88]
+grade=3
+gradient=Elliptic
+height=60
+reversed=true
+stuckOnGround=false
+width=60
+
+[4-blackhole@46,302|89]
 exit=370,300
 exitDeg=90
 maxspeed=3.95
@@ -7547,71 +7542,79 @@ reversed=true
 stuckOnGround=false
 width=52
 
-[5-wall@0,0|26]
+[5-slope@150,100|26]
+grade=2
+gradient=Horizontal
+height=113
+reversed=true
+stuckOnGround=false
+width=190
+
+[5-wall@0,0|27]
 endPoint=168,16
 startPoint=150,16
 
-[5-wall@0,0|27]
+[5-wall@0,0|28]
 endPoint=168,99
 startPoint=168,16
 
-[5-wall@0,0|28]
+[5-wall@0,0|29]
 endPoint=150,99
 startPoint=168,99
 
-[5-wall@0,0|29]
+[5-wall@0,0|30]
 endPoint=150,16
 startPoint=150,99
 
-[5-wall@0,0|30]
+[5-wall@0,0|31]
 endPoint=196,16
 startPoint=179,16
 
-[5-wall@0,0|31]
+[5-wall@0,0|32]
 endPoint=196,73
 startPoint=196,16
 
-[5-wall@0,0|32]
+[5-wall@0,0|33]
 endPoint=179,73
 startPoint=196,73
 
-[5-wall@0,0|33]
+[5-wall@0,0|34]
 endPoint=179,16
 startPoint=179,73
 
-[5-wall@0,0|34]
+[5-wall@0,0|35]
 endPoint=225,16
 startPoint=207,16
 
-[5-wall@0,0|35]
+[5-wall@0,0|36]
 endPoint=225,99
 startPoint=225,16
 
-[5-wall@0,0|36]
+[5-wall@0,0|37]
 endPoint=207,99
 startPoint=225,99
 
-[5-wall@0,0|37]
+[5-wall@0,0|38]
 endPoint=207,16
 startPoint=207,99
 
-[5-wall@0,0|38]
+[5-wall@0,0|39]
 endPoint=253,16
 startPoint=236,16
 
-[5-wall@0,0|39]
+[5-wall@0,0|40]
 endPoint=253,33
 startPoint=253,16
 
-[5-wall@0,0|40]
+[5-wall@0,0|41]
 endPoint=236,33
 startPoint=253,33
 
-[5-wall@0,0|41]
+[5-wall@0,0|42]
 endPoint=236,16
 startPoint=236,33
 
-[5-sign@236,43|42]
+[5-sign@236,43|43]
 Comment=
 botWallVisible=true
 height=57
@@ -7620,66 +7623,66 @@ rightWallVisible=true
 topWallVisible=true
 width=18
 
-[5-wall@0,0|43]
+[5-wall@0,0|44]
 endPoint=282,43
 startPoint=265,43
 
-[5-wall@0,0|44]
+[5-wall@0,0|45]
 endPoint=282,99
 startPoint=282,43
 
-[5-wall@0,0|45]
+[5-wall@0,0|46]
 endPoint=265,99
 startPoint=282,99
 
-[5-wall@0,0|46]
+[5-wall@0,0|47]
 endPoint=265,43
 startPoint=265,99
 
-[5-wall@0,0|47]
+[5-wall@0,0|48]
 endPoint=311,16
 startPoint=265,16
 
-[5-wall@0,0|48]
+[5-wall@0,0|49]
 endPoint=311,33
 startPoint=311,16
 
-[5-wall@0,0|49]
+[5-wall@0,0|50]
 endPoint=265,33
 startPoint=311,33
 
-[5-wall@0,0|50]
+[5-wall@0,0|51]
 endPoint=265,16
 startPoint=265,33
 
-[5-bumper@126,231|51]
+[5-bumper@126,231|52]
 dummykey=true
 
-[5-bumper@100,220|52]
+[5-bumper@100,220|53]
 dummykey=true
 
-[5-bumper@62,233|53]
+[5-bumper@62,233|54]
 dummykey=true
 
-[5-sand@48,253|54]
+[5-sand@48,253|55]
 changeEnabled=false
 changeEvery=50
 height=15
 width=15
 
-[5-sand@45,267|55]
+[5-sand@45,267|56]
 changeEnabled=false
 changeEvery=50
 height=15
 width=15
 
-[5-sand@46,282|56]
+[5-sand@46,282|57]
 changeEnabled=false
 changeEvery=50
 height=15
 width=15
 
-[5-slope@46,290|57]
+[5-slope@46,290|58]
 grade=6
 gradient=Elliptic
 height=16
@@ -7687,7 +7690,7 @@ reversed=false
 stuckOnGround=false
 width=16
 
-[5-slope@56,301|58]
+[5-slope@56,301|59]
 grade=6
 gradient=Elliptic
 height=16
@@ -7695,7 +7698,7 @@ reversed=false
 stuckOnGround=false
 width=16
 
-[5-slope@70,309|59]
+[5-slope@70,309|60]
 grade=6
 gradient=Elliptic
 height=16
@@ -7703,7 +7706,7 @@ reversed=false
 stuckOnGround=false
 width=16
 
-[5-slope@85,312|60]
+[5-slope@85,312|61]
 grade=6
 gradient=Elliptic
 height=16
@@ -7711,7 +7714,7 @@ reversed=false
 stuckOnGround=false
 width=16
 
-[5-slope@101,310|61]
+[5-slope@101,310|62]
 grade=6
 gradient=Elliptic
 height=16
@@ -7719,7 +7722,7 @@ reversed=false
 stuckOnGround=false
 width=16
 
-[5-slope@115,303|62]
+[5-slope@115,303|63]
 grade=6
 gradient=Elliptic
 height=16
@@ -7727,412 +7730,412 @@ reversed=false
 stuckOnGround=false
 width=16
 
-[5-puddle@134,301|63]
+[5-puddle@134,301|64]
 changeEnabled=false
 changeEvery=50
 height=15
 width=15
 
-[5-puddle@142,287|64]
+[5-puddle@142,287|65]
 changeEnabled=false
 changeEvery=50
 height=15
 width=15
 
-[5-puddle@145,272|65]
+[5-puddle@145,272|66]
 changeEnabled=false
 changeEvery=50
 height=15
 width=15
 
-[5-puddle@124,270|66]
+[5-puddle@124,270|67]
 changeEnabled=false
 changeEvery=50
 height=13
 width=44
 
-[5-blackhole@95,270|67]
+[5-blackhole@95,270|68]
 exit=301,157
 exitDeg=0
 maxspeed=8
 minspeed=0
 
-[5-wall@0,0|68]
+[5-wall@0,0|69]
 endPoint=243,167
 startPoint=244,170
 
-[5-wall@0,0|69]
+[5-wall@0,0|70]
 endPoint=241,163
 startPoint=243,167
 
-[5-wall@0,0|70]
+[5-wall@0,0|71]
 endPoint=222,124
 startPoint=241,163
 
-[5-wall@0,0|71]
+[5-wall@0,0|72]
 endPoint=219,120
 startPoint=222,124
 
-[5-wall@0,0|72]
+[5-wall@0,0|73]
 endPoint=216,115
 startPoint=219,120
 
-[5-wall@0,0|73]
+[5-wall@0,0|74]
 endPoint=211,111
 startPoint=216,115
 
-[5-wall@0,0|74]
+[5-wall@0,0|75]
 endPoint=206,110
 startPoint=211,111
 
-[5-wall@0,0|75]
+[5-wall@0,0|76]
 endPoint=200,111
 startPoint=206,110
 
-[5-wall@0,0|76]
+[5-wall@0,0|77]
 endPoint=195,115
 startPoint=200,111
 
-[5-wall@0,0|77]
+[5-wall@0,0|78]
 endPoint=192,120
 startPoint=195,115
 
-[5-wall@0,0|78]
+[5-wall@0,0|79]
 endPoint=190,124
 startPoint=192,120
 
-[5-wall@0,0|79]
+[5-wall@0,0|80]
 endPoint=171,163
 startPoint=190,124
 
-[5-wall@0,0|80]
+[5-wall@0,0|81]
 endPoint=168,167
 startPoint=171,163
 
-[5-wall@0,0|81]
+[5-wall@0,0|82]
 endPoint=167,170
 startPoint=168,167
 
-[5-wall@0,0|82]
+[5-wall@0,0|83]
 endPoint=166,175
 startPoint=167,170
 
-[5-wall@0,0|83]
+[5-wall@0,0|84]
 endPoint=166,179
 startPoint=166,175
 
-[5-wall@0,0|84]
+[5-wall@0,0|85]
 endPoint=167,184
 startPoint=166,179
 
-[5-wall@0,0|85]
+[5-wall@0,0|86]
 endPoint=170,188
 startPoint=167,184
 
-[5-wall@0,0|86]
+[5-wall@0,0|87]
 endPoint=173,191
 startPoint=170,188
 
-[5-wall@0,0|87]
+[5-wall@0,0|88]
 endPoint=177,194
 startPoint=173,191
 
-[5-wall@0,0|88]
+[5-wall@0,0|89]
 endPoint=184,195
 startPoint=177,194
 
-[5-wall@0,0|89]
+[5-wall@0,0|90]
 endPoint=186,195
 startPoint=184,195
 
-[5-wall@0,0|90]
+[5-wall@0,0|91]
 endPoint=191,194
 startPoint=186,195
 
-[5-wall@0,0|91]
+[5-wall@0,0|92]
 endPoint=195,192
 startPoint=191,194
 
-[5-wall@0,0|92]
+[5-wall@0,0|93]
 endPoint=200,188
 startPoint=195,192
 
-[5-wall@0,0|93]
+[5-wall@0,0|94]
 endPoint=205,183
 startPoint=200,188
 
-[5-wall@0,0|94]
+[5-wall@0,0|95]
 endPoint=211,188
 startPoint=205,183
 
-[5-wall@0,0|95]
+[5-wall@0,0|96]
 endPoint=216,192
 startPoint=211,188
 
-[5-wall@0,0|96]
+[5-wall@0,0|97]
 endPoint=220,194
 startPoint=216,192
 
-[5-wall@0,0|97]
+[5-wall@0,0|98]
 endPoint=224,195
 startPoint=220,194
 
-[5-wall@0,0|98]
+[5-wall@0,0|99]
 endPoint=227,195
 startPoint=224,195
 
-[5-wall@0,0|99]
+[5-wall@0,0|100]
 endPoint=233,194
 startPoint=227,195
 
-[5-wall@0,0|100]
+[5-wall@0,0|101]
 endPoint=238,191
 startPoint=233,194
 
-[5-wall@0,0|101]
+[5-wall@0,0|102]
 endPoint=241,188
 startPoint=238,191
 
-[5-wall@0,0|102]
+[5-wall@0,0|103]
 endPoint=243,184
 startPoint=241,188
 
-[5-wall@0,0|103]
+[5-wall@0,0|104]
 endPoint=245,179
 startPoint=243,184
 
-[5-wall@0,0|104]
+[5-wall@0,0|105]
 endPoint=245,175
 startPoint=245,179
 
-[5-wall@0,0|105]
+[5-wall@0,0|106]
 endPoint=244,170
 startPoint=245,175
 
-[5-wall@0,0|106]
+[5-wall@0,0|107]
 endPoint=244,170
 startPoint=244,170
 
-[5-wall@0,0|107]
+[5-wall@0,0|108]
 endPoint=200,166
 startPoint=205,175
 
-[5-wall@0,0|108]
+[5-wall@0,0|109]
 endPoint=197,159
 startPoint=200,166
 
-[5-wall@0,0|109]
+[5-wall@0,0|110]
 endPoint=197,154
 startPoint=197,159
 
-[5-wall@0,0|110]
+[5-wall@0,0|111]
 endPoint=198,150
 startPoint=197,154
 
-[5-wall@0,0|111]
+[5-wall@0,0|112]
 endPoint=201,147
 startPoint=198,150
 
-[5-wall@0,0|112]
+[5-wall@0,0|113]
 endPoint=205,146
 startPoint=201,147
 
-[5-wall@0,0|113]
+[5-wall@0,0|114]
 endPoint=210,147
 startPoint=205,146
 
-[5-wall@0,0|114]
+[5-wall@0,0|115]
 endPoint=213,150
 startPoint=210,147
 
-[5-wall@0,0|115]
+[5-wall@0,0|116]
 endPoint=214,154
 startPoint=213,150
 
-[5-wall@0,0|116]
+[5-wall@0,0|117]
 endPoint=214,159
 startPoint=214,154
 
-[5-wall@0,0|117]
+[5-wall@0,0|118]
 endPoint=211,166
 startPoint=214,159
 
-[5-wall@0,0|118]
+[5-wall@0,0|119]
 endPoint=205,175
 startPoint=211,166
 
-[5-wall@0,0|119]
+[5-wall@0,0|120]
 endPoint=205,175
 startPoint=205,175
 
-[5-wall@0,0|120]
+[5-wall@0,0|121]
 endPoint=237,185
 startPoint=239,179
 
-[5-wall@0,0|121]
+[5-wall@0,0|122]
 endPoint=232,189
 startPoint=237,185
 
-[5-wall@0,0|122]
+[5-wall@0,0|123]
 endPoint=225,190
 startPoint=232,189
 
-[5-wall@0,0|123]
+[5-wall@0,0|124]
 endPoint=219,187
 startPoint=225,190
 
-[5-wall@0,0|124]
+[5-wall@0,0|125]
 endPoint=214,184
 startPoint=219,187
 
-[5-wall@0,0|125]
+[5-wall@0,0|126]
 endPoint=209,179
 startPoint=214,184
 
-[5-wall@0,0|126]
+[5-wall@0,0|127]
 endPoint=216,169
 startPoint=209,179
 
-[5-wall@0,0|127]
+[5-wall@0,0|128]
 endPoint=219,160
 startPoint=216,169
 
-[5-wall@0,0|128]
+[5-wall@0,0|129]
 endPoint=220,153
 startPoint=219,160
 
-[5-wall@0,0|129]
+[5-wall@0,0|130]
 endPoint=217,147
 startPoint=220,153
 
-[5-wall@0,0|130]
+[5-wall@0,0|131]
 endPoint=212,143
 startPoint=217,147
 
-[5-wall@0,0|131]
+[5-wall@0,0|132]
 endPoint=205,141
 startPoint=212,143
 
-[5-wall@0,0|132]
+[5-wall@0,0|133]
 endPoint=199,143
 startPoint=205,141
 
-[5-wall@0,0|133]
+[5-wall@0,0|134]
 endPoint=193,147
 startPoint=199,143
 
-[5-wall@0,0|134]
+[5-wall@0,0|135]
 endPoint=191,153
 startPoint=193,147
 
-[5-wall@0,0|135]
+[5-wall@0,0|136]
 endPoint=192,160
 startPoint=191,153
 
-[5-wall@0,0|136]
+[5-wall@0,0|137]
 endPoint=195,169
 startPoint=192,160
 
-[5-wall@0,0|137]
+[5-wall@0,0|138]
 endPoint=202,179
 startPoint=195,169
 
-[5-wall@0,0|138]
+[5-wall@0,0|139]
 endPoint=197,184
 startPoint=202,179
 
-[5-wall@0,0|139]
+[5-wall@0,0|140]
 endPoint=192,187
 startPoint=197,184
 
-[5-wall@0,0|140]
+[5-wall@0,0|141]
 endPoint=186,190
 startPoint=192,187
 
-[5-wall@0,0|141]
+[5-wall@0,0|142]
 endPoint=179,189
 startPoint=186,190
 
-[5-wall@0,0|142]
+[5-wall@0,0|143]
 endPoint=174,185
 startPoint=179,189
 
-[5-wall@0,0|143]
+[5-wall@0,0|144]
 endPoint=172,179
 startPoint=174,185
 
-[5-wall@0,0|144]
+[5-wall@0,0|145]
 endPoint=172,172
 startPoint=172,179
 
-[5-wall@0,0|145]
+[5-wall@0,0|146]
 endPoint=173,170
 startPoint=172,172
 
-[5-wall@0,0|146]
+[5-wall@0,0|147]
 endPoint=175,165
 startPoint=173,170
 
-[5-wall@0,0|147]
+[5-wall@0,0|148]
 endPoint=194,127
 startPoint=175,165
 
-[5-wall@0,0|148]
+[5-wall@0,0|149]
 endPoint=196,122
 startPoint=194,127
 
-[5-wall@0,0|149]
+[5-wall@0,0|150]
 endPoint=199,119
 startPoint=196,122
 
-[5-wall@0,0|150]
+[5-wall@0,0|151]
 endPoint=202,116
 startPoint=199,119
 
-[5-wall@0,0|151]
+[5-wall@0,0|152]
 endPoint=206,116
 startPoint=202,116
 
-[5-wall@0,0|152]
+[5-wall@0,0|153]
 endPoint=209,116
 startPoint=206,116
 
-[5-wall@0,0|153]
+[5-wall@0,0|154]
 endPoint=212,119
 startPoint=209,116
 
-[5-wall@0,0|154]
+[5-wall@0,0|155]
 endPoint=215,122
 startPoint=212,119
 
-[5-wall@0,0|155]
+[5-wall@0,0|156]
 endPoint=217,126
 startPoint=215,122
 
-[5-wall@0,0|156]
+[5-wall@0,0|157]
 endPoint=236,165
 startPoint=217,126
 
-[5-wall@0,0|157]
+[5-wall@0,0|158]
 endPoint=238,170
 startPoint=236,165
 
-[5-wall@0,0|158]
+[5-wall@0,0|159]
 endPoint=239,172
 startPoint=238,170
 
-[5-wall@0,0|159]
+[5-wall@0,0|160]
 endPoint=239,179
 startPoint=239,172
 
-[5-wall@0,0|160]
+[5-wall@0,0|161]
 endPoint=239,179
 startPoint=239,179
 
 [5-ball@28,28]
 dummykey=true
 
-[5-cup@367,157|161]
+[5-cup@367,157|162]
 dummykey=true
 
 [6-hole@-50,-50|0]
@@ -8183,742 +8186,748 @@ changeEvery=50
 height=22
 width=22
 
-[6-sand@48,352|8]
+[6-sand@48,48|8]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@352,48|9]
+[6-sand@48,352|9]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@352,352|10]
+[6-sand@352,48|10]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@73,73|11]
+[6-sand@352,352|11]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@73,327|12]
+[6-sand@73,73|12]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@327,73|13]
+[6-sand@73,327|13]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@327,327|14]
+[6-sand@327,73|14]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@99,99|15]
+[6-sand@327,327|15]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@99,301|16]
+[6-sand@99,99|16]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@301,99|17]
+[6-sand@99,301|17]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@301,301|18]
+[6-sand@301,99|18]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@124,124|19]
+[6-sand@301,301|19]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@276,124|20]
+[6-sand@124,124|20]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@276,276|21]
+[6-sand@124,276|21]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-puddle@149,48|22]
+[6-sand@276,124|22]
+changeEnabled=false
+changeEvery=50
+height=14
+width=14
+
+[6-sand@276,276|23]
+changeEnabled=false
+changeEvery=50
+height=14
+width=14
+
+[6-puddle@149,48|24]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@48,149|23]
+[6-puddle@48,149|25]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@251,48|24]
+[6-puddle@251,48|26]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@251,352|25]
+[6-puddle@251,352|27]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@352,149|26]
+[6-puddle@352,149|28]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@48,251|27]
+[6-puddle@48,251|29]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@352,251|28]
+[6-puddle@352,251|30]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@149,149|29]
+[6-puddle@149,149|31]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@251,149|30]
+[6-puddle@251,149|32]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@251,251|31]
+[6-puddle@251,251|33]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@99,23|32]
+[6-puddle@99,23|34]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@23,99|33]
+[6-puddle@23,99|35]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@99,377|34]
+[6-puddle@99,377|36]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@301,23|35]
+[6-puddle@301,23|37]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@301,377|36]
+[6-puddle@301,377|38]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@377,99|37]
+[6-puddle@377,99|39]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@23,301|38]
+[6-puddle@23,301|40]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@377,301|39]
+[6-puddle@377,301|41]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@175,73|40]
+[6-puddle@175,73|42]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@73,175|41]
+[6-puddle@73,175|43]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@175,327|42]
+[6-puddle@175,327|44]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@225,73|43]
+[6-puddle@225,73|45]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@225,327|44]
+[6-puddle@225,327|46]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@327,175|45]
+[6-puddle@327,175|47]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@73,225|46]
+[6-puddle@73,225|48]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@327,225|47]
+[6-puddle@327,225|49]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@200,99|48]
+[6-puddle@200,99|50]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@200,301|49]
+[6-puddle@200,301|51]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@301,200|50]
+[6-puddle@301,200|52]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@175,175|51]
+[6-puddle@175,175|53]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@175,225|52]
+[6-puddle@175,225|54]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@225,175|53]
+[6-puddle@225,175|55]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@225,225|54]
+[6-puddle@225,225|56]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-wall@0,0|55]
+[6-wall@0,0|57]
 endPoint=109,188
 startPoint=86,190
 
-[6-wall@0,0|56]
+[6-wall@0,0|58]
 endPoint=111,210
 startPoint=109,188
 
-[6-wall@0,0|57]
+[6-wall@0,0|59]
 endPoint=89,212
 startPoint=111,210
 
-[6-wall@0,0|58]
+[6-wall@0,0|60]
 endPoint=86,190
 startPoint=89,212
 
-[6-wall@0,0|59]
+[6-wall@0,0|61]
 endPoint=103,192
 startPoint=93,193
 
-[6-wall@0,0|60]
+[6-wall@0,0|62]
 endPoint=104,207
 startPoint=103,192
 
-[6-wall@0,0|61]
+[6-wall@0,0|63]
 endPoint=95,208
 startPoint=104,207
 
-[6-wall@0,0|62]
+[6-wall@0,0|64]
 endPoint=93,193
 startPoint=95,208
 
-[6-wall@0,0|63]
+[6-wall@0,0|65]
 endPoint=105,207
 startPoint=100,203
 
-[6-wall@0,0|64]
+[6-wall@0,0|66]
 endPoint=135,189
 startPoint=113,189
 
-[6-wall@0,0|65]
+[6-wall@0,0|67]
 endPoint=135,211
 startPoint=135,189
 
-[6-wall@0,0|66]
+[6-wall@0,0|68]
 endPoint=113,211
 startPoint=135,211
 
-[6-wall@0,0|67]
+[6-wall@0,0|69]
 endPoint=113,189
 startPoint=113,211
 
-[6-wall@0,0|68]
+[6-wall@0,0|70]
 endPoint=119,207
 startPoint=119,193
 
-[6-wall@0,0|69]
+[6-wall@0,0|71]
 endPoint=129,207
 startPoint=119,207
 
-[6-wall@0,0|70]
+[6-wall@0,0|72]
 endPoint=129,193
 startPoint=129,207
 
-[6-wall@0,0|71]
+[6-wall@0,0|73]
 endPoint=160,188
 startPoint=138,189
 
-[6-wall@0,0|72]
+[6-wall@0,0|74]
 endPoint=161,211
 startPoint=160,188
 
-[6-wall@0,0|73]
+[6-wall@0,0|75]
 endPoint=139,212
 startPoint=161,211
 
-[6-wall@0,0|74]
+[6-wall@0,0|76]
 endPoint=138,189
 startPoint=139,212
 
-[6-wall@0,0|75]
+[6-wall@0,0|77]
 endPoint=145,197
 startPoint=145,207
 
-[6-wall@0,0|76]
+[6-wall@0,0|78]
 endPoint=149,193
 startPoint=145,197
 
-[6-wall@0,0|77]
+[6-wall@0,0|79]
 endPoint=154,196
 startPoint=149,193
 
-[6-wall@0,0|78]
+[6-wall@0,0|80]
 endPoint=154,207
 startPoint=154,196
 
-[6-wall@0,0|79]
+[6-wall@0,0|81]
 endPoint=154,201
 startPoint=145,202
 
-[6-wall@0,0|80]
+[6-wall@0,0|82]
 endPoint=186,189
 startPoint=164,188
 
-[6-wall@0,0|81]
+[6-wall@0,0|83]
 endPoint=185,212
 startPoint=186,189
 
-[6-wall@0,0|82]
+[6-wall@0,0|84]
 endPoint=163,211
 startPoint=185,212
 
-[6-wall@0,0|83]
+[6-wall@0,0|85]
 endPoint=164,188
 startPoint=163,211
 
-[6-wall@0,0|84]
+[6-wall@0,0|86]
 endPoint=170,193
 startPoint=180,193
 
-[6-wall@0,0|85]
+[6-wall@0,0|87]
 endPoint=170,207
 startPoint=170,193
 
-[6-wall@0,0|86]
+[6-wall@0,0|88]
 endPoint=179,207
 startPoint=170,207
 
-[6-wall@0,0|87]
+[6-wall@0,0|89]
 endPoint=211,189
 startPoint=189,189
 
-[6-wall@0,0|88]
+[6-wall@0,0|90]
 endPoint=211,211
 startPoint=211,189
 
-[6-wall@0,0|89]
+[6-wall@0,0|91]
 endPoint=189,211
 startPoint=211,211
 
-[6-wall@0,0|90]
+[6-wall@0,0|92]
 endPoint=189,189
 startPoint=189,211
 
-[6-wall@0,0|91]
+[6-wall@0,0|93]
 endPoint=195,207
 startPoint=195,193
 
-[6-wall@0,0|92]
+[6-wall@0,0|94]
 endPoint=195,200
 startPoint=205,193
 
-[6-wall@0,0|93]
+[6-wall@0,0|95]
 endPoint=205,207
 startPoint=195,200
 
-[6-wall@0,0|94]
+[6-wall@0,0|96]
 endPoint=236,189
 startPoint=214,189
 
-[6-wall@0,0|95]
+[6-wall@0,0|97]
 endPoint=236,211
 startPoint=236,189
 
-[6-wall@0,0|96]
+[6-wall@0,0|98]
 endPoint=214,211
 startPoint=236,211
 
-[6-wall@0,0|97]
+[6-wall@0,0|99]
 endPoint=214,189
 startPoint=214,211
 
-[6-wall@0,0|98]
+[6-wall@0,0|100]
 endPoint=221,207
 startPoint=221,193
 
-[6-wall@0,0|99]
+[6-wall@0,0|101]
 endPoint=230,207
 startPoint=221,207
 
-[6-wall@0,0|100]
+[6-wall@0,0|102]
 endPoint=263,190
 startPoint=241,187
 
-[6-wall@0,0|101]
+[6-wall@0,0|103]
 endPoint=260,213
 startPoint=263,190
 
-[6-wall@0,0|102]
+[6-wall@0,0|104]
 endPoint=238,210
 startPoint=260,213
 
-[6-wall@0,0|103]
+[6-wall@0,0|105]
 endPoint=241,187
 startPoint=238,210
 
-[6-wall@0,0|104]
+[6-wall@0,0|106]
 endPoint=247,192
 startPoint=256,194
 
-[6-wall@0,0|105]
+[6-wall@0,0|107]
 endPoint=245,206
 startPoint=247,192
 
-[6-wall@0,0|106]
+[6-wall@0,0|108]
 endPoint=254,208
 startPoint=245,206
 
-[6-wall@0,0|107]
+[6-wall@0,0|109]
 endPoint=253,200
 startPoint=246,199
 
-[6-wall@0,0|108]
+[6-wall@0,0|110]
 endPoint=162,165
 startPoint=139,162
 
-[6-wall@0,0|109]
+[6-wall@0,0|111]
 endPoint=159,187
 startPoint=162,165
 
-[6-wall@0,0|110]
+[6-wall@0,0|112]
 endPoint=137,185
 startPoint=159,187
 
-[6-wall@0,0|111]
+[6-wall@0,0|113]
 endPoint=139,162
 startPoint=137,185
 
-[6-wall@0,0|112]
+[6-wall@0,0|114]
 endPoint=146,181
 startPoint=145,167
 
-[6-wall@0,0|113]
+[6-wall@0,0|115]
 endPoint=149,174
 startPoint=146,181
 
-[6-wall@0,0|114]
+[6-wall@0,0|116]
 endPoint=151,182
 startPoint=149,174
 
-[6-wall@0,0|115]
+[6-wall@0,0|117]
 endPoint=155,168
 startPoint=151,182
 
-[6-wall@0,0|116]
+[6-wall@0,0|118]
 endPoint=160,214
 startPoint=138,215
 
-[6-wall@0,0|117]
+[6-wall@0,0|119]
 endPoint=161,236
 startPoint=160,214
 
-[6-wall@0,0|118]
+[6-wall@0,0|120]
 endPoint=139,237
 startPoint=161,236
 
-[6-wall@0,0|119]
+[6-wall@0,0|121]
 endPoint=138,215
 startPoint=139,237
 
-[6-wall@0,0|120]
+[6-wall@0,0|122]
 endPoint=149,225
 startPoint=144,219
 
-[6-wall@0,0|121]
+[6-wall@0,0|123]
 endPoint=154,218
 startPoint=149,225
 
-[6-wall@0,0|122]
+[6-wall@0,0|124]
 endPoint=150,232
 startPoint=149,225
 
-[6-wall@0,0|123]
+[6-wall@0,0|125]
 endPoint=160,240
 startPoint=138,240
 
-[6-wall@0,0|124]
+[6-wall@0,0|126]
 endPoint=160,262
 startPoint=160,240
 
-[6-wall@0,0|125]
+[6-wall@0,0|127]
 endPoint=138,262
 startPoint=160,262
 
-[6-wall@0,0|126]
+[6-wall@0,0|128]
 endPoint=138,240
 startPoint=138,262
 
-[6-wall@0,0|127]
+[6-wall@0,0|129]
 endPoint=145,244
 startPoint=145,251
 
-[6-wall@0,0|128]
+[6-wall@0,0|130]
 endPoint=152,244
 startPoint=145,244
 
-[6-wall@0,0|129]
+[6-wall@0,0|131]
 endPoint=154,246
 startPoint=152,244
 
-[6-wall@0,0|130]
+[6-wall@0,0|132]
 endPoint=154,248
 startPoint=154,246
 
-[6-wall@0,0|131]
+[6-wall@0,0|133]
 endPoint=152,251
 startPoint=154,248
 
-[6-wall@0,0|132]
+[6-wall@0,0|134]
 endPoint=145,251
 startPoint=152,251
 
-[6-wall@0,0|133]
+[6-wall@0,0|135]
 endPoint=145,258
 startPoint=145,251
 
-[6-wall@0,0|134]
+[6-wall@0,0|136]
 endPoint=152,258
 startPoint=145,258
 
-[6-wall@0,0|135]
+[6-wall@0,0|137]
 endPoint=154,255
 startPoint=152,258
 
-[6-wall@0,0|136]
+[6-wall@0,0|138]
 endPoint=154,253
 startPoint=154,255
 
-[6-wall@0,0|137]
+[6-wall@0,0|139]
 endPoint=152,251
 startPoint=154,253
 
-[6-wall@0,0|138]
+[6-wall@0,0|140]
 endPoint=161,266
 startPoint=139,264
 
-[6-wall@0,0|139]
+[6-wall@0,0|141]
 endPoint=160,288
 startPoint=161,266
 
-[6-wall@0,0|140]
+[6-wall@0,0|142]
 endPoint=137,286
 startPoint=160,288
 
-[6-wall@0,0|141]
+[6-wall@0,0|143]
 endPoint=139,264
 startPoint=137,286
 
-[6-wall@0,0|142]
+[6-wall@0,0|144]
 endPoint=149,283
 startPoint=150,269
 
-[6-wall@0,0|143]
+[6-wall@0,0|145]
 endPoint=153,269
 startPoint=147,269
 
-[6-wall@0,0|144]
+[6-wall@0,0|146]
 endPoint=152,283
 startPoint=146,283
 
-[6-wall@0,0|145]
+[6-wall@0,0|147]
 endPoint=160,290
 startPoint=138,290
 
-[6-wall@0,0|146]
+[6-wall@0,0|148]
 endPoint=160,313
 startPoint=160,290
 
-[6-wall@0,0|147]
+[6-wall@0,0|149]
 endPoint=138,313
 startPoint=160,313
 
-[6-wall@0,0|148]
+[6-wall@0,0|150]
 endPoint=138,290
 startPoint=138,313
 
-[6-wall@0,0|149]
+[6-wall@0,0|151]
 endPoint=145,308
 startPoint=145,294
 
-[6-wall@0,0|150]
+[6-wall@0,0|152]
 endPoint=154,308
 startPoint=145,308
 
-[6-wall@0,0|151]
+[6-wall@0,0|153]
 endPoint=160,315
 startPoint=138,315
 
-[6-wall@0,0|152]
+[6-wall@0,0|154]
 endPoint=160,338
 startPoint=160,315
 
-[6-wall@0,0|153]
+[6-wall@0,0|155]
 endPoint=138,338
 startPoint=160,338
 
-[6-wall@0,0|154]
+[6-wall@0,0|156]
 endPoint=138,315
 startPoint=138,338
 
-[6-wall@0,0|155]
+[6-wall@0,0|157]
 endPoint=145,334
 startPoint=145,320
 
-[6-wall@0,0|156]
+[6-wall@0,0|158]
 endPoint=154,334
 startPoint=145,334
 
-[6-wall@0,0|157]
+[6-wall@0,0|159]
 endPoint=159,339
 startPoint=137,342
 
-[6-wall@0,0|158]
+[6-wall@0,0|160]
 endPoint=162,362
 startPoint=159,339
 
-[6-wall@0,0|159]
+[6-wall@0,0|161]
 endPoint=140,365
 startPoint=162,362
 
-[6-wall@0,0|160]
+[6-wall@0,0|162]
 endPoint=137,342
 startPoint=140,365
 
-[6-wall@0,0|161]
+[6-wall@0,0|163]
 endPoint=144,346
 startPoint=153,344
 
-[6-wall@0,0|162]
+[6-wall@0,0|164]
 endPoint=145,353
 startPoint=144,346
 
-[6-wall@0,0|163]
+[6-wall@0,0|165]
 endPoint=154,351
 startPoint=145,353
 
-[6-wall@0,0|164]
+[6-wall@0,0|166]
 endPoint=155,358
 startPoint=154,351
 
-[6-wall@0,0|165]
+[6-wall@0,0|167]
 endPoint=146,360
 startPoint=155,358
 
-[6-blackhole@124,276|166]
-exit=48,48
-exitDeg=9
-maxspeed=18
-minspeed=0
-
-[6-ball@99,352]
+[6-ball@48,225]
 dummykey=true
 
-[6-cup@200,23|167]
+[6-cup@200,23|168]
 dummykey=true
 
 [7-hole@-50,-50|0]

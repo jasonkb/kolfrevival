@@ -75,13 +75,14 @@ and forth between Juneau and Anchorage with the cup inside its door; a 400 m spe
 dimensions laid corner to corner, rows of sand blocks marking its curves, with an inline speed skate and a long-track clap skate;
 VOTE as an Election Day pinball table: bumpers in the middle, an orbit lane round the
 top with the ballot box hanging under it, a skill shot up the plunger lane, and a voting
-booth whose black hole sends you round the orbit; the Data for Progress logo's four bars over
+booth with a windmill over its door in the roof, whose black hole sends you round the orbit (and a
+ball that comes round past the slot drops back down into the booth); the Data for Progress logo's four bars over
 DFP, with MIT's bars, Google's G in four colors (with a black hole at its heart: I'm Feeling Lucky) and
-Airbnb's Bélo; a Scrabble board with
+Airbnb's Bélo, on a slope that carries a putt round it toward the cup; a Scrabble board with
 its premium squares in their real places (sand for word premiums, water for letter
 premiums), QUACKLE played as an opening move (through the star, its Q on a double letter)
 and WAYBILLS crossing it, a few tiles askew, the cup on the triple word square at the
-top and a double word square that plays a bingo, a black hole that rolls you toward it; and a badminton court with no border but its own walls, the windmill's arm sweeping
+top; and a badminton court with no border but its own walls, the windmill's arm sweeping
 the net, the shuttlecock in the way and a racket tilted on
 each side. `personal/course.mjs`
 (which `npm run build` runs, and which refuses any sign with text) writes it to

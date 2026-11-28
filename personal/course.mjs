@@ -230,7 +230,7 @@ hole(3);
 		path(ring);
 	}
 	// the mountains, as mounds along their ridgelines (lon, lat, size)
-	const mound = ([lon, lat, w, h]) => { const [x, y] = P(lon, lat); slope(x - w / 2, y - h / 2, w, h, 'Elliptic', 4, true); };
+	const mound = ([lon, lat, w, h]) => { const [x, y] = P(lon, lat); slope(x - w / 2, y - h / 2, w, h, 'Elliptic', 4, false); };
 	// the Brooks Range, across the north from the De Longs to the border
 	for (let lon = -162; lon <= -142; lon += 1.6) mound([lon, 68.0 + Math.max(0, (lon + 150) / 10) * 0.9 + (lon < -158 ? 0.2 : 0), 15, 11]);
 	// the Alaska Range, its arc from Lake Clark round past Denali to the border
@@ -264,7 +264,7 @@ hole(3);
 	// the Alaska Marine Highway: a ferry across it, from a dock south of Dutch
 	// Harbor to the Gulf shore below the Capitol (it picks up a ball waiting on the dock)
 	// (a pier at the dock: the ferry comes in under a ball waiting against it)
-	floater(145, 324, 308, 324, 26, 18, 2);
+	floater(145, 324, 356, 324, 26, 18, 2);
 	wall(150, 322, 150, 344);
 	// (and a curved quay round the south of the dock, just clear of the ferry's
 	// lane, so a putt at the dock that runs past it comes back to it)
@@ -386,11 +386,13 @@ hole(3);
 // - The skill shot: putt right along the bottom, round the corner, up the
 //   plunger lane and round the arch. How fast you come round decides where you
 //   drop onto the floor: just right, into the slot, and it's a hole in one. Too
-//   hard and you sail past it, round the far arch and back down; too soft and
-//   you drop short, maybe through a gap into VOTE.
-// - The voting booth, bottom left: a curtain slides back and forth across its
-//   door. Get in while it's open and your ballot (a black hole) goes round the
-//   orbit by itself, to the lane's floor by the slot (or, now and then, in).
+//   hard and you sail past it, round the far arch, down the return lane and
+//   into the voting booth; too soft and you drop short, maybe through a gap
+//   into VOTE.
+// - The voting booth, bottom left, its door in its roof, a windmill's arm
+//   sweeping across inside it. Drop in and your ballot (a black hole) goes round
+//   the orbit by itself, to the lane's floor by the slot (or, now and then, in;
+//   or past it, back down the return lane and into the booth again).
 // - Or up the middle into VOTE, in bumpers: chaos, but a lucky bounce up
 //   through a gap in the lane's floor can still find its way to the slot.
 hole(3);
@@ -430,11 +432,14 @@ hole(3);
 	// VOTE, in bumpers
 	const w = spellWidth('VOTE', 16, 20);
 	spell('VOTE', (L + b0) / 2 - w / 2 + 6, 172, 16, bumper, 20);
-	// the voting booth, its door facing you, a curtain sliding across it
-	const k0 = 20, k1 = 84, t0 = 268, t1 = 336;
-	path([[k1, t0 + 18], [k1, t0], [k0, t0], [k0, t1], [k1, t1], [k1, t1 - 18]]);
-	// (open at the top of its travel, drawn across the door at the bottom)
-	floater(k1 + 2, t0 - 25, k1 + 2, t0 + 15, 6, 40, 1, { t: true, b: true, l: true, r: true });
+	// the voting booth, in the corner under the return lane, its door in its roof:
+	// a windmill, its arm sweeping across inside the door (a ball that comes round
+	// the orbit, past the slot and down the return lane drops in)
+	const k0 = 10, k1 = 82, t0 = 268, t1 = 336, nh = 8;
+	path([[k0, t1], [k1, t1], [k1, t0]]);
+	windmill(k0, t0 - nh, k1 - k0, nh, 3, { t: false, b: false, l: false, r: true });
+	// (its floor a hollow round the ballot, so a ball that drops in rolls to it)
+	slope((k0 + k1) / 2 - 30, (t0 + t1) / 2 - 30, 60, 60, 'Elliptic', 3, true);
 	// the ballot: out at the foot of the plunger lane, heading up it
 	blackhole((k0 + k1) / 2, (t0 + t1) / 2, 370, 300, 90, 3.5, 3.95);
 }
@@ -472,6 +477,9 @@ hole(3);
 	}
 	// the cup sits on a crown: a gentle mound, so it takes touch to stop a ball on it
 	slope(xs[3] + w / 2 - 26, tops[3] - 20 - 26, 52, 52, 'Elliptic', 3, true);
+	// (from beside MIT, over the Bélo to the cup's side, a gentle slope down to the
+	// right: a putt round the Bélo carries on toward the cup)
+	slope(150, 100, 190, 113, 'Horizontal', 2, true);
 	// MIT (the 2003 logo: 321 x 166, bars 35 wide)
 	{
 		const m = 0.5, X = (u) => 150 + u * m, Y = (v) => 16 + v * m;
@@ -510,9 +518,6 @@ hole(3);
 // letter premiums (big for triple), sand for the word premiums (big for
 // triple), a bumper for the star; QUACKLE and WAYBILLS crossing in tiles, a
 // few of them set down a little askew. The cup is on the top's triple word score.
-// One double word square near the tee is a black hole: play it with the right
-// touch and your ball comes up on the top left double word square, rolling for the
-// triple word cup: a bingo, in one.
 hole(3);
 {
 	const cell = 380 / 15, X = (c) => 10 + (c + 0.5) * cell, Y = (r) => 10 + (r + 0.5) * cell;
@@ -531,20 +536,14 @@ hole(3);
 	// the gaps between them stay far too narrow for a ball)
 	const askew = new Map([['7,3', -6], ['7,6', 3], ['7,9', 8], ['7,5', -2], ['6,5', 6], ['8,5', -3], ['10,5', 4], ['13,5', -8]]);
 	const cupAt = [0, 7];
-	const bh = [10, 4], out = [1, 1];
-	const free = ([r, c]) => !tiles.has(`${r},${c}`) && !(r === cupAt[0] && c === cupAt[1]) && !(r === bh[0] && c === bh[1]) && !(r === out[0] && c === out[1]);
+	const free = ([r, c]) => !tiles.has(`${r},${c}`) && !(r === cupAt[0] && c === cupAt[1]);
 	for (const [r, c] of TW.filter(free)) sand(X(c), Y(r), 22, 22);
 	for (const [r, c] of DW.filter(free)) sand(X(c), Y(r), 14, 14);
 	for (const [r, c] of TL.filter(free)) puddle(X(c), Y(r), 20, 20);
 	for (const [r, c] of DL.filter(free)) puddle(X(c), Y(r), 12, 12);
 	if (free([7, 7])) bumper(X(7), Y(7));
 	for (const [rc, ch] of tiles) { const [r, c] = rc.split(',').map(Number); tile(X(c), Y(r), cell - 3, ch, askew.get(rc) || 0); }
-	// (the black hole sends the ball out at the speed it went in, scaled: drop it in
-	// gently and it comes out just right for the cup, 150 px away; too hard and it
-	// rolls past)
-	const toCup = Math.round(Math.atan2(Y(out[0]) - Y(cupAt[0]), X(cupAt[1]) - X(out[1])) * 180 / Math.PI);
-	blackhole(X(bh[1]), Y(bh[0]), X(out[1]), Y(out[0]), toCup, 0, 18);
-	ball(X(3), Y(13));
+	ball(X(1), Y(8));
 	cup(X(cupAt[1]), Y(cupAt[0]));
 }
 
