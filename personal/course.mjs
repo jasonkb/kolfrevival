@@ -13,8 +13,8 @@ import fs from 'node:fs';
 
 const holes = [];
 let cur = null;
-function hole(par, maxstrokes = 10) {
-	cur = { par, maxstrokes, items: [], id: 1 };
+function hole(par, maxstrokes = 10, { border = true } = {}) {
+	cur = { par, maxstrokes, border, items: [], id: 1 };
 	holes.push(cur);
 	return cur;
 }
@@ -34,7 +34,7 @@ const slope = (x, y, w, h, gradient, grade, reversed = false) => add('slope', x,
 const bumper = (cx, cy) => add('bumper', cx, cy, { dummykey: 'true' });
 const windmill = (x, y, w, h, speed, o) => add('windmill', x, y, { width: w, height: h, speed, bottom: 'true', ...walls(o) });
 const poolball = (cx, cy, n = 1) => add('poolball', cx, cy, { number: n });
-// a black hole (by its centre): a ball that drops in comes out at the exit, heading exitDeg (0 = right, 90 = down)
+// a black hole (by its centre): a ball that drops in comes out at the exit, heading exitDeg (Kolf's angles: counter-clockwise, 0 = right, 90 = up, 270 = down)
 const blackhole = (cx, cy, ex, ey, exitDeg, minspeed, maxspeed) => add('blackhole', cx, cy, { exit: `${Math.round(ex)},${Math.round(ey)}`, exitDeg, minspeed, maxspeed });
 // a floater (by its top left), sliding back and forth between two top-left points; with no walls it's a raft
 const floater = (x0, y0, x1, y1, w, h, speed, o = { t: false, b: false, l: false, r: false }) => add('floater', x1, y1, { ...walls(o), startPoint: `${Math.round(x0)},${Math.round(y0)}`, endPoint: `${Math.round(x1)},${Math.round(y1)}`, width: w, height: h, speed });
@@ -97,10 +97,11 @@ hole(3);
 	const gapY = 34, sep = 217;
 	// the chute, and the wall with a gap in it
 	slope(237, 16, 150, 36, 'Horizontal', 8, false);
-	// (where your ball comes to rest after the break, steeply downhill, so it rolls
-	// out of line with the gap: a pool ball bouncing back can't knock it onto the
-	// chute, which would send it back through the gap after them)
-	slope(221, 12, 16, 50, 'Vertical', 5, true);
+	// (where your ball stops after the break, steeply downhill, so it rolls out of
+	// line with the gap: a pool ball bouncing back can't knock it onto the chute,
+	// which would send it back through the gap after them. It rolls just far
+	// enough to come to rest on the Big Dipper, as the end star of its handle)
+	slope(221, 12, 16, 30, 'Vertical', 5, true);
 	ball(373, gapY);
 	wall(sep, 10, sep, gapY - 8);
 	wall(sep, gapY + 8, sep, 210);
@@ -153,8 +154,9 @@ hole(3);
 	slope(tR, fy0, sR + 1 - tR, fy1 - fy0, 'Horizontal', 2, false);
 	slope(tL - 1, tMid, tR - tL + 2, fy1 - tMid, 'Vertical', 2, false);
 	slope(tL - 1, tTop, tR - tL + 2, tMid - tTop, 'Vertical', 3, true);
-	// the black hole at the tip of the J, out at the top left of the cascade
-	blackhole((tL + tR) / 2, tTop + 8, 30, 22, 90, 1, 2);
+	// the black hole at the tip of the J: it shoots the ball from low on the left
+	// of the cascade, up over the shuttlecock's feathers and down into it
+	blackhole((tL + tR) / 2, tTop + 8, 24, 118, 67, 4.5, 4.5);
 	// K and B in water, and a raft gliding across them
 	// (each dot a little different, as if dabbed on by hand)
 	let seed = 7;
@@ -166,8 +168,10 @@ hole(3);
 	floater(362, 190, 194, 352, 22, 18, 1);
 	// the Alaska flag: the Big Dipper and the North Star, gold (in sand), where
 	// they are on the flag (its 1416 x 1000 field, in Wikimedia's drawing)
-	const flag = ([fx, fy], d) => sand(244 + (fx - 229) * 0.14, 70 + (fy - 187) * 0.14, d, d);
-	[[229, 399], [396, 461], [479, 550], [563, 643], [552, 774], [740, 836], [813, 732]].forEach((p) => flag(p, 11));
+	const at = ([fx, fy]) => [236 + (fx - 229) * 0.14, 81 + (fy - 187) * 0.14];
+	const flag = (p, d) => sand(...at(p), d, d);
+	// (the end of the handle is your ball, once it comes to rest after the break)
+	[[396, 461], [479, 550], [563, 643], [552, 774], [740, 836], [813, 732]].forEach((p) => flag(p, 11));
 	flag([1158, 187], 18);
 	cup(56, 374);
 }
@@ -280,19 +284,16 @@ hole(3);
 }
 
 // ---------------------------------------------------------------- 4 Righteous fights
-// Uphill against the slopes, through VOTE (bumpers), to a ballot box in the top
-// left corner: in through the slot in its floor, and the cup is in its far
-// corner. Straight through the letters is chaos; an alley up the left edge
-// lines you up with the slot, and two rafts rescue a ball the letters throw
-// off: a lift up the narrow alley on the right, and a ferry along under the
-// box, from the right side over to the slot.
+// Vote by mail. The ballot box is in the top left corner: in through the slot in
+// its floor, and the cup is in its far corner. Between you and it, VOTE, in
+// bumpers, uphill: chaos. But a mail truck drives back and forth across the
+// course just above you, its back door open toward you and a mail slot (a black
+// hole) inside: time a putt in through its door, and your ballot comes out
+// under the ballot box, up through the slot, and in. Or walk it in: up the
+// alley on the left, through the slot yourself.
 hole(3);
-// (the slopes stop short of both alleys, and below the ferry's lane: a ball
-// riding a raft still feels a slope, and would slide off)
 slope(60, 290, 312, 60, 'Vertical', 2, true);
 slope(60, 128, 312, 22, 'Vertical', 3, true);
-// (the letters leave an alley up the left edge, for the lift, and a narrow one
-// up the right edge, to where the ferry sets out)
 spell('VOTE', 82, 156, 18, bumper, 28);
 {
 	// the box, in the corner; its slot opens downward
@@ -302,34 +303,57 @@ spell('VOTE', 82, 156, 18, bumper, 28);
 	// a check mark on the ballot (off the line from the slot to the cup)
 	path([[86, 76], [96, 88], [116, 60]]);
 	cup(108, 28);
-	// the ferry, and a lift up the narrow alley on the right, to the ferry's lane
-	floater(360, y1 + 4, s1 + 6, y1 + 4, 28, 22, 1);
-	floater(374, 352, 374, y1 + 28, 14, 20, 1);
+	// the mail truck: a floater with walls on three sides, its back door (the
+	// bottom side) open toward the tee, and the mail slot inside, riding with it
+	const tw = 30, th = 34, ty = 244, tx0 = 16, tx1 = 344;
+	floater(tx0, ty, tx1, ty, tw, th, 2, { t: true, b: false, l: true, r: true });
+	// (it starts at its right end: the slot goes there too, and rides along.
+	// The ballot comes out under the ballot box heading up through its slot (Kolf
+	// measures exitDeg counterclockwise from the right, with y up: 70 is up and a
+	// little right), lands in the box, and, only off a firm putt that still drops
+	// into the mail slot, rolls on into the cup)
+	blackhole(tx1 + tw / 2, ty + 13, 36, 116, 70, 1, 3.5);
 }
 ball(200, 370);
 
 // ---------------------------------------------------------------- 5 Engineering & analytics
 // The Data for Progress mark: four bars side by side, as in its logo (each 45
-// wide, standing 96, 139, 125 and 175 tall, measured from the logo), in walls,
-// with the cup on top of the tallest. Between you and it: MIT's logo (its seven
-// bars, from MIT's own drawing; the i's gray bar is painted on, so the ball can
-// roll through it), Airbnb's Bélo in walls, and Google's G in its four colours
+// wide, standing 96, 139, 125 and 175 tall, measured from the logo, a line between each two), in walls,
+// with DFP beneath, and the cup above the tallest, on a crown: a gentle mound that
+// takes touch to stop a ball on. Between you and it: MIT's logo (its seven
+// bars, from MIT's own drawing; the i's gray bar painted, with its walls up), Airbnb's Bélo in walls (traced from its drawing), and Google's G in its four colours
 // (red bumpers, yellow sand, green mounds, blue water).
 hole(3);
 {
 	const rect = (x0, y0, x1, y1) => path([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]);
-	// Data for Progress, standing on the bottom of the course, up against its right side
-	const w = 45, base = 389, right = 389;
+	// Data for Progress, standing on its name, up against the course's right side
+	const w = 45, base = 352, right = 389;
 	const tops = [96, 139, 125, 175].map((h) => base - h);
 	const xs = [0, 1, 2, 3, 4].map((i) => right - (4 - i) * w);
-	for (let i = 0; i < 4; i++) wall(xs[i], Math.min(tops[i - 1] ?? base, tops[i]), xs[i], i ? Math.max(tops[i - 1], tops[i]) : base);
+	// (each bar its own box, a line between each two, as in the logo)
+	for (let i = 0; i < 4; i++) wall(xs[i], base, xs[i], Math.min(tops[i - 1] ?? base, tops[i]));
 	tops.forEach((t, i) => wall(xs[i], t, xs[i + 1], t));
+	wall(xs[0], base, xs[4], base);
+	// and its name beneath, in walls
+	{
+		const G = {
+			D: [[[0, 0], [2.6, 0], [4, 1.4], [4, 4.6], [2.6, 6], [0, 6], [0, 0]]],
+			F: [[[4, 0], [0, 0], [0, 6]], [[0, 2.8], [3, 2.8]]],
+			P: [[[0, 6], [0, 0], [3, 0], [4, 1], [4, 2], [3, 3], [0, 3]]],
+		};
+		const k = 4, y0 = 360, x0 = (xs[0] + xs[4]) / 2 - (3 * 4 * k + 2 * 2.5 * k) / 2;
+		[...'DFP'].forEach((ch, n) => { for (const st of G[ch]) path(st.map(([u, v]) => [x0 + n * 6.5 * k + u * k, y0 + v * k])); });
+	}
+	// the cup sits on a crown: a gentle mound, so it takes touch to stop a ball on it
+	slope(xs[3] + w / 2 - 26, tops[3] - 20 - 26, 52, 52, 'Elliptic', 3, true);
 	// MIT (the 2003 logo: 321 x 166, bars 35 wide)
 	{
 		const m = 0.5, X = (u) => 150 + u * m, Y = (v) => 16 + v * m;
 		const bar = (u0, v0, u1, v1) => rect(X(u0), Y(v0), X(u1), Y(v1));
 		bar(0, 0, 35, 166); bar(57, 0, 92, 113); bar(114, 0, 149, 166); // M
-		bar(171, 0, 206, 33); paint(X(171), Y(53), 35 * m, 113 * m); // i (its body gray: painted)
+		bar(171, 0, 206, 33); // the i's dot
+		// (its body gray, as in the logo: painted, with its walls up, like the other bars)
+		add('sign', X(171), Y(53), { Comment: '', width: Math.round(35 * m), height: Math.round(113 * m), ...walls() });
 		bar(229, 53, 264, 166); bar(229, 0, 321, 33); // T
 	}
 	// Google's G
@@ -341,17 +365,13 @@ hole(3);
 		for (const d of [322, 340, 358]) puddle(...P(d), 15, 15); // blue
 		puddle(cx + R / 2 + 4, cy, R - 6, 13); // its bar
 	}
-	// Airbnb's Bélo: a heart upside down (its top rounded), with a loop where its two lobes meet
+	// Airbnb's Bélo, exactly: the outline of its shape in Airbnb's logo (Wikimedia
+	// Commons, Airbnb_Logo_Bélo.svg: a 93 x 100 drawing), its curves flattened to
+	// within 0.7 of a unit: the outside, the loop's hole, and the hole inside the band
 	{
-		const bx = 205, by = 160, s = 2.4;
-		const pts = [];
-		for (let i = 0; i <= 40; i++) {
-			const t = -Math.PI + (2 * Math.PI * i) / 40;
-			const x = 0.85 * 16 * Math.sin(t) ** 3 + 9 * Math.sin(t) * Math.sin(t / 2) ** 2, y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-			pts.push([bx + x * s, by + y * s * 1.25]);
-		}
-		path(pts);
-		path(arc(bx, by - 0.3 * s, 5 * s, 6.6 * s, Math.PI / 2, Math.PI / 2 + 2 * Math.PI, 16));
+		const k = 0.85, ox = 166, oy = 110;
+		const BELO = [[[91.5,71],[90,67.4],[87.7,62.3],[65.5,17],[62.8,11.7],[59.2,6.2],[53.5,1.6],[46.5,0],[39.5,1.6],[33.7,6],[30.1,11.5],[27.7,16.2],[5.3,62],[2.9,67.3],[1.4,70.9],[0.1,76.3],[0.2,81.7],[1.7,87.1],[4.5,91.8],[8.4,95.6],[13.2,98.3],[21.3,99.9],[23.9,99.7],[28.9,98.6],[33.9,96.3],[40,92],[46.3,85.9],[52.7,92],[58.7,96.3],[63.7,98.6],[68.7,99.7],[71.3,99.9],[79.4,98.3],[84.2,95.6],[88.1,91.7],[90.9,87],[92.4,81.7],[92.7,76.4],[91.5,71],[91.5,71]],[[46.4,76.2],[39.8,66.4],[36.3,57.6],[36,51.5],[37.6,47.3],[41.3,44.1],[46.4,42.9],[51.5,44.1],[55.2,47.3],[56.8,51.5],[56.5,57.6],[53,66.3],[46.4,76.2],[46.4,76.2]],[[86.3,80.9],[83.3,88],[77.2,92.6],[69.6,93.6],[62,91],[56.5,87.1],[50.6,81.3],[58.6,69.7],[62.7,59.2],[63.2,50.7],[60.5,43.9],[54.5,38.7],[46.4,36.8],[38.3,38.7],[32.3,43.9],[29.6,50.7],[30.1,59.2],[34.3,69.7],[42.2,81.4],[36.3,87.2],[30.8,91.1],[23.2,93.7],[15.6,92.7],[9.5,88.1],[6.5,81],[7.4,73.2],[8.7,70],[11,65],[33.1,19.9],[35.8,14.7],[38.6,10.3],[42.2,7.5],[46.6,6.6],[51,7.5],[54.6,10.3],[57.4,14.7],[59.8,19.3],[82,64.9],[84.3,70],[85.6,73.2],[86.3,80.9],[86.3,80.9]]];
+		for (const sub of BELO) path(sub.map(([u, v]) => [ox + u * k, oy + v * k]));
 	}
 	ball(28, 28);
 	cup(xs[3] + w / 2, tops[3] - 20);
@@ -392,14 +412,20 @@ hole(3);
 }
 
 // ---------------------------------------------------------------- 7 Badminton
-// A badminton court: through the net (a windmill) into the far court, where
-// a shuttlecock lies between you and the cup. A racket waits on each side of the net.
-hole(3);
+// A badminton court, walled in (no border walls: the court is the hole). The
+// net is a windmill: its arm sweeps the net line, and the gap in the net is
+// the middle half. The cup is in the far court, with a shuttlecock lying in the
+// way. Or serve: drop the ball into the black hole where the server stands, in
+// the right service court, and it comes out across the net, at the back of the
+// diagonally opposite service court, as a serve goes, heading down into it; the
+// harder you serve, the farther it goes (too hard, and it runs back through the
+// net). Don't overshoot the cup: there's water behind it. A racket lies, at a
+// jaunty angle, each side.
+hole(3, 10, { border: false });
 {
-	const L = 120, R = 280, top = 40, base = 378, net = 210;
-	wall(L, top, L, 390);
-	wall(R, top, R, 390);
-	wall(L, top, R, top);
+	const L = 120, R = 280, top = 40, base = 378, net = 210, bottom = 389;
+	path([[L, bottom], [L, top], [R, top], [R, bottom], [L, bottom]]);
+	// the lines: doubles and singles sidelines, back lines, short and long service lines, centre lines
 	paint(L + 12, top, 2, base - top);
 	paint(R - 14, top, 2, base - top);
 	paint(L, top + 14, R - L, 2);
@@ -409,14 +435,25 @@ hole(3);
 	paint(L, net + 44, R - L, 2);
 	paint(199, top, 2, net - 46 - top);
 	paint(199, net + 44, 2, base - net - 44);
-	windmill(L, net - 15, R - L, 30, 5, { t: false, b: false, l: true, r: true });
+	// the net: a windmill whose arm sweeps right along the net line (its arm runs
+	// 4 px below the windmill's bottom edge)
+	const nh = 12;
+	windmill(L, net - 4 - nh, R - L, nh, 5, { t: false, b: false, l: true, r: true });
 	ball(166, 352);
-	cup(232, 100);
+	const cupX = 232, cupY = 100;
+	cup(cupX, cupY);
+	// the serve: the black hole where the server stands, just behind the short
+	// service line in the right service court; out at the back of the far left
+	// service court, heading down into it and a little right (Kolf's exitDeg:
+	// counter-clockwise, y up, so 290 is down and a little right)
+	blackhole(230, net + 62, 150, 70, 290, 1, 3.2);
+	// the water behind the cup
+	puddle(268, 80, 20, 26);
 	// a shuttlecock right in the way, past the net: its cork toward the tee (a
 	// ring of walls, filled with sand for the cork's colour), its feathers flaring
 	// toward the cup; go round it, or off a wall
 	{
-		const tx = 166, ty = 352, cx = 232, cy = 100;
+		const tx = 166, ty = 352, cx = cupX, cy = cupY;
 		const len = Math.hypot(cx - tx, cy - ty), ux = (cx - tx) / len, uy = (cy - ty) / len; // along the line
 		const at = (along, across) => [tx + ux * along - uy * across, ty + uy * along + ux * across];
 		const k = len - 56; // the cork, 56 px short of the cup
@@ -430,20 +467,40 @@ hole(3);
 		path([at(base, 2), at(tip - 2, 6)]);
 		path([at(tip, -17), at(tip - 2, -6), at(tip - 2, 6), at(tip, 17)]);
 	}
+	// two rackets, tilted: a frame of walls, strings in paint. Tilted by atan(1/2),
+	// so each string is a staircase of short straight runs: 1 px over for every 2
+	// down along the racket, 2 over for every 1 across it
+	function racket(hx, hy, flip) {
+		const rx = 25, ry = 34, s = flip ? -1 : 1;
+		const c = 2 / Math.sqrt(5), sn = s / Math.sqrt(5); // cos and sin of the tilt
+		// local (u across, v along the racket, handle toward +v) to the course
+		const P = (u, v) => [hx + u * c - v * sn, hy + u * sn + v * c];
+		path(arc(0, 0, rx, ry, 0, 2 * Math.PI, 28).map(([u, v]) => P(u, v)));
+		const neck = ry, shaft = neck + 20, grip = shaft + 12, end = grip + 46;
+		path([P(-11, neck - 4), P(0, shaft), P(11, neck - 4)]);
+		wall(...P(0, shaft), ...P(0, grip));
+		path([P(-4, grip), P(-4, end), P(4, end), P(4, grip), P(-4, grip)]);
+		const inside = (x, y) => { const dx = x - hx, dy = y - hy; const u = dx * c + dy * sn, v = -dx * sn + dy * c; return (u / (rx - 3.5)) ** 2 + (v / (ry - 3.5)) ** 2 < 1; };
+		// mains (along the racket): per 2 px down, 1 px over (sideways sign s)
+		for (let u = -rx + 8; u < rx - 4; u += 8) {
+			const [x0, y0] = P(u, 0);
+			for (let y = Math.floor(hy - ry - 10); y < hy + ry + 10; y += 2) {
+				const x = x0 - s * (y - y0) / 2;
+				if (inside(x, y) && inside(x, y + 2)) paint(Math.round(x), y, 1, 2);
+			}
+		}
+		// crosses: per 2 px across, 1 px up or down
+		for (let v = -ry + 8; v < ry - 4; v += 8) {
+			const [x0, y0] = P(0, v);
+			for (let x = Math.floor(hx - rx - 10); x < hx + rx + 10; x += 2) {
+				const y = y0 + s * (x - x0) / 2;
+				if (inside(x, y) && inside(x + 2, y)) paint(x, Math.round(y), 2, 1);
+			}
+		}
+	}
+	racket(62, 250, false);
+	racket(338, 150, true);
 }
-// two rackets, one each side of the net: a frame of walls, strings in paint
-function racket(cx, cy, up) {
-	const rx = 28, ry = 38, d = up ? -1 : 1; // d: which way the handle points
-	path(arc(cx, cy, rx, ry, 0, 2 * Math.PI, 28));
-	const neck = cy + d * ry, shaft = neck + d * 22, end = shaft + d * 52;
-	path([[cx - 12, neck - d * 4], [cx, shaft], [cx + 12, neck - d * 4]]);
-	wall(cx, shaft, cx, shaft + d * 14);
-	path([[cx - 4, shaft + d * 14], [cx - 4, end], [cx + 4, end], [cx + 4, shaft + d * 14], [cx - 4, shaft + d * 14]]);
-	for (let x = cx - rx + 7; x < cx + rx - 4; x += 7) { const h = ry * Math.sqrt(1 - ((x - cx) / rx) ** 2) - 3; paint(x, cy - h, 1, 2 * h); }
-	for (let y = cy - ry + 7; y < cy + ry - 4; y += 7) { const w = rx * Math.sqrt(1 - ((y - cy) / ry) ** 2) - 3; paint(cx - w, y, 2 * w, 1); }
-}
-racket(62, 262, false);
-racket(338, 150, true);
 
 // ---------------------------------------------------------------- not a word on any sign
 holes.forEach((h, i) => {
@@ -454,7 +511,7 @@ holes.forEach((h, i) => {
 const out = ['[0-course@-50,-50]', 'author=Jason Katz-Brown', 'name=Jason Katz-Brown', ''];
 holes.forEach((h, i) => {
 	const n = i + 1;
-	out.push(`[${n}-hole@-50,-50|0]`, 'borderWalls=true', 'hasFinalLoad=true', `maxstrokes=${h.maxstrokes}`, `par=${h.par}`, '');
+	out.push(`[${n}-hole@-50,-50|0]`, `borderWalls=${h.border}`, 'hasFinalLoad=true', `maxstrokes=${h.maxstrokes}`, `par=${h.par}`, '');
 	for (const it of h.items) {
 		out.push(`[${n}-${it.type}@${it.x},${it.y}${it.id == null ? '' : '|' + it.id}]`);
 		for (const k of Object.keys(it.props).sort()) out.push(`${k}=${it.props[k]}`);
