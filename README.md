@@ -69,9 +69,8 @@ in gold sand; the K is drawn in water and the B in dabs of it, and a big raft sa
 forth along the bank shot off the right wall, over the bits of both letters in its way, to a
 kicker that turns it into the tunnel under the J and on to the cup: a hole in one, if you time
 it with the raft. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
-of the Aleutians included, the Brooks Range and the Alaska Range as ridges: tee off at
-Dutch Harbor, then take the Alaska Marine Highway ferry across the North Pacific or fly
-Alaska Airlines through a black hole past Kodiak, to the State Capitol, which glides back
+of the Aleutians included, the Brooks Range and the Alaska Range as mounds: tee off at
+Dutch Harbor, then take the Alaska Marine Highway ferry across the North Pacific to the State Capitol, which glides back
 and forth between Juneau and Anchorage with the cup inside its door; a 400 m speed skating oval to the ISU's
 dimensions laid corner to corner, rows of sand blocks marking its curves, with an inline speed skate and a long-track clap skate;
 VOTE as an Election Day pinball table: bumpers in the middle, an orbit lane round the

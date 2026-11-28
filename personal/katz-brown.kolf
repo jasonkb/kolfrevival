@@ -3332,12 +3332,6 @@ reversed=true
 stuckOnGround=true
 width=32
 
-[2-blackhole@262,200|571]
-exit=320,372
-exitDeg=90
-maxspeed=3.4
-minspeed=1.4
-
 [3-hole@-50,-50|0]
 borderWalls=true
 hasFinalLoad=true
@@ -8300,7 +8294,7 @@ startPoint=239,172
 endPoint=239,179
 startPoint=239,179
 
-[5-ball@28,28]
+[5-ball@46,62]
 dummykey=true
 
 [5-cup@367,157|162]
