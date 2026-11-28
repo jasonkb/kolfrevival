@@ -16,81 +16,89 @@ reversed=false
 stuckOnGround=false
 width=150
 
+[1-slope@221,12|2]
+grade=5
+gradient=Vertical
+height=50
+reversed=true
+stuckOnGround=false
+width=16
+
 [1-ball@373,34]
 dummykey=true
 
-[1-wall@0,0|2]
+[1-wall@0,0|3]
 endPoint=217,26
 startPoint=217,10
 
-[1-wall@0,0|3]
+[1-wall@0,0|4]
 endPoint=217,210
 startPoint=217,42
 
-[1-poolball@217,34|4]
+[1-poolball@217,34|5]
 number=1
 
-[1-poolball@211,30|5]
+[1-poolball@211,30|6]
 number=2
 
-[1-poolball@211,38|6]
+[1-poolball@211,38|7]
 number=3
 
-[1-poolball@204,27|7]
+[1-poolball@204,27|8]
 number=4
 
-[1-poolball@204,34|8]
+[1-poolball@204,34|9]
 number=5
 
-[1-poolball@204,41|9]
+[1-poolball@204,41|10]
 number=6
 
-[1-poolball@198,23|10]
+[1-poolball@198,23|11]
 number=7
 
-[1-poolball@198,30|11]
+[1-poolball@198,30|12]
 number=8
 
-[1-poolball@198,38|12]
+[1-poolball@198,38|13]
 number=9
 
-[1-poolball@198,45|13]
+[1-poolball@198,45|14]
 number=10
 
-[1-poolball@191,19|14]
+[1-poolball@191,19|15]
 number=11
 
-[1-poolball@191,27|15]
+[1-poolball@191,27|16]
 number=12
 
-[1-poolball@191,34|16]
+[1-poolball@191,34|17]
 number=13
 
-[1-poolball@191,41|17]
+[1-poolball@191,41|18]
 number=14
 
-[1-poolball@191,49|18]
+[1-poolball@191,49|19]
 number=15
 
-[1-poolball@185,16|19]
+[1-poolball@185,16|20]
 number=16
 
-[1-poolball@185,23|20]
+[1-poolball@185,23|21]
 number=17
 
-[1-poolball@185,30|21]
+[1-poolball@185,30|22]
 number=18
 
-[1-poolball@185,38|22]
+[1-poolball@185,38|23]
 number=19
 
-[1-poolball@185,45|23]
+[1-poolball@185,45|24]
 number=20
 
-[1-poolball@185,53|24]
+[1-poolball@185,53|25]
 number=21
 
-[1-slope@11,58|25]
+[1-slope@11,58|26]
 grade=5
 gradient=Vertical
 height=170
@@ -98,7 +106,7 @@ reversed=true
 stuckOnGround=false
 width=204
 
-[1-slope@11,12|26]
+[1-slope@11,12|27]
 grade=5
 gradient=Vertical
 height=46
@@ -106,7 +114,7 @@ reversed=true
 stuckOnGround=false
 width=162
 
-[1-slope@173,12|27]
+[1-slope@173,12|28]
 grade=4
 gradient=Horizontal
 height=46
@@ -114,7 +122,7 @@ reversed=false
 stuckOnGround=false
 width=42
 
-[1-slope@173,12|28]
+[1-slope@173,12|29]
 grade=5
 gradient=Vertical
 height=50
@@ -122,7 +130,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@175,12|29]
+[1-slope@175,12|30]
 grade=5
 gradient=Vertical
 height=50
@@ -130,7 +138,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@177,12|30]
+[1-slope@177,12|31]
 grade=5
 gradient=Vertical
 height=50
@@ -138,7 +146,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@179,12|31]
+[1-slope@179,12|32]
 grade=5
 gradient=Vertical
 height=50
@@ -146,7 +154,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@181,57|32]
+[1-slope@181,57|33]
 grade=5
 gradient=Vertical
 height=5
@@ -154,7 +162,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@183,57|33]
+[1-slope@183,57|34]
 grade=5
 gradient=Vertical
 height=5
@@ -162,7 +170,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@185,57|34]
+[1-slope@185,57|35]
 grade=5
 gradient=Vertical
 height=5
@@ -170,7 +178,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@187,57|35]
+[1-slope@187,57|36]
 grade=5
 gradient=Vertical
 height=5
@@ -178,7 +186,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@189,12|36]
+[1-slope@189,12|37]
 grade=5
 gradient=Vertical
 height=3
@@ -186,7 +194,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@189,53|37]
+[1-slope@189,53|38]
 grade=5
 gradient=Vertical
 height=9
@@ -194,7 +202,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@191,12|38]
+[1-slope@191,12|39]
 grade=5
 gradient=Vertical
 height=3
@@ -202,7 +210,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@191,53|39]
+[1-slope@191,53|40]
 grade=5
 gradient=Vertical
 height=9
@@ -210,7 +218,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@193,12|40]
+[1-slope@193,12|41]
 grade=5
 gradient=Vertical
 height=3
@@ -218,7 +226,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@193,53|41]
+[1-slope@193,53|42]
 grade=5
 gradient=Vertical
 height=9
@@ -226,7 +234,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@195,12|42]
+[1-slope@195,12|43]
 grade=5
 gradient=Vertical
 height=6
@@ -234,7 +242,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@195,50|43]
+[1-slope@195,50|44]
 grade=5
 gradient=Vertical
 height=12
@@ -242,7 +250,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@197,12|44]
+[1-slope@197,12|45]
 grade=5
 gradient=Vertical
 height=6
@@ -250,7 +258,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@197,50|45]
+[1-slope@197,50|46]
 grade=5
 gradient=Vertical
 height=12
@@ -258,7 +266,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@199,12|46]
+[1-slope@199,12|47]
 grade=5
 gradient=Vertical
 height=6
@@ -266,7 +274,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@199,50|47]
+[1-slope@199,50|48]
 grade=5
 gradient=Vertical
 height=12
@@ -274,7 +282,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@201,12|48]
+[1-slope@201,12|49]
 grade=5
 gradient=Vertical
 height=10
@@ -282,7 +290,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@201,46|49]
+[1-slope@201,46|50]
 grade=5
 gradient=Vertical
 height=16
@@ -290,7 +298,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@203,12|50]
+[1-slope@203,12|51]
 grade=5
 gradient=Vertical
 height=10
@@ -298,7 +306,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@203,46|51]
+[1-slope@203,46|52]
 grade=5
 gradient=Vertical
 height=16
@@ -306,7 +314,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@205,12|52]
+[1-slope@205,12|53]
 grade=5
 gradient=Vertical
 height=10
@@ -314,7 +322,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@205,46|53]
+[1-slope@205,46|54]
 grade=5
 gradient=Vertical
 height=16
@@ -322,7 +330,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@207,12|54]
+[1-slope@207,12|55]
 grade=5
 gradient=Vertical
 height=10
@@ -330,7 +338,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@207,46|55]
+[1-slope@207,46|56]
 grade=5
 gradient=Vertical
 height=16
@@ -338,7 +346,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@209,12|56]
+[1-slope@209,12|57]
 grade=5
 gradient=Vertical
 height=14
@@ -346,7 +354,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@209,42|57]
+[1-slope@209,42|58]
 grade=5
 gradient=Vertical
 height=20
@@ -354,7 +362,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@211,12|58]
+[1-slope@211,12|59]
 grade=5
 gradient=Vertical
 height=14
@@ -362,7 +370,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@211,42|59]
+[1-slope@211,42|60]
 grade=5
 gradient=Vertical
 height=20
@@ -370,7 +378,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@213,12|60]
+[1-slope@213,12|61]
 grade=5
 gradient=Vertical
 height=14
@@ -378,7 +386,7 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-slope@213,42|61]
+[1-slope@213,42|62]
 grade=5
 gradient=Vertical
 height=20
@@ -386,70 +394,70 @@ reversed=true
 stuckOnGround=false
 width=2
 
-[1-wall@0,0|62]
+[1-wall@0,0|63]
 endPoint=97,144
 startPoint=57,70
 
-[1-wall@0,0|63]
+[1-wall@0,0|64]
 endPoint=121,144
 startPoint=161,70
 
-[1-wall@0,0|64]
+[1-wall@0,0|65]
 endPoint=103,124
 startPoint=79,70
 
-[1-wall@0,0|65]
+[1-wall@0,0|66]
 endPoint=115,124
 startPoint=139,70
 
-[1-bumper@109,160|66]
+[1-bumper@109,160|67]
 dummykey=true
 
-[1-wall@0,0|67]
-endPoint=190,232
+[1-wall@0,0|68]
+endPoint=185,232
 startPoint=217,210
 
-[1-wall@0,0|68]
-endPoint=185,250
-startPoint=190,232
-
 [1-wall@0,0|69]
+endPoint=185,250
+startPoint=185,232
+
+[1-wall@0,0|70]
 endPoint=169,232
 startPoint=11,120
 
-[1-wall@0,0|70]
+[1-wall@0,0|71]
 endPoint=174,250
 startPoint=169,232
 
-[1-wall@0,0|71]
+[1-wall@0,0|72]
 endPoint=185,360
 startPoint=185,250
 
-[1-wall@0,0|72]
+[1-wall@0,0|73]
 endPoint=139,360
 startPoint=185,360
 
-[1-wall@0,0|73]
+[1-wall@0,0|74]
 endPoint=139,300
 startPoint=139,360
 
-[1-wall@0,0|74]
+[1-wall@0,0|75]
 endPoint=150,300
 startPoint=139,300
 
-[1-wall@0,0|75]
+[1-wall@0,0|76]
 endPoint=150,349
 startPoint=150,300
 
-[1-wall@0,0|76]
+[1-wall@0,0|77]
 endPoint=174,349
 startPoint=150,349
 
-[1-wall@0,0|77]
+[1-wall@0,0|78]
 endPoint=174,250
 startPoint=174,349
 
-[1-slope@140,228|78]
+[1-slope@140,228|79]
 grade=5
 gradient=Vertical
 height=22
@@ -457,7 +465,7 @@ reversed=true
 stuckOnGround=false
 width=75
 
-[1-slope@173,250|79]
+[1-slope@173,250|80]
 grade=2
 gradient=Vertical
 height=99
@@ -465,7 +473,7 @@ reversed=true
 stuckOnGround=false
 width=13
 
-[1-slope@150,349|80]
+[1-slope@150,349|81]
 grade=2
 gradient=Horizontal
 height=11
@@ -473,7 +481,7 @@ reversed=false
 stuckOnGround=false
 width=36
 
-[1-slope@138,330|81]
+[1-slope@138,330|82]
 grade=2
 gradient=Vertical
 height=30
@@ -481,7 +489,7 @@ reversed=false
 stuckOnGround=false
 width=13
 
-[1-slope@138,300|82]
+[1-slope@138,300|83]
 grade=3
 gradient=Vertical
 height=30
@@ -489,186 +497,186 @@ reversed=true
 stuckOnGround=false
 width=13
 
-[1-blackhole@145,308|83]
+[1-blackhole@145,308|84]
 exit=30,22
 exitDeg=90
 maxspeed=2
 minspeed=1
 
-[1-puddle@252,272|84]
+[1-puddle@250,274|85]
+changeEnabled=false
+changeEvery=50
+height=13
+width=14
+
+[1-puddle@287,272|86]
+changeEnabled=false
+changeEvery=50
+height=17
+width=14
+
+[1-puddle@253,289|87]
+changeEnabled=false
+changeEvery=50
+height=16
+width=17
+
+[1-puddle@271,288|88]
+changeEnabled=false
+changeEvery=50
+height=17
+width=15
+
+[1-puddle@253,304|89]
+changeEnabled=false
+changeEvery=50
+height=15
+width=17
+
+[1-puddle@254,325|90]
+changeEnabled=false
+changeEvery=50
+height=16
+width=13
+
+[1-puddle@271,324|91]
+changeEnabled=false
+changeEvery=50
+height=16
+width=17
+
+[1-puddle@254,342|92]
+changeEnabled=false
+changeEvery=50
+height=14
+width=15
+
+[1-puddle@288,339|93]
+changeEnabled=false
+changeEvery=50
+height=14
+width=13
+
+[1-puddle@320,271|94]
+changeEnabled=false
+changeEvery=50
+height=16
+width=19
+
+[1-puddle@338,274|95]
+changeEnabled=false
+changeEvery=50
+height=14
+width=12
+
+[1-puddle@320,289|96]
+changeEnabled=false
+changeEvery=50
+height=13
+width=15
+
+[1-puddle@356,287|97]
+changeEnabled=false
+changeEvery=50
+height=14
+width=15
+
+[1-puddle@321,308|98]
+changeEnabled=false
+changeEvery=50
+height=13
+width=16
+
+[1-puddle@337,305|99]
 changeEnabled=false
 changeEvery=50
 height=15
 width=15
 
-[1-puddle@286,272|85]
+[1-puddle@319,323|100]
 changeEnabled=false
 changeEvery=50
-height=15
-width=15
+height=14
+width=16
 
-[1-puddle@252,289|86]
+[1-puddle@356,323|101]
 changeEnabled=false
 changeEvery=50
-height=15
-width=15
+height=16
+width=18
 
-[1-puddle@269,289|87]
+[1-puddle@321,340|102]
 changeEnabled=false
 changeEvery=50
-height=15
-width=15
+height=17
+width=16
 
-[1-puddle@252,306|88]
+[1-puddle@339,339|103]
 changeEnabled=false
 changeEvery=50
-height=15
-width=15
+height=14
+width=17
 
-[1-puddle@252,323|89]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@269,323|90]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@252,340|91]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@286,340|92]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@320,272|93]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@337,272|94]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@320,289|95]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@354,289|96]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@320,306|97]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@337,306|98]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@320,323|99]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@354,323|100]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@320,340|101]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-puddle@337,340|102]
-changeEnabled=false
-changeEvery=50
-height=15
-width=15
-
-[1-floater@364,297|103]
+[1-floater@194,352|104]
 botWallVisible=false
-endPoint=364,297
+endPoint=194,352
 height=18
 leftWallVisible=false
 rightWallVisible=false
 speed=1
-startPoint=206,297
+startPoint=362,190
 topWallVisible=false
 width=22
 
-[1-sand@244,100|104]
+[1-sand@244,100|105]
 changeEnabled=false
 changeEvery=50
 height=11
 width=11
 
-[1-sand@267,108|105]
+[1-sand@267,108|106]
 changeEnabled=false
 changeEvery=50
 height=11
 width=11
 
-[1-sand@279,121|106]
+[1-sand@279,121|107]
 changeEnabled=false
 changeEvery=50
 height=11
 width=11
 
-[1-sand@291,134|107]
+[1-sand@291,134|108]
 changeEnabled=false
 changeEvery=50
 height=11
 width=11
 
-[1-sand@289,152|108]
+[1-sand@289,152|109]
 changeEnabled=false
 changeEvery=50
 height=11
 width=11
 
-[1-sand@316,161|109]
+[1-sand@316,161|110]
 changeEnabled=false
 changeEvery=50
 height=11
 width=11
 
-[1-sand@326,146|110]
+[1-sand@326,146|111]
 changeEnabled=false
 changeEvery=50
 height=11
 width=11
 
-[1-sand@374,70|111]
+[1-sand@374,70|112]
 changeEnabled=false
 changeEvery=50
 height=18
 width=18
 
-[1-cup@56,374|112]
+[1-cup@56,374|113]
 dummykey=true
 
 [2-hole@-50,-50|0]

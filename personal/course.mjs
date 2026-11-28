@@ -90,13 +90,17 @@ function tile(cx, cy, size, ch, deg = 0) {
 // that reaches it back up to the top of the cascade, round and round, until one
 // stops just short of it. Your ball stays on its own side, under the Alaska
 // flag's Big Dipper and North Star, past a K and a B of water with a raft
-// gliding across them; the cup is in the lower left, through the tunnel under
+// gliding across them along the bank shot off the right wall; the cup is in the lower left, through the tunnel under
 // the J. (a ball putted back through the gap is lost down the funnel)
 hole(3);
 {
 	const gapY = 34, sep = 217;
 	// the chute, and the wall with a gap in it
 	slope(237, 16, 150, 36, 'Horizontal', 8, false);
+	// (where your ball comes to rest after the break, steeply downhill, so it rolls
+	// out of line with the gap: a pool ball bouncing back can't knock it onto the
+	// chute, which would send it back through the gap after them)
+	slope(221, 12, 16, 50, 'Vertical', 5, true);
 	ball(373, gapY);
 	wall(sep, 10, sep, gapY - 8);
 	wall(sep, gapY + 8, sep, 210);
@@ -135,8 +139,9 @@ hole(3);
 	const sL = 174, sR = 185, top = 250;           // the stem
 	const fy0 = 349, fy1 = 360;                    // the foot
 	const tL = 139, tR = 150, tTop = 300, tMid = 330; // the hook (above tMid, its tip: uphill to the black hole)
-	// (its last stretch nearly vertical, so two balls can't wedge across its mouth)
-	path([[sep, 210], [sR + 5, top - 18], [sR, top]]);
+	// (its last stretch nearly vertical on the left and straight down on the right,
+	// so two balls can't wedge across its mouth)
+	path([[sep, 210], [sR, top - 18], [sR, top]]);
 	path([[11, 120], [sL - 5, top - 18], [sL, top]]);
 	path([[sR, top], [sR, fy1], [tL, fy1], [tL, tTop], [tR, tTop], [tR, fy0], [sL, fy0], [sL, top]]);
 	// (the funnel's neck steep, so nothing rests against its walls; then gentle
@@ -151,9 +156,14 @@ hole(3);
 	// the black hole at the tip of the J, out at the top left of the cascade
 	blackhole((tL + tR) / 2, tTop + 8, 30, 22, 90, 1, 2);
 	// K and B in water, and a raft gliding across them
-	spell('K', 252, 272, 17, (x, y) => puddle(x, y, 15, 15));
-	spell('B', 320, 272, 17, (x, y) => puddle(x, y, 15, 15));
-	floater(206, 297, 364, 297, 22, 18, 1);
+	// (each dot a little different, as if dabbed on by hand)
+	let seed = 7;
+	const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+	const dab = (x, y) => puddle(x + (rnd() - 0.5) * 5, y + (rnd() - 0.5) * 5, 12 + rnd() * 7, 12 + rnd() * 7);
+	spell('K', 252, 272, 17, dab);
+	spell('B', 320, 272, 17, dab);
+	// (the raft runs along the bank shot off the right wall, over the K, to the tunnel)
+	floater(362, 190, 194, 352, 22, 18, 1);
 	// the Alaska flag: the Big Dipper and the North Star, gold (in sand), where
 	// they are on the flag (its 1416 x 1000 field, in Wikimedia's drawing)
 	const flag = ([fx, fy], d) => sand(244 + (fx - 229) * 0.14, 70 + (fy - 187) * 0.14, d, d);

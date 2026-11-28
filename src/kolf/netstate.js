@@ -114,7 +114,12 @@ export class ShotRecorder {
 	}
 	frame() {
 		if (!this.rec) return;
-		const items = this.game.netItems;
+		// (a hole whose pool balls are still rolling when you hole out keeps the
+		// shot recording past the change of hole; the new hole's items aren't this
+		// recording's)
+		const g = this.game;
+		if (g.curHole !== this.rec.hole || g.holeLoadCount !== this.rec.holeLoad) return;
+		const items = g.netItems;
 		const c = [], v = [];
 		for (let k = 0; k < items.length; k++) {
 			const it = items[k], l = this.last[k];
