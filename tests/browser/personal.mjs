@@ -22,7 +22,7 @@ const st = await p.evaluate(() => {
 });
 ok(st.title === 'Jason Katz-Brown - Kolf', 'the window is titled with the course: ' + st.title);
 ok(JSON.stringify(st.players) === '["Guest"]' && st.hole === 1 && st.holes === 7 && st.ref === 'builtin:katz-brown.kolf', 'a one-player game is already going, on hole 1 of 7: ' + JSON.stringify(st));
-ok(st.link && st.link.text === 'Résumé' && st.link.href === 'https://people.csail.mit.edu/jasonkb/' && st.link.target === '_blank', 'the toolbar links to the résumé ' + JSON.stringify(st.link));
+ok(st.link && st.link.text === 'Jason’s résumé' && st.link.href === 'https://people.csail.mit.edu/jasonkb/' && st.link.target === '_blank', 'the toolbar links to the résumé ' + JSON.stringify(st.link));
 await p.waitForTimeout(1200);
 await p.screenshot({ path: S + '/personal.png' });
 

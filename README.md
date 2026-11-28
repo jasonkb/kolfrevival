@@ -55,7 +55,7 @@ Online games untouched for a week are deleted automatically.
 
 Jason Katz-Brown's personal site is this same Kolf, served by the same Worker: on
 katz-brown.com it opens on his own course (`personal/`), a one-player game already going,
-and the toolbar has one thing Kolf never had, a **Résumé** link. Everything else, New Game,
+and the toolbar has one thing Kolf never had, a **Jason’s résumé** link. Everything else, New Game,
 the editor, online play with kolf.golf's players, is Kolf as usual.
 
 The course is seven holes, a part of his life each, most recent first, and not a word of

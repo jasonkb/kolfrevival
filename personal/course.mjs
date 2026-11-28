@@ -34,6 +34,10 @@ const slope = (x, y, w, h, gradient, grade, reversed = false) => add('slope', x,
 const bumper = (cx, cy) => add('bumper', cx, cy, { dummykey: 'true' });
 const windmill = (x, y, w, h, speed, o) => add('windmill', x, y, { width: w, height: h, speed, bottom: 'true', ...walls(o) });
 const poolball = (cx, cy, n = 1) => add('poolball', cx, cy, { number: n });
+// a black hole (by its centre): a ball that drops in comes out at the exit, heading exitDeg (0 = right, 90 = down)
+const blackhole = (cx, cy, ex, ey, exitDeg, minspeed, maxspeed) => add('blackhole', cx, cy, { exit: `${Math.round(ex)},${Math.round(ey)}`, exitDeg, minspeed, maxspeed });
+// a floater (by its top left), sliding back and forth between two top-left points; with no walls it's a raft
+const floater = (x0, y0, x1, y1, w, h, speed, o = { t: false, b: false, l: false, r: false }) => add('floater', x1, y1, { ...walls(o), startPoint: `${Math.round(x0)},${Math.round(y0)}`, endPoint: `${Math.round(x1)},${Math.round(y1)}`, width: w, height: h, speed });
 const arc = (cx, cy, rx, ry, from, to, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const a = from + (to - from) * i / n; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
 
 // Words spelled in dots (bumpers, sand, water) on a 3 x 5 grid per letter
@@ -79,10 +83,12 @@ function tile(cx, cy, size, ch) {
 // in the wall into a rack of pool balls; they cascade down through a
 // shuttlecock to a funnel, and on into a channel shaped like a J: down its
 // stem, along its foot, up into its hook, where they stack up until the J is
-// all pool balls. Your ball stays on its own side, under the Alaska flag's
-// stars (bumpers), beside the K and the B; the cup is in the lower left, through
-// the tunnel under the J.
-// (a ball putted back through the gap is lost down the funnel: a short hole, then)
+// all pool balls; but at the tip of the J is a black hole, which sends a ball
+// that reaches it back up to the top of the cascade, round and round, until one
+// stops just short of it. Your ball stays on its own side, under the Alaska
+// flag's Big Dipper and North Star, past a K and a B of water with a raft
+// gliding across them; the cup is in the lower left, through the tunnel under
+// the J. (a ball putted back through the gap is lost down the funnel)
 hole(3);
 {
 	const gapY = 34, sep = 217;
@@ -125,7 +131,7 @@ hole(3);
 	// the funnel, into the J; under the J, a tunnel from your side to the cup
 	const sL = 174, sR = 185, top = 250;           // the stem
 	const fy0 = 349, fy1 = 360;                    // the foot
-	const tL = 139, tR = 150, tTop = 322;          // the hook
+	const tL = 139, tR = 150, tTop = 300, tMid = 330; // the hook (above tMid, its tip: uphill to the black hole)
 	// (its last stretch nearly vertical, so two balls can't wedge across its mouth)
 	path([[sep, 210], [sR + 5, top - 18], [sR, top]]);
 	path([[11, 120], [sL - 5, top - 18], [sL, top]]);
@@ -137,15 +143,19 @@ hole(3);
 	slope(140, top - 22, sep - 2 - 140, 22, 'Vertical', 5, true);
 	slope(sL - 1, top, sR - sL + 2, fy0 - top, 'Vertical', 2, true);
 	slope(tR, fy0, sR + 1 - tR, fy1 - fy0, 'Horizontal', 2, false);
-	slope(tL - 1, tTop - 2, tR - tL + 2, fy1 - tTop + 2, 'Vertical', 2, false);
-	// K and B, painted on (bumpers here turned a missed putt into pinball, and
-	// sooner or later back through the gap and down into the J)
-	spell('K', 262, 272, 17, (x, y) => paint(x - 6, y - 6, 12, 12));
-	spell('B', 335, 272, 17, (x, y) => paint(x - 6, y - 6, 12, 12));
-	// the Alaska flag: the Big Dipper, and the North Star, gold (in sand)
-	const star = (u, v) => sand(280 + u * 108, 58 + v * 108, 12, 12);
-	[[0.02, 0.74], [0.16, 0.6], [0.31, 0.56], [0.46, 0.58], [0.5, 0.82], [0.72, 0.84], [0.74, 0.56]].forEach(([u, v]) => star(u, v));
-	star(0.9, 0.06);
+	slope(tL - 1, tMid, tR - tL + 2, fy1 - tMid, 'Vertical', 2, false);
+	slope(tL - 1, tTop, tR - tL + 2, tMid - tTop, 'Vertical', 3, true);
+	// the black hole at the tip of the J, out at the top left of the cascade
+	blackhole((tL + tR) / 2, tTop + 8, 30, 22, 90, 1, 2);
+	// K and B in water, and a raft gliding across them
+	spell('K', 252, 272, 17, (x, y) => puddle(x, y, 15, 15));
+	spell('B', 320, 272, 17, (x, y) => puddle(x, y, 15, 15));
+	floater(206, 297, 364, 297, 22, 18, 1);
+	// the Alaska flag: the Big Dipper and the North Star, gold (in sand), where
+	// they are on the flag (its 1416 x 1000 field, in Wikimedia's drawing)
+	const flag = ([fx, fy], d) => sand(244 + (fx - 229) * 0.14, 70 + (fy - 187) * 0.14, d, d);
+	[[229, 399], [396, 461], [479, 550], [563, 643], [552, 774], [740, 836], [813, 732]].forEach((p) => flag(p, 11));
+	flag([1158, 187], 18);
 	cup(56, 374);
 }
 

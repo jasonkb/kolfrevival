@@ -192,7 +192,7 @@ class Kolf {
 		this.toolbar.addWidget(this.holeCombo);
 		// katz-brown.com: the one thing Kolf didn't have, a link to Jason's résumé
 		if (PERSONAL && PERSONAL.resume) {
-			this.toolbar.addWidget(h('a', { class: 'tb-btn tb-text', href: PERSONAL.resume, target: '_blank', rel: 'noopener', title: 'Résumé (opens in a new tab)' }, 'Résumé'));
+			this.toolbar.addWidget(h('a', { class: 'tb-btn tb-text', href: PERSONAL.resume, target: '_blank', rel: 'noopener', title: 'Jason’s résumé (opens in a new tab)' }, 'Jason’s résumé'));
 		}
 
 		document.addEventListener('keydown', (e) => this.onKeyDown(e));
