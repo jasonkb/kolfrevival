@@ -220,67 +220,115 @@ hole(3);
 // ---------------------------------------------------------------- 3 Skating
 // A 400 m speed skating oval, to scale (the ISU's standard track: curves with
 // an inner radius of 26 m, straights of 110.43 m, two lanes of 4 m, and a 4 m
-// warm-up lane inside them). Walls at the warm-up lane's inner edge and the
-// outer lane's outer edge; the lane lines painted, and on each straight a
-// stretch of the line between the lanes slides back and forth (a floater with
-// walls round it). Round the curves, the inner edge is marked as on a real
-// oval, by a row of little blocks (sand). Skate it counterclockwise, as skaters
-// do: down the home straight, through the far curve, to the cup on the back
-// straight. Below the oval, a quad roller skate.
-hole(3);
+// warm-up lane inside them), laid corner to corner across the field, as big as
+// it fits. Walls at the warm-up lane's inner edge and the outer lane's outer
+// edge. Round the curves, the inner edge and the line between the lanes are
+// marked as on a real oval, by rows of little blocks (sand); along the straights
+// the lane lines are painted. Across each straight stands a windmill: its two
+// ends close off the warm-up lane and the outer lane, so the way through is in
+// the inner lane, timed past its sweeping guard. Skate it counterclockwise, as skaters
+// do: tee off on the home straight, through the first windmill, across the
+// finish line and round the far curve, then up the back straight, through the
+// second windmill, to the cup. In the corners, the two kinds of skate: an inline
+// speed skate on three big wheels, and a long-track clap skate, its blade hinged
+// at the toe and the heel lifted off it.
+hole(4);
 {
-	const k = 2.05, cx = 200, cy = 132, half = 110.43 / 2 * k;  // px per metre
-	const x0 = cx - half, x1 = cx + half;                        // the curves' centres
-	const ring = (m) => { const r = m * k; return [[x0, cy - r], [x1, cy - r], ...arc(x1, cy, r, r, -Math.PI / 2, Math.PI / 2, 24).slice(1), [x0, cy + r], ...arc(x0, cy, r, r, Math.PI / 2, 1.5 * Math.PI, 24).slice(1)]; };
+	const L = 110.43, k = 2.5, C = 199.5, r2 = Math.SQRT1_2;
+	// (s, d) in metres: s along the oval (towards the bottom right), d out from
+	// its middle (+ towards the top right, - towards the bottom left)
+	const P = (s, d) => [C + k * r2 * (s + d), C + k * r2 * (s - d)];
+	const u = [r2, r2], n = [r2, -r2];
+	const ring = (m, steps = 24) => {
+		const pts = [P(-L / 2, m), P(L / 2, m)];
+		for (let i = 1; i <= steps; i++) { const t = Math.PI * i / steps; pts.push(P(L / 2 + m * Math.sin(t), m * Math.cos(t))); }
+		pts.push(P(-L / 2, -m));
+		for (let i = 1; i <= steps; i++) { const t = Math.PI * i / steps; pts.push(P(-L / 2 - m * Math.sin(t), -m * Math.cos(t))); }
+		return pts;
+	};
 	path(ring(34));
 	path(ring(22));
-	const cupX = x1 - 40, cupY = cy - 28 * k;
-	// the lane lines, at 26 m (the inner lane's inner edge) and 30 m (between the
-	// lanes), painted along the straights, with a gap where they would cross the
-	// cup (a ball touching a sign can't drop into a cup under it)
-	const line = (xa, xb, y) => {
-		if (Math.abs(y - cupY) < 12) {
-			paint(xa, y - 0.5, cupX - 11 - xa, 1);
-			paint(cupX + 11, y - 0.5, xb - cupX - 11, 1);
-		} else paint(xa, y - 0.5, xb - xa, 1);
-	};
-	for (const m of [26, 30]) {
-		line(x0, x1, cy - m * k);
-		line(x0, x1, cy + m * k);
-	}
-	// round the curves: the line between the lanes painted, and the inner edge
-	// marked with blocks, about every 8 m (any closer, and a ball running round the
-	// inside of the curve rides along them, in sand all the way)
-	{
-		const r = 30 * k, n = Math.round(Math.PI * r / 2.5);
-		for (let i = 1; i < n; i++) {
-			const t = -Math.PI / 2 + Math.PI * i / n;
-			paint(x1 + r * Math.cos(t) - 0.5, cy + r * Math.sin(t) - 0.5, 1.5, 1.5);
-			paint(x0 - r * Math.cos(t) - 0.5, cy - r * Math.sin(t) - 0.5, 1.5, 1.5);
+	const cupS = -24, cupD = 28;
+	const [cupX, cupY] = P(cupS, cupD);
+	// the lane lines along the straights, painted in fine dots (none near the cup:
+	// a ball touching a sign is never checked against a cup under it)
+	for (const d of [-30, -26, 26, 30]) {
+		const len = L * k, nd = Math.round(len / 4.5);
+		for (let i = 0; i <= nd; i++) {
+			const [x, y] = P(-L / 2 + L * i / nd, d);
+			if (Math.hypot(x - cupX, y - cupY) < 13) continue;
+			paint(x - 0.75, y - 0.75, 1.5, 1.5);
 		}
-		const rb = 26 * k, nb = Math.round(Math.PI * 26 / 8);
+	}
+	// round the curves, the inner edge (26 m) and the line between the lanes
+	// (30 m) marked with blocks, every 10 m or so, the rows staggered (each block
+	// a dab of sand: a ball rolling over one loses a little speed, and closer
+	// together they'd stop it dead in the curve)
+	for (const [m, off] of [[26, 0], [30, 0.5]]) {
+		const nb = Math.round(Math.PI * m / 10);
 		for (let i = 0; i <= nb; i++) {
-			const t = -Math.PI / 2 + Math.PI * i / nb;
-			sand(x1 + rb * Math.cos(t), cy + rb * Math.sin(t), 3, 3);
-			sand(x0 - rb * Math.cos(t), cy - rb * Math.sin(t), 3, 3);
+			const t = Math.PI * (i + off) / nb;
+			if (t > Math.PI) continue;
+			sand(...P(L / 2 + m * Math.sin(t), m * Math.cos(t)), 3, 3);
+			sand(...P(-L / 2 - m * Math.sin(t), -m * Math.cos(t)), 3, 3);
 		}
 	}
-	// on each straight, a stretch of the line between the lanes slides back and
-	// forth (clear of the tee and the cup)
-	const slider = (y, xa, xb) => floater(xa, y - 2, xb, y - 2, 30, 4, 2, { t: true, b: true, l: true, r: true });
-	slider(cy + 30 * k, x0 + 4, x1 - 120);
-	slider(cy - 30 * k, x0 + 4, cupX - 60);
-	// the finish line, across both lanes at the end of the home straight
-	paint(x1 - 20, cy + 26 * k, 2, 8 * k);
-	ball(x1 - 70, cy + 28 * k);
+	// a windmill across a straight: its bottom edge runs level from wall to wall,
+	// its ends close off the warm-up lane and the outer lane, and the gap between
+	// them, the inner lane, is swept by its guard: time the putt
+	const gate = (s, side, speed) => {
+		const c = s - side * 28;                        // a level line: s - d = c
+		const [xa, y] = P(c + side * 22, side * 22), [xb] = P(c + side * 34, side * 34);
+		const w = 52, x = Math.round((xa + xb) / 2 - w / 2);    // its ends reach just past the walls
+		windmill(x, Math.round(y) - 6, w, 6, speed, { t: false, b: false, l: false, r: false });
+	};
+	gate(-14, -1, 3);         // on the home straight
+	gate(6, 1, 4);            // on the back straight
+	// the finish line, across the track near the end of the home straight
+	for (let d = -34; d <= -22.01; d += 0.65) paint(...P(44, d).map((v) => v - 1), 2, 2);
+	// and behind the tee, across the start of the home straight, a wall: skaters
+	// only go one way round (and the cup is nearer the wrong way)
+	wall(...P(-L / 2, -22), ...P(-L / 2, -34));
+	ball(...P(-44, -28));
 	cup(cupX, cupY);
-	// a quad roller skate, side on, toe to the right
-	const sc = 1.15, S = ([x, y]) => [200 + (x - 206) * sc, 300 + (y - 211) * sc];
-	path([[150, 160], [150, 230], [254, 230], [262, 222], [258, 210], [234, 204], [214, 196], [204, 172], [204, 160], [150, 160]].map(S));
-	path([[150, 238], [258, 238]].map(S));                  // the plate
-	for (const [lx, ly] of [[200, 172], [206, 184], [212, 194]]) path([[lx - 10, ly], [lx + 2, ly]].map(S));  // laces
-	for (const wx of [172, 238]) bumper(...S([wx, 254]));    // the wheels, front and back
-	sand(...S([266, 244]), 12, 14);                            // the toe stop
+
+	// ---- the skates, side on, upright in the two empty corners
+	// (local coordinates: x along the boot, heel 0 to toe 100; y up from the sole)
+	const boot = [[4, 0], [96, 0], [103, 4], [105, 10], [101, 16], [90, 21], [74, 27], [62, 34], [56, 44], [54, 56], [58, 64],
+		[46, 63], [34, 65], [22, 69], [12, 70], [9, 60], [6, 48], [2, 34], [-2, 20], [-3, 9], [0, 3], [4, 0]];
+	const laces = [[[84, 22], [80, 28]], [[74, 27], [70, 32]], [[64, 33], [61, 39]], [[58, 41], [55, 46]]];
+	const at = (ox, oy, sc) => ([x, y]) => [ox + sc * x, oy - sc * y];
+	// an inline speed skate, three 110 mm wheels on a long frame (top right)
+	{
+		const sc = 0.75, T = at(272, 69, sc);
+		path(boot.map(T));
+		for (const l of laces) path(l.map(T));
+		path([[16, 0], [12, -9], [26, -9], [24, 0]].map(T));          // the heel mount
+		path([[78, 0], [74, -9], [90, -9], [88, 0]].map(T));          // the front mount
+		path([[-8, -9], [108, -9], [108, -14], [-8, -14], [-8, -9]].map(T));   // the frame
+		for (const wx of [10, 50, 90]) {
+			const [x, y] = T([wx, -31]);
+			sand(x, y, 36 * sc, 36 * sc);
+			paint(x - 1.5, y - 1.5, 3, 3);                              // the axle
+		}
+	}
+	// a clap skate (bottom left): the blade long past the toe and the heel, in a
+	// tube; the boot hinged to it under the ball of the foot, its heel lifted clear
+	{
+		const sc = 0.95, T = at(54, 359, sc);
+		const h = [86, -8], a = -8 * Math.PI / 180;
+		const R = ([x, y]) => [h[0] + (x - h[0]) * Math.cos(a) - (y - h[1]) * Math.sin(a), h[1] + (x - h[0]) * Math.sin(a) + (y - h[1]) * Math.cos(a)];
+		path(boot.map(R).map(T));
+		for (const l of laces) path(l.map(R).map(T));
+		path([[0, 0], [0, -4], [100, -4], [100, 0]].map(R).map(T));   // the sole plate
+		path([[2, -4], [6, -9], [20, -9], [24, -4]].map(R).map(T));   // the heel cup, up off the blade
+		path([[-38, -26], [136, -26], [143, -23], [141, -20], [134, -22], [-38, -22], [-38, -26]].map(T));  // the blade
+		path([[-30, -22], [-28, -16], [128, -16], [134, -22]].map(T));   // the tube
+		path([[8, -16], [10, -11], [24, -11], [26, -16]].map(T));      // the rear mount, nothing on it
+		path([[74, -16], [80, -8], [92, -8], [98, -16]].map(T));       // the front mount, up to the hinge
+		sand(...T(h), 5, 5);                                           // the hinge
+		path([[64, -16], [68, -13], [62, -10], [68, -7], [64, -4]].map(T));  // the spring
+	}
 }
 
 // ---------------------------------------------------------------- 4 Righteous fights
