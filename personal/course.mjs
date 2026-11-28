@@ -32,7 +32,8 @@ const puddle = (cx, cy, w, h) => add('puddle', cx, cy, { changeEnabled: 'false',
 const sand = (cx, cy, w, h) => add('sand', cx, cy, { changeEnabled: 'false', changeEvery: 50, width: Math.max(2, Math.round(w)), height: Math.max(2, Math.round(h)) });
 const slope = (x, y, w, h, gradient, grade, reversed = false) => add('slope', x, y, { grade, gradient, width: w, height: h, reversed: String(reversed), stuckOnGround: 'false' });
 const bumper = (cx, cy) => add('bumper', cx, cy, { dummykey: 'true' });
-const windmill = (x, y, w, h, speed, o) => add('windmill', x, y, { width: w, height: h, speed, bottom: 'true', ...walls(o) });
+// (bottom: its arm sweeps 4 px below its bottom edge; or, facing up, 4 px above its top edge)
+const windmill = (x, y, w, h, speed, o, bottom = true) => add('windmill', x, y, { width: w, height: h, speed, bottom: String(bottom), ...walls(o) });
 // a bridge (by its top left), standing still: a ball on it is over water but dry
 const bridge = (x, y, w, h, o = { t: false, b: false, l: false, r: false }) => add('bridge', x, y, { width: Math.round(w), height: Math.round(h), ...walls(o) });
 const poolball = (cx, cy, n = 1) => add('poolball', cx, cy, { number: n });
@@ -94,7 +95,8 @@ function tile(cx, cy, size, ch, deg = 0) {
 // flag's Big Dipper and North Star, where it comes to rest as the third star of
 // the handle. Below are a K and a B of water, with a raft sailing back and forth
 // along the bank shot off the right wall; the cup is in the lower left, through
-// the tunnel under the J. (a ball putted back through the gap is lost down the funnel)
+// the tunnel under the J, beside a Speaker's gavel on its sound block. (a ball
+// putted back through the gap is lost down the funnel)
 hole(3);
 {
 	const gapY = 34, sep = 217;
@@ -218,6 +220,25 @@ hole(3);
 	// the ball dead level into the tunnel and along it to the cup, the hole in one
 	wall(225, 376, 261, 358);
 	cup(58, 363);
+	// the Speaker's gavel, in walls, coming down on its sound block, in the empty
+	// corner under the funnel (the legislature, where you work now)
+	{
+		const hx = 62, hy = 270, a = -25 * Math.PI / 180;
+		const ux = Math.cos(a), uy = Math.sin(a), vx = -uy, vy = ux; // u along the handle, v along the head
+		const G = ([u, v]) => [hx + u * ux + v * vx, hy + u * uy + v * vy];
+		// the head, a barrel with rounded ends and a band near each
+		const head = [...arc(0, -13, 7, 4, Math.PI, 2 * Math.PI, 6), ...arc(0, 13, 7, 4, 0, Math.PI, 6)];
+		path([...head, head[0]].map(([u, v]) => G([u, v])));
+		for (const v of [-9, 9]) path([G([-7, v]), G([7, v])]);
+		// the handle, out of the head's middle, with a knob at its end
+		path([G([7, -2]), G([58, -2]), G([60, -3.5]), G([68, -3.5]), G([70, 0]), G([68, 3.5]), G([60, 3.5]), G([58, 2]), G([7, 2])]);
+		// the sound block, a round block seen from the side, just under the head
+		const bx = 66, by = 296, rx = 22, ry = 6, depth = 10;
+		path(arc(bx, by, rx, ry, 0, 2 * Math.PI, 20));
+		path([[bx - rx, by], [bx - rx, by + depth]]);
+		path([[bx + rx, by], [bx + rx, by + depth]]);
+		path(arc(bx, by + depth, rx, ry, 0, Math.PI, 10));
+	}
 }
 
 // ---------------------------------------------------------------- 2 Alaska
@@ -631,8 +652,8 @@ hole(3);
 
 // ---------------------------------------------------------------- 7 Badminton
 // A badminton court, walled in (no border walls: the court is the hole). The
-// net is a windmill: its arm sweeps the net line, and the gap in the net is
-// the middle half. The cup is in the far court, with a shuttlecock lying in the
+// net is two windmills, one each side of it, facing each other: both arms sweep
+// the net line, at different speeds, and the gap in the net is the middle half. The cup is in the far court, with a shuttlecock lying in the
 // way. A racket lies, at a jaunty angle, each side.
 hole(3, 10, { border: false });
 {
@@ -649,9 +670,12 @@ hole(3, 10, { border: false });
 	paint(199, top, 2, net - 46 - top);
 	paint(199, net + 44, 2, base - net - 44);
 	// the net: a windmill whose arm sweeps right along the net line (its arm runs
-	// 4 px below the windmill's bottom edge)
+	// 4 px below the windmill's bottom edge), and its mirror image on the near
+	// side, facing up, its arm 4 px above its top edge: on the net line too, a
+	// little slower, so the two arms drift in and out of step
 	const nh = 12;
 	windmill(L, net - 4 - nh, R - L, nh, 5, { t: false, b: false, l: true, r: true });
+	windmill(L, net + 4, R - L, nh, 4, { t: false, b: false, l: true, r: true }, false);
 	ball(166, 352);
 	const cupX = 232, cupY = 100;
 	cup(cupX, cupY);

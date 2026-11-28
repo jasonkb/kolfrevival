@@ -67,8 +67,8 @@ feathers for a while before the J settles. Your ball rolls on down and comes to 
 third star of the Big Dipper's handle, the Dipper and North Star placed as on the Alaska flag
 in gold sand; the K is drawn in water and the B in dabs of it, and a big raft sails back and
 forth along the bank shot off the right wall, over the bits of both letters in its way, to a
-kicker that turns it into the tunnel under the J and on to the cup: a hole in one, if you time
-it with the raft. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
+kicker that turns it into the tunnel under the J and on to the cup (beside a Speaker's gavel
+coming down on its sound block): a hole in one, if you time it with the raft. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
 of the Aleutians included, the Brooks Range and the Alaska Range as mounds, and the sea all
 round it in water, out past the edges: tee off at Dutch Harbor, take the boardwalk down to the
 terminal and the Alaska Marine Highway ferry across the Gulf, and the boardwalk up to Juneau,
@@ -84,8 +84,8 @@ Airbnb's Bélo, on a slope that carries a putt round it toward the cup; a Scrabb
 its premium squares in their real places (sand for word premiums, water for letter
 premiums), QUACKLE played as an opening move (through the star, its Q on a double letter)
 and WAYBILLS crossing it, a few tiles askew, the cup on the triple word square at the
-top; and a badminton court with no border but its own walls, the windmill's arm sweeping
-the net, the shuttlecock in the way and a racket tilted on
+top; and a badminton court with no border but its own walls, two windmills facing each
+other across the net, their arms sweeping it at different speeds, the shuttlecock in the way and a racket tilted on
 each side. `personal/course.mjs`
 (which `npm run build` runs, and which refuses any sign with text) writes it to
 `personal/katz-brown.kolf`; `personal/make-alaska.mjs` made `personal/alaska.json` from
