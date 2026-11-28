@@ -89,9 +89,10 @@ function tile(cx, cy, size, ch, deg = 0) {
 // all pool balls; but at the tip of the J is a black hole, which sends a ball
 // that reaches it back up to the top of the cascade, round and round, until one
 // stops just short of it. Your ball stays on its own side, under the Alaska
-// flag's Big Dipper and North Star, past a K and a B of water with a raft
-// gliding across them along the bank shot off the right wall; the cup is in the lower left, through the tunnel under
-// the J. (a ball putted back through the gap is lost down the funnel)
+// flag's Big Dipper and North Star, where it comes to rest as the third star of
+// the handle. Below are a K and a B of water, with a raft sailing back and forth
+// along the bank shot off the right wall; the cup is in the lower left, through
+// the tunnel under the J. (a ball putted back through the gap is lost down the funnel)
 hole(3);
 {
 	const gapY = 34, sep = 217;
@@ -99,10 +100,11 @@ hole(3);
 	slope(237, 16, 150, 36, 'Horizontal', 8, false);
 	// (where your ball stops after the break, steeply downhill, so it rolls out of
 	// line with the gap: a pool ball bouncing back can't knock it onto the chute,
-	// which would send it back through the gap after them. It drops into a little
-	// black hole, and comes out at rest on the Big Dipper, as the third star of its
-	// handle: see the flag, below)
-	slope(221, 12, 16, 30, 'Vertical', 5, true);
+	// which would send it back through the gap after them. It rolls on down, past
+	// the end of the Big Dipper's handle, off a little cushion and right, to rest
+	// on the Dipper as the third star of its handle: see the flag, below)
+	slope(221, 12, 16, 44, 'Vertical', 5, true);
+	wall(222, 126, 236, 138);
 	ball(373, gapY);
 	wall(sep, 10, sep, gapY - 6);
 	wall(sep, gapY + 6, sep, 210);
@@ -110,7 +112,7 @@ hole(3);
 	// on your side; the break sends the rest down the far side)
 	let n = 1;
 	const rack = [];
-	for (let c = 0; c < 6; c++) for (let k = 0; k <= c; k++) rack.push([sep - c * 6.5, gapY + (k - c / 2) * 7.4]);
+	for (let c = 0; c < 6; c++) for (let k = 0; k <= c; k++) rack.push([sep - 1 - c * 6.5, gapY + (k - c / 2) * 7.4]);
 	for (const [x, y] of rack) poolball(x, y, n++);
 	// the cascade: downhill all the way to the bottom
 	// (flat just where the rack sits, so it waits to be hit; everywhere else steep
@@ -159,29 +161,44 @@ hole(3);
 	// of the cascade, up over the shuttlecock's feathers and down into it
 	blackhole((tL + tR) / 2, tTop + 8, 24, 118, 67, 4.5, 4.5);
 	// K and B in water, and a raft gliding across them
-	// (each dot a little different, as if dabbed on by hand)
+	// the bank shot: from your ball's star, off the right wall and back down to the
+	// left, through the K and the B, to the tunnel (where the ball leaves the wall,
+	// and the way it comes back, slowed across by the bounce)
+	const bank = { x: 384, y: 216 };
+	const ux = -0.692, uy = 0.722;
+	const along = (t) => [bank.x + ux * t, bank.y + uy * t];
+	// (each dot a little different, as if dabbed on by hand; every one but the B's
+	// top left kept a few pixels off the bank shot, so the raft has one dot to
+	// carry you over)
 	let seed = 7;
 	const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-	const dab = (x, y) => puddle(x + (rnd() - 0.5) * 5, y + (rnd() - 0.5) * 5, 12 + rnd() * 7, 12 + rnd() * 7);
-	spell('K', 256, 272, 17, dab);
-	spell('B', 324, 272, 17, dab);
-	// (a big raft rides up and down over the K's stem, where the hole in one crosses it)
-	floater(235, 254, 235, 262, 30, 88, 3);
+	const [rcx, rcy] = along(80);
+	const dab = (x, y) => {
+		x += (rnd() - 0.5) * 5; y += (rnd() - 0.5) * 5;
+		const w = 12 + rnd() * 7, h = 12 + rnd() * 7, r = Math.max(w, h) / 2;
+		const d = (x - bank.x) * uy - (y - bank.y) * ux; // across the line
+		if (Math.hypot(x - rcx, y - rcy) > 12 && Math.abs(d) < r + 9) {
+			const k = (r + 9 - Math.abs(d)) * Math.sign(d);
+			x += uy * k; y -= ux * k;
+		}
+		puddle(x, y, w, h);
+	};
+	spell('K', 248, 272, 17, dab);
+	spell('B', 330, 272, 17, dab);
+	// the raft sails back and forth along the bank shot, over that dot
+	const RAFT = 24, [r0x, r0y] = along(35), [r1x, r1y] = along(125);
+	floater(r0x - RAFT / 2, r0y - RAFT / 2, r1x - RAFT / 2, r1y - RAFT / 2, RAFT, RAFT, 2);
 	// the Alaska flag: the Big Dipper and the North Star, gold (in sand), where
 	// they are on the flag (its 1416 x 1000 field, in Wikimedia's drawing)
-	const at = ([fx, fy]) => [236 + (fx - 229) * 0.14, 81 + (fy - 187) * 0.14];
+	const at = ([fx, fy]) => [247 + (fx - 229) * 0.14, 80 + (fy - 187) * 0.14];
 	const flag = (p, d) => sand(...at(p), d, d);
-	// (the handle's third star is your ball: after the break it drops into the
-	// black hole below the gap and comes out there, at rest. Kolf sets an ejected
-	// ball 10 px along its way from the exit, so the exit is 10 px above the star)
+	// (the handle's third star, at 479, 550, is your ball, where it comes to rest
+	// after the break)
 	[[229, 399], [396, 461], [563, 643], [552, 774], [740, 836], [813, 732]].forEach((p) => flag(p, 11));
 	flag([1158, 187], 18);
-	const [sx3, sy3] = at([479, 550]);
-	blackhole(229, 52, sx3, sy3 - 10, 270, 0, 0);
-	// a kicker at the foot of your side, angled so that a putt from your ball's
-	// star, aimed at it over the K's stem (on the raft), is turned dead level into
-	// the tunnel and along it to the cup: the hole in one
-	wall(221, 379, 255, 350);
+	// a kicker at the foot of your side, where the bank shot comes down: it turns
+	// the ball dead level into the tunnel and along it to the cup, the hole in one
+	wall(225, 376, 261, 358);
 	cup(58, 363);
 }
 
@@ -239,14 +256,19 @@ hole(3);
 	// misses the door comes back to the shore instead of out into the Gulf
 	wall(296, CAP.y - 5, 389, CAP.y - 5);
 	// the North Pacific, between Dutch Harbor and the Capitol's front steps
-	puddle(238, 300, 120, 100);
-	puddle(236, 356, 130, 64);
-	puddle(275, 330, 50, 90);
+	// (kept well clear of the ferry terminal: a ball putted at the dock that runs
+	// on past it stays on dry land)
+	puddle(262, 300, 82, 100);
+	puddle(264, 358, 82, 60);
+	puddle(282, 330, 40, 90);
 	// the Alaska Marine Highway: a ferry across it, from a dock south of Dutch
 	// Harbor to the Gulf shore below the Capitol (it picks up a ball waiting on the dock)
 	// (a pier at the dock: the ferry comes in under a ball waiting against it)
 	floater(145, 324, 308, 324, 26, 18, 2);
 	wall(150, 322, 150, 344);
+	// (and a curved quay round the south of the dock, just clear of the ferry's
+	// lane, so a putt at the dock that runs past it comes back to it)
+	path(arc(167, 333, 22, 22, 0.2 * Math.PI, 0.8 * Math.PI, 8));
 	// (a round hollow at the dock, against the pier, to settle a ball where the
 	// ferry boards it; stuck to the ground, so the ferry doesn't sail off with it)
 	add('slope', 151, 317, { grade: 5, gradient: 'Elliptic', width: 32, height: 32, reversed: 'true', stuckOnGround: 'true' });
@@ -530,12 +552,7 @@ hole(3);
 // A badminton court, walled in (no border walls: the court is the hole). The
 // net is a windmill: its arm sweeps the net line, and the gap in the net is
 // the middle half. The cup is in the far court, with a shuttlecock lying in the
-// way. Or serve: drop the ball into the black hole where the server stands, in
-// the right service court, and it comes out across the net, at the back of the
-// diagonally opposite service court, as a serve goes, heading down into it; the
-// harder you serve, the farther it goes (too hard, and it runs back through the
-// net). Don't overshoot the cup: there's water behind it. A racket lies, at a
-// jaunty angle, each side.
+// way. A racket lies, at a jaunty angle, each side.
 hole(3, 10, { border: false });
 {
 	const L = 120, R = 280, top = 40, base = 378, net = 210, bottom = 389;
@@ -557,11 +574,6 @@ hole(3, 10, { border: false });
 	ball(166, 352);
 	const cupX = 232, cupY = 100;
 	cup(cupX, cupY);
-	// the serve: the black hole where the server stands, just behind the short
-	// service line in the right service court; out at the back of the far left
-	// service court, heading down into it and a little right (Kolf's exitDeg:
-	// counter-clockwise, y up, so 290 is down and a little right)
-	blackhole(230, net + 62, 150, 70, 290, 1, 3.2);
 	// a shuttlecock right in the way, past the net: its cork toward the tee (a
 	// ring of walls, filled with sand for the cork's colour), its feathers flaring
 	// toward the cup; go round it, or off a wall

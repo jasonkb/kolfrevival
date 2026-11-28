@@ -63,11 +63,11 @@ text: everything is drawn with Kolf's own pieces. Hole 1 spells **JKB**: you tee
 steep chute, the ball runs down by itself and breaks a rack of 21 pool balls, and they
 cascade past a shuttlecock to a funnel and on into a channel shaped like a J, which they
 fill to make the J; at its tip a black hole fires balls back up over the shuttlecock's
-feathers for a while before the J settles. Your ball comes to rest as the end star of the
-Big Dipper's handle, the Dipper and North Star placed as on the Alaska flag in gold sand;
-the K and B are dabs of water with a raft gliding across them along the bank shot, and
-the cup is through a tunnel under the J, where a kicker at the foot of your side turns a
-well-aimed putt for a hole in one. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
+feathers for a while before the J settles. Your ball rolls on down and comes to rest as the
+third star of the Big Dipper's handle, the Dipper and North Star placed as on the Alaska flag
+in gold sand; the K and B are dabs of water, and a raft sails back and forth along the bank
+shot off the right wall, across the one dot in its way, to a kicker that turns it into the
+tunnel under the J and on to the cup: a hole in one, if you time it with the raft. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
 of the Aleutians included, the Brooks Range and the Alaska Range as ridges: tee off at
 Dutch Harbor, then take the Alaska Marine Highway ferry across the North Pacific or fly
 Alaska Airlines through a black hole past Kodiak, to the State Capitol, which glides back
@@ -82,7 +82,7 @@ its premium squares in their real places (sand for word premiums, water for lett
 premiums), QUACKLE played as an opening move (through the star, its Q on a double letter)
 and WAYBILLS crossing it, a few tiles askew, the cup on the triple word square at the
 top and a double word square that plays a bingo, a black hole that rolls you toward it; and a badminton court with no border but its own walls, the windmill's arm sweeping
-the net, a black hole to serve through, the shuttlecock in the way and a racket tilted on
+the net, the shuttlecock in the way and a racket tilted on
 each side. `personal/course.mjs`
 (which `npm run build` runs, and which refuses any sign with text) writes it to
 `personal/katz-brown.kolf`; `personal/make-alaska.mjs` made `personal/alaska.json` from
