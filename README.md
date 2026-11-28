@@ -62,16 +62,21 @@ The course is seven holes, a part of his life each, most recent first, and not a
 text: everything is drawn with Kolf's own pieces. Hole 1 spells **JKB**: you tee off on a
 steep chute, the ball runs down by itself and breaks a rack of 21 pool balls, and they
 cascade past a shuttlecock to a funnel and on into a channel shaped like a J, which they
-fill, every one of them, to make the J (the K and B are painted beside it, under the
-Alaska flag's Big Dipper and North Star in gold sand); the cup is through a tunnel under
-the J. Then Alaska, the coast and all 81 islands from the Census Bureau's
-map, every one of the Aleutians included (tee off at Dutch Harbor, putt into a model of
-the State Capitol in Juneau); a 400 m speed skating oval to the ISU's dimensions, with a
-roller skate below it; VOTE in bumpers, uphill, with the cup in a ballot box; the Data for
-Progress logo's four bars, measured from the logo; a Scrabble board with its premium squares
-in their real places (sand for word premiums, water for letter premiums), QUACKLE played
-as an opening move (through the star, its Q on a double letter) and WAYBILLS crossing it;
-and a badminton court, a racket on each side of the net. `personal/course.mjs`
+fill to make the J; at its tip a black hole sends balls back up to the top of the cascade
+for a while before the J settles. The K and B are water with a raft gliding across them,
+under the Alaska flag's Big Dipper and North Star in gold sand, placed as on the flag, and
+the cup is through a tunnel under the J. Then Alaska, the coast and all 81 islands from
+the Census Bureau's map, every one of the Aleutians included (tee off at Dutch Harbor, putt
+into a model of the State Capitol in Juneau); a 400 m speed skating oval to the ISU's
+dimensions, sliders running along its lane lines and sand blocks marking the inside of its
+curves, with a roller skate below it; VOTE in bumpers, with the cup in a ballot box in the
+corner and rafts to ferry a ball out of the bumpers; the Data for Progress logo's four
+bars, with MIT's bars, Google's G in four colors and Airbnb's Bélo; a Scrabble board with
+its premium squares in their real places (sand for word premiums, water for letter
+premiums), QUACKLE played as an opening move (through the star, its Q on a double letter)
+and WAYBILLS crossing it, a few tiles askew, and the cup on the triple word square at the
+top; and a badminton court, a racket on each side of the net, with the shuttlecock in the
+way. `personal/course.mjs`
 (which `npm run build` runs, and which refuses any sign with text) writes it to
 `personal/katz-brown.kolf`; `personal/make-alaska.mjs` made `personal/alaska.json` from
 the Census map. The build puts the page at `dist-site/katz-brown/index.html`.

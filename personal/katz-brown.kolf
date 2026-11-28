@@ -3508,9 +3508,18 @@ height=1
 leftWallVisible=false
 rightWallVisible=false
 topWallVisible=false
-width=226
+width=175
 
-[3-sign@87,185|102]
+[3-sign@284,78|102]
+Comment=
+botWallVisible=false
+height=1
+leftWallVisible=false
+rightWallVisible=false
+topWallVisible=false
+width=29
+
+[3-sign@87,185|103]
 Comment=
 botWallVisible=false
 height=1
@@ -3519,1195 +3528,25 @@ rightWallVisible=false
 topWallVisible=false
 width=226
 
-[3-sign@315,78|103]
+[3-sign@87,70|104]
 Comment=
 botWallVisible=false
-height=2
+height=1
 leftWallVisible=false
 rightWallVisible=false
 topWallVisible=false
-width=2
+width=175
 
-[3-sign@84,185|104]
+[3-sign@284,70|105]
 Comment=
 botWallVisible=false
-height=2
+height=1
 leftWallVisible=false
 rightWallVisible=false
 topWallVisible=false
-width=2
+width=29
 
-[3-sign@318,78|105]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@81,185|106]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@320,79|107]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@79,184|108]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@323,79|109]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@76,184|110]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@325,80|111]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@74,183|112]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@327,80|113]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@72,183|114]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@330,81|115]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@69,182|116]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@332,82|117]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@67,181|118]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@335,83|119]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@64,180|120]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@337,84|121]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@62,179|122]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@339,85|123]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@60,178|124]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@341,86|125]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@58,177|126]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@343,88|127]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@56,175|128]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@345,89|129]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@54,174|130]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@347,91|131]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@52,172|132]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@349,93|133]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@50,170|134]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@351,94|135]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@48,169|136]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@353,96|137]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@46,167|138]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@354,98|139]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@45,165|140]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@356,100|141]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@43,163|142]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@357,102|143]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@42,161|144]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@358,104|145]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@41,159|146]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@360,106|147]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@39,157|148]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@361,109|149]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@38,154|150]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@362,111|151]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@37,152|152]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@363,113|153]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@36,150|154]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@364,116|155]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@35,147|156]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@364,118|157]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@35,145|158]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@365,120|159]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@34,143|160]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@365,123|161]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@34,140|162]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@366,125|163]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@33,138|164]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@366,128|165]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@33,135|166]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@366,130|167]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@33,133|168]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@366,133|169]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@33,130|170]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@366,135|171]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@33,128|172]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@366,138|173]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@33,125|174]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@365,140|175]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@34,123|176]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@365,143|177]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@34,120|178]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@364,145|179]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@35,118|180]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@364,147|181]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@35,116|182]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@363,150|183]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@36,113|184]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@362,152|185]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@37,111|186]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@361,154|187]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@38,109|188]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@360,157|189]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@39,106|190]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@358,159|191]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@41,104|192]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@357,161|193]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@42,102|194]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@356,163|195]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@43,100|196]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@354,165|197]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@45,98|198]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@353,167|199]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@46,96|200]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@351,169|201]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@48,94|202]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@349,170|203]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@50,93|204]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@347,172|205]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@52,91|206]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@345,174|207]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@54,89|208]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@343,175|209]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@56,88|210]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@341,177|211]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@58,86|212]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@339,178|213]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@60,85|214]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@337,179|215]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@62,84|216]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@335,180|217]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@64,83|218]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@332,181|219]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@67,82|220]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@330,182|221]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@69,81|222]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@327,183|223]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@72,80|224]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@325,183|225]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@74,80|226]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@323,184|227]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@76,79|228]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@320,184|229]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@79,79|230]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@318,185|231]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@81,78|232]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@315,185|233]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@84,78|234]
-Comment=
-botWallVisible=false
-height=2
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=2
-
-[3-sign@87,70|235]
+[3-sign@87,193|106]
 Comment=
 botWallVisible=false
 height=1
@@ -4716,25 +3555,16 @@ rightWallVisible=false
 topWallVisible=false
 width=226
 
-[3-sign@87,193|236]
+[3-sign@315,70|107]
 Comment=
 botWallVisible=false
-height=1
-leftWallVisible=false
-rightWallVisible=false
-topWallVisible=false
-width=226
-
-[3-sign@315,70|237]
-Comment=
-botWallVisible=false
 height=2
 leftWallVisible=false
 rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@84,193|238]
+[3-sign@84,193|108]
 Comment=
 botWallVisible=false
 height=2
@@ -4743,7 +3573,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@318,70|239]
+[3-sign@318,70|109]
 Comment=
 botWallVisible=false
 height=2
@@ -4752,7 +3582,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@81,193|240]
+[3-sign@81,193|110]
 Comment=
 botWallVisible=false
 height=2
@@ -4761,7 +3591,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@320,70|241]
+[3-sign@320,70|111]
 Comment=
 botWallVisible=false
 height=2
@@ -4770,7 +3600,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@79,193|242]
+[3-sign@79,193|112]
 Comment=
 botWallVisible=false
 height=2
@@ -4779,7 +3609,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@323,71|243]
+[3-sign@323,71|113]
 Comment=
 botWallVisible=false
 height=2
@@ -4788,7 +3618,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@76,192|244]
+[3-sign@76,192|114]
 Comment=
 botWallVisible=false
 height=2
@@ -4797,7 +3627,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@325,71|245]
+[3-sign@325,71|115]
 Comment=
 botWallVisible=false
 height=2
@@ -4806,7 +3636,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@74,192|246]
+[3-sign@74,192|116]
 Comment=
 botWallVisible=false
 height=2
@@ -4815,7 +3645,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@328,72|247]
+[3-sign@328,72|117]
 Comment=
 botWallVisible=false
 height=2
@@ -4824,7 +3654,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@71,191|248]
+[3-sign@71,191|118]
 Comment=
 botWallVisible=false
 height=2
@@ -4833,7 +3663,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@330,72|249]
+[3-sign@330,72|119]
 Comment=
 botWallVisible=false
 height=2
@@ -4842,7 +3672,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@69,191|250]
+[3-sign@69,191|120]
 Comment=
 botWallVisible=false
 height=2
@@ -4851,7 +3681,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@332,73|251]
+[3-sign@332,73|121]
 Comment=
 botWallVisible=false
 height=2
@@ -4860,7 +3690,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@67,190|252]
+[3-sign@67,190|122]
 Comment=
 botWallVisible=false
 height=2
@@ -4869,7 +3699,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@335,74|253]
+[3-sign@335,74|123]
 Comment=
 botWallVisible=false
 height=2
@@ -4878,7 +3708,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@64,189|254]
+[3-sign@64,189|124]
 Comment=
 botWallVisible=false
 height=2
@@ -4887,7 +3717,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@337,75|255]
+[3-sign@337,75|125]
 Comment=
 botWallVisible=false
 height=2
@@ -4896,7 +3726,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@62,188|256]
+[3-sign@62,188|126]
 Comment=
 botWallVisible=false
 height=2
@@ -4905,7 +3735,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@339,76|257]
+[3-sign@339,76|127]
 Comment=
 botWallVisible=false
 height=2
@@ -4914,7 +3744,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@60,187|258]
+[3-sign@60,187|128]
 Comment=
 botWallVisible=false
 height=2
@@ -4923,7 +3753,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@342,77|259]
+[3-sign@342,77|129]
 Comment=
 botWallVisible=false
 height=2
@@ -4932,7 +3762,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@57,186|260]
+[3-sign@57,186|130]
 Comment=
 botWallVisible=false
 height=2
@@ -4941,7 +3771,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@344,78|261]
+[3-sign@344,78|131]
 Comment=
 botWallVisible=false
 height=2
@@ -4950,7 +3780,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@55,185|262]
+[3-sign@55,185|132]
 Comment=
 botWallVisible=false
 height=2
@@ -4959,7 +3789,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@346,80|263]
+[3-sign@346,80|133]
 Comment=
 botWallVisible=false
 height=2
@@ -4968,7 +3798,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@53,183|264]
+[3-sign@53,183|134]
 Comment=
 botWallVisible=false
 height=2
@@ -4977,7 +3807,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@348,81|265]
+[3-sign@348,81|135]
 Comment=
 botWallVisible=false
 height=2
@@ -4986,7 +3816,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@51,182|266]
+[3-sign@51,182|136]
 Comment=
 botWallVisible=false
 height=2
@@ -4995,7 +3825,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@350,83|267]
+[3-sign@350,83|137]
 Comment=
 botWallVisible=false
 height=2
@@ -5004,7 +3834,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@49,180|268]
+[3-sign@49,180|138]
 Comment=
 botWallVisible=false
 height=2
@@ -5013,7 +3843,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@352,84|269]
+[3-sign@352,84|139]
 Comment=
 botWallVisible=false
 height=2
@@ -5022,7 +3852,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@47,179|270]
+[3-sign@47,179|140]
 Comment=
 botWallVisible=false
 height=2
@@ -5031,7 +3861,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@354,86|271]
+[3-sign@354,86|141]
 Comment=
 botWallVisible=false
 height=2
@@ -5040,7 +3870,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@45,177|272]
+[3-sign@45,177|142]
 Comment=
 botWallVisible=false
 height=2
@@ -5049,7 +3879,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@356,88|273]
+[3-sign@356,88|143]
 Comment=
 botWallVisible=false
 height=2
@@ -5058,7 +3888,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@43,175|274]
+[3-sign@43,175|144]
 Comment=
 botWallVisible=false
 height=2
@@ -5067,7 +3897,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@357,89|275]
+[3-sign@357,89|145]
 Comment=
 botWallVisible=false
 height=2
@@ -5076,7 +3906,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@42,174|276]
+[3-sign@42,174|146]
 Comment=
 botWallVisible=false
 height=2
@@ -5085,7 +3915,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@359,91|277]
+[3-sign@359,91|147]
 Comment=
 botWallVisible=false
 height=2
@@ -5094,7 +3924,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@40,172|278]
+[3-sign@40,172|148]
 Comment=
 botWallVisible=false
 height=2
@@ -5103,7 +3933,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@361,93|279]
+[3-sign@361,93|149]
 Comment=
 botWallVisible=false
 height=2
@@ -5112,7 +3942,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@38,170|280]
+[3-sign@38,170|150]
 Comment=
 botWallVisible=false
 height=2
@@ -5121,7 +3951,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@362,95|281]
+[3-sign@362,95|151]
 Comment=
 botWallVisible=false
 height=2
@@ -5130,7 +3960,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@37,168|282]
+[3-sign@37,168|152]
 Comment=
 botWallVisible=false
 height=2
@@ -5139,7 +3969,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@364,97|283]
+[3-sign@364,97|153]
 Comment=
 botWallVisible=false
 height=2
@@ -5148,7 +3978,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@35,166|284]
+[3-sign@35,166|154]
 Comment=
 botWallVisible=false
 height=2
@@ -5157,7 +3987,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@365,99|285]
+[3-sign@365,99|155]
 Comment=
 botWallVisible=false
 height=2
@@ -5166,7 +3996,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@34,164|286]
+[3-sign@34,164|156]
 Comment=
 botWallVisible=false
 height=2
@@ -5175,7 +4005,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@366,101|287]
+[3-sign@366,101|157]
 Comment=
 botWallVisible=false
 height=2
@@ -5184,7 +4014,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@33,162|288]
+[3-sign@33,162|158]
 Comment=
 botWallVisible=false
 height=2
@@ -5193,7 +4023,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@368,104|289]
+[3-sign@368,104|159]
 Comment=
 botWallVisible=false
 height=2
@@ -5202,7 +4032,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@31,159|290]
+[3-sign@31,159|160]
 Comment=
 botWallVisible=false
 height=2
@@ -5211,7 +4041,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@369,106|291]
+[3-sign@369,106|161]
 Comment=
 botWallVisible=false
 height=2
@@ -5220,7 +4050,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@30,157|292]
+[3-sign@30,157|162]
 Comment=
 botWallVisible=false
 height=2
@@ -5229,7 +4059,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@370,108|293]
+[3-sign@370,108|163]
 Comment=
 botWallVisible=false
 height=2
@@ -5238,7 +4068,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@29,155|294]
+[3-sign@29,155|164]
 Comment=
 botWallVisible=false
 height=2
@@ -5247,7 +4077,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@371,111|295]
+[3-sign@371,111|165]
 Comment=
 botWallVisible=false
 height=2
@@ -5256,7 +4086,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@28,152|296]
+[3-sign@28,152|166]
 Comment=
 botWallVisible=false
 height=2
@@ -5265,7 +4095,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@371,113|297]
+[3-sign@371,113|167]
 Comment=
 botWallVisible=false
 height=2
@@ -5274,7 +4104,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@28,150|298]
+[3-sign@28,150|168]
 Comment=
 botWallVisible=false
 height=2
@@ -5283,7 +4113,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@372,115|299]
+[3-sign@372,115|169]
 Comment=
 botWallVisible=false
 height=2
@@ -5292,7 +4122,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@27,148|300]
+[3-sign@27,148|170]
 Comment=
 botWallVisible=false
 height=2
@@ -5301,7 +4131,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@373,118|301]
+[3-sign@373,118|171]
 Comment=
 botWallVisible=false
 height=2
@@ -5310,7 +4140,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@26,145|302]
+[3-sign@26,145|172]
 Comment=
 botWallVisible=false
 height=2
@@ -5319,7 +4149,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@373,120|303]
+[3-sign@373,120|173]
 Comment=
 botWallVisible=false
 height=2
@@ -5328,7 +4158,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@26,143|304]
+[3-sign@26,143|174]
 Comment=
 botWallVisible=false
 height=2
@@ -5337,7 +4167,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@374,123|305]
+[3-sign@374,123|175]
 Comment=
 botWallVisible=false
 height=2
@@ -5346,7 +4176,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@25,140|306]
+[3-sign@25,140|176]
 Comment=
 botWallVisible=false
 height=2
@@ -5355,7 +4185,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@374,125|307]
+[3-sign@374,125|177]
 Comment=
 botWallVisible=false
 height=2
@@ -5364,7 +4194,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@25,138|308]
+[3-sign@25,138|178]
 Comment=
 botWallVisible=false
 height=2
@@ -5373,7 +4203,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@374,128|309]
+[3-sign@374,128|179]
 Comment=
 botWallVisible=false
 height=2
@@ -5382,7 +4212,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@25,135|310]
+[3-sign@25,135|180]
 Comment=
 botWallVisible=false
 height=2
@@ -5391,7 +4221,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@374,130|311]
+[3-sign@374,130|181]
 Comment=
 botWallVisible=false
 height=2
@@ -5400,7 +4230,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@25,133|312]
+[3-sign@25,133|182]
 Comment=
 botWallVisible=false
 height=2
@@ -5409,7 +4239,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@374,133|313]
+[3-sign@374,133|183]
 Comment=
 botWallVisible=false
 height=2
@@ -5418,7 +4248,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@25,130|314]
+[3-sign@25,130|184]
 Comment=
 botWallVisible=false
 height=2
@@ -5427,7 +4257,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@374,135|315]
+[3-sign@374,135|185]
 Comment=
 botWallVisible=false
 height=2
@@ -5436,7 +4266,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@25,128|316]
+[3-sign@25,128|186]
 Comment=
 botWallVisible=false
 height=2
@@ -5445,7 +4275,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@374,138|317]
+[3-sign@374,138|187]
 Comment=
 botWallVisible=false
 height=2
@@ -5454,7 +4284,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@25,125|318]
+[3-sign@25,125|188]
 Comment=
 botWallVisible=false
 height=2
@@ -5463,7 +4293,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@374,140|319]
+[3-sign@374,140|189]
 Comment=
 botWallVisible=false
 height=2
@@ -5472,7 +4302,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@25,123|320]
+[3-sign@25,123|190]
 Comment=
 botWallVisible=false
 height=2
@@ -5481,7 +4311,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@373,143|321]
+[3-sign@373,143|191]
 Comment=
 botWallVisible=false
 height=2
@@ -5490,7 +4320,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@26,120|322]
+[3-sign@26,120|192]
 Comment=
 botWallVisible=false
 height=2
@@ -5499,7 +4329,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@373,145|323]
+[3-sign@373,145|193]
 Comment=
 botWallVisible=false
 height=2
@@ -5508,7 +4338,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@26,118|324]
+[3-sign@26,118|194]
 Comment=
 botWallVisible=false
 height=2
@@ -5517,7 +4347,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@372,148|325]
+[3-sign@372,148|195]
 Comment=
 botWallVisible=false
 height=2
@@ -5526,7 +4356,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@27,115|326]
+[3-sign@27,115|196]
 Comment=
 botWallVisible=false
 height=2
@@ -5535,7 +4365,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@371,150|327]
+[3-sign@371,150|197]
 Comment=
 botWallVisible=false
 height=2
@@ -5544,7 +4374,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@28,113|328]
+[3-sign@28,113|198]
 Comment=
 botWallVisible=false
 height=2
@@ -5553,7 +4383,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@371,152|329]
+[3-sign@371,152|199]
 Comment=
 botWallVisible=false
 height=2
@@ -5562,7 +4392,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@28,111|330]
+[3-sign@28,111|200]
 Comment=
 botWallVisible=false
 height=2
@@ -5571,7 +4401,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@370,155|331]
+[3-sign@370,155|201]
 Comment=
 botWallVisible=false
 height=2
@@ -5580,7 +4410,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@29,108|332]
+[3-sign@29,108|202]
 Comment=
 botWallVisible=false
 height=2
@@ -5589,7 +4419,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@369,157|333]
+[3-sign@369,157|203]
 Comment=
 botWallVisible=false
 height=2
@@ -5598,7 +4428,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@30,106|334]
+[3-sign@30,106|204]
 Comment=
 botWallVisible=false
 height=2
@@ -5607,7 +4437,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@368,159|335]
+[3-sign@368,159|205]
 Comment=
 botWallVisible=false
 height=2
@@ -5616,7 +4446,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@31,104|336]
+[3-sign@31,104|206]
 Comment=
 botWallVisible=false
 height=2
@@ -5625,7 +4455,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@366,162|337]
+[3-sign@366,162|207]
 Comment=
 botWallVisible=false
 height=2
@@ -5634,7 +4464,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@33,101|338]
+[3-sign@33,101|208]
 Comment=
 botWallVisible=false
 height=2
@@ -5643,7 +4473,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@365,164|339]
+[3-sign@365,164|209]
 Comment=
 botWallVisible=false
 height=2
@@ -5652,7 +4482,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@34,99|340]
+[3-sign@34,99|210]
 Comment=
 botWallVisible=false
 height=2
@@ -5661,7 +4491,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@364,166|341]
+[3-sign@364,166|211]
 Comment=
 botWallVisible=false
 height=2
@@ -5670,7 +4500,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@35,97|342]
+[3-sign@35,97|212]
 Comment=
 botWallVisible=false
 height=2
@@ -5679,7 +4509,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@362,168|343]
+[3-sign@362,168|213]
 Comment=
 botWallVisible=false
 height=2
@@ -5688,7 +4518,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@37,95|344]
+[3-sign@37,95|214]
 Comment=
 botWallVisible=false
 height=2
@@ -5697,7 +4527,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@361,170|345]
+[3-sign@361,170|215]
 Comment=
 botWallVisible=false
 height=2
@@ -5706,7 +4536,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@38,93|346]
+[3-sign@38,93|216]
 Comment=
 botWallVisible=false
 height=2
@@ -5715,7 +4545,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@359,172|347]
+[3-sign@359,172|217]
 Comment=
 botWallVisible=false
 height=2
@@ -5724,7 +4554,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@40,91|348]
+[3-sign@40,91|218]
 Comment=
 botWallVisible=false
 height=2
@@ -5733,7 +4563,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@357,174|349]
+[3-sign@357,174|219]
 Comment=
 botWallVisible=false
 height=2
@@ -5742,7 +4572,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@42,89|350]
+[3-sign@42,89|220]
 Comment=
 botWallVisible=false
 height=2
@@ -5751,7 +4581,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@356,175|351]
+[3-sign@356,175|221]
 Comment=
 botWallVisible=false
 height=2
@@ -5760,7 +4590,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@43,88|352]
+[3-sign@43,88|222]
 Comment=
 botWallVisible=false
 height=2
@@ -5769,7 +4599,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@354,177|353]
+[3-sign@354,177|223]
 Comment=
 botWallVisible=false
 height=2
@@ -5778,7 +4608,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@45,86|354]
+[3-sign@45,86|224]
 Comment=
 botWallVisible=false
 height=2
@@ -5787,7 +4617,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@352,179|355]
+[3-sign@352,179|225]
 Comment=
 botWallVisible=false
 height=2
@@ -5796,7 +4626,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@47,84|356]
+[3-sign@47,84|226]
 Comment=
 botWallVisible=false
 height=2
@@ -5805,7 +4635,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@350,180|357]
+[3-sign@350,180|227]
 Comment=
 botWallVisible=false
 height=2
@@ -5814,7 +4644,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@49,83|358]
+[3-sign@49,83|228]
 Comment=
 botWallVisible=false
 height=2
@@ -5823,7 +4653,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@348,182|359]
+[3-sign@348,182|229]
 Comment=
 botWallVisible=false
 height=2
@@ -5832,7 +4662,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@51,81|360]
+[3-sign@51,81|230]
 Comment=
 botWallVisible=false
 height=2
@@ -5841,7 +4671,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@346,183|361]
+[3-sign@346,183|231]
 Comment=
 botWallVisible=false
 height=2
@@ -5850,7 +4680,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@53,80|362]
+[3-sign@53,80|232]
 Comment=
 botWallVisible=false
 height=2
@@ -5859,7 +4689,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@344,185|363]
+[3-sign@344,185|233]
 Comment=
 botWallVisible=false
 height=2
@@ -5868,7 +4698,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@55,78|364]
+[3-sign@55,78|234]
 Comment=
 botWallVisible=false
 height=2
@@ -5877,7 +4707,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@342,186|365]
+[3-sign@342,186|235]
 Comment=
 botWallVisible=false
 height=2
@@ -5886,7 +4716,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@57,77|366]
+[3-sign@57,77|236]
 Comment=
 botWallVisible=false
 height=2
@@ -5895,7 +4725,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@339,187|367]
+[3-sign@339,187|237]
 Comment=
 botWallVisible=false
 height=2
@@ -5904,7 +4734,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@60,76|368]
+[3-sign@60,76|238]
 Comment=
 botWallVisible=false
 height=2
@@ -5913,7 +4743,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@337,188|369]
+[3-sign@337,188|239]
 Comment=
 botWallVisible=false
 height=2
@@ -5922,7 +4752,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@62,75|370]
+[3-sign@62,75|240]
 Comment=
 botWallVisible=false
 height=2
@@ -5931,7 +4761,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@335,189|371]
+[3-sign@335,189|241]
 Comment=
 botWallVisible=false
 height=2
@@ -5940,7 +4770,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@64,74|372]
+[3-sign@64,74|242]
 Comment=
 botWallVisible=false
 height=2
@@ -5949,7 +4779,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@332,190|373]
+[3-sign@332,190|243]
 Comment=
 botWallVisible=false
 height=2
@@ -5958,7 +4788,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@67,73|374]
+[3-sign@67,73|244]
 Comment=
 botWallVisible=false
 height=2
@@ -5967,7 +4797,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@330,191|375]
+[3-sign@330,191|245]
 Comment=
 botWallVisible=false
 height=2
@@ -5976,7 +4806,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@69,72|376]
+[3-sign@69,72|246]
 Comment=
 botWallVisible=false
 height=2
@@ -5985,7 +4815,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@328,191|377]
+[3-sign@328,191|247]
 Comment=
 botWallVisible=false
 height=2
@@ -5994,7 +4824,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@71,72|378]
+[3-sign@71,72|248]
 Comment=
 botWallVisible=false
 height=2
@@ -6003,7 +4833,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@325,192|379]
+[3-sign@325,192|249]
 Comment=
 botWallVisible=false
 height=2
@@ -6012,7 +4842,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@74,71|380]
+[3-sign@74,71|250]
 Comment=
 botWallVisible=false
 height=2
@@ -6021,7 +4851,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@323,192|381]
+[3-sign@323,192|251]
 Comment=
 botWallVisible=false
 height=2
@@ -6030,7 +4860,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@76,71|382]
+[3-sign@76,71|252]
 Comment=
 botWallVisible=false
 height=2
@@ -6039,7 +4869,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@320,193|383]
+[3-sign@320,193|253]
 Comment=
 botWallVisible=false
 height=2
@@ -6048,7 +4878,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@79,70|384]
+[3-sign@79,70|254]
 Comment=
 botWallVisible=false
 height=2
@@ -6057,7 +4887,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@318,193|385]
+[3-sign@318,193|255]
 Comment=
 botWallVisible=false
 height=2
@@ -6066,7 +4896,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@81,70|386]
+[3-sign@81,70|256]
 Comment=
 botWallVisible=false
 height=2
@@ -6075,7 +4905,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@315,193|387]
+[3-sign@315,193|257]
 Comment=
 botWallVisible=false
 height=2
@@ -6084,7 +4914,7 @@ rightWallVisible=false
 topWallVisible=false
 width=2
 
-[3-sign@84,70|388]
+[3-sign@84,70|258]
 Comment=
 botWallVisible=false
 height=2
@@ -6092,8 +4922,162 @@ leftWallVisible=false
 rightWallVisible=false
 topWallVisible=false
 width=2
+
+[3-sand@313,79|259]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@87,185|260]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@330,81|261]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@70,183|262]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@345,89|263]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@55,175|264]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@356,101|265]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@44,163|266]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@364,116|267]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@36,148|268]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@366,132|269]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@34,132|270]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@364,148|271]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@36,116|272]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@356,163|273]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@44,101|274]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@345,175|275]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@55,89|276]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@330,183|277]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@70,81|278]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@313,185|279]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-sand@87,79|280]
+changeEnabled=false
+changeEvery=50
+height=3
+width=3
+
+[3-floater@193,192|281]
+botWallVisible=true
+endPoint=193,192
+height=4
+leftWallVisible=true
+rightWallVisible=true
+speed=2
+startPoint=91,192
+topWallVisible=true
+width=30
+
+[3-floater@213,69|282]
+botWallVisible=true
+endPoint=213,69
+height=4
+leftWallVisible=true
+rightWallVisible=true
+speed=2
+startPoint=91,69
+topWallVisible=true
+width=30
 
-[3-sign@293,185|389]
+[3-sign@293,185|283]
 Comment=
 botWallVisible=false
 height=16
@@ -6105,68 +5089,68 @@ width=2
 [3-ball@243,189]
 dummykey=true
 
-[3-cup@273,75|390]
+[3-cup@273,75|284]
 dummykey=true
 
-[3-wall@0,0|391]
+[3-wall@0,0|285]
 endPoint=136,322
 startPoint=136,241
 
-[3-wall@0,0|392]
+[3-wall@0,0|286]
 endPoint=255,322
 startPoint=136,322
 
-[3-wall@0,0|393]
+[3-wall@0,0|287]
 endPoint=264,313
 startPoint=255,322
 
-[3-wall@0,0|394]
+[3-wall@0,0|288]
 endPoint=260,299
 startPoint=264,313
 
-[3-wall@0,0|395]
+[3-wall@0,0|289]
 endPoint=232,292
 startPoint=260,299
 
-[3-wall@0,0|396]
+[3-wall@0,0|290]
 endPoint=209,283
 startPoint=232,292
 
-[3-wall@0,0|397]
+[3-wall@0,0|291]
 endPoint=198,255
 startPoint=209,283
 
-[3-wall@0,0|398]
+[3-wall@0,0|292]
 endPoint=198,241
 startPoint=198,255
 
-[3-wall@0,0|399]
+[3-wall@0,0|293]
 endPoint=136,241
 startPoint=198,241
 
-[3-wall@0,0|400]
+[3-wall@0,0|294]
 endPoint=260,331
 startPoint=136,331
 
-[3-wall@0,0|401]
+[3-wall@0,0|295]
 endPoint=195,255
 startPoint=182,255
 
-[3-wall@0,0|402]
+[3-wall@0,0|296]
 endPoint=202,269
 startPoint=189,269
 
-[3-wall@0,0|403]
+[3-wall@0,0|297]
 endPoint=209,280
 startPoint=195,280
 
-[3-bumper@161,349|404]
+[3-bumper@161,349|298]
 dummykey=true
 
-[3-bumper@237,349|405]
+[3-bumper@237,349|299]
 dummykey=true
 
-[3-sand@269,338|406]
+[3-sand@269,338|300]
 changeEnabled=false
 changeEvery=50
 height=14
@@ -6178,162 +5162,180 @@ hasFinalLoad=true
 maxstrokes=10
 par=3
 
-[4-slope@12,290|1]
+[4-slope@60,290|1]
 grade=2
 gradient=Vertical
 height=60
 reversed=true
 stuckOnGround=false
-width=376
+width=312
 
-[4-slope@12,112|2]
+[4-slope@60,128|2]
 grade=3
 gradient=Vertical
-height=34
+height=22
 reversed=true
 stuckOnGround=false
-width=376
+width=312
 
-[4-bumper@39,156|3]
+[4-bumper@82,156|3]
 dummykey=true
 
-[4-bumper@79,156|4]
+[4-bumper@118,156|4]
 dummykey=true
 
-[4-bumper@39,176|5]
+[4-bumper@82,174|5]
 dummykey=true
 
-[4-bumper@79,176|6]
+[4-bumper@118,174|6]
 dummykey=true
 
-[4-bumper@39,196|7]
+[4-bumper@82,192|7]
 dummykey=true
 
-[4-bumper@79,196|8]
+[4-bumper@118,192|8]
 dummykey=true
 
-[4-bumper@39,216|9]
+[4-bumper@82,210|9]
 dummykey=true
 
-[4-bumper@79,216|10]
+[4-bumper@118,210|10]
 dummykey=true
 
-[4-bumper@59,236|11]
+[4-bumper@100,228|11]
 dummykey=true
 
-[4-bumper@133,156|12]
+[4-bumper@164,156|12]
 dummykey=true
 
-[4-bumper@153,156|13]
+[4-bumper@182,156|13]
 dummykey=true
 
-[4-bumper@173,156|14]
+[4-bumper@200,156|14]
 dummykey=true
 
-[4-bumper@133,176|15]
+[4-bumper@164,174|15]
 dummykey=true
 
-[4-bumper@173,176|16]
+[4-bumper@200,174|16]
 dummykey=true
 
-[4-bumper@133,196|17]
+[4-bumper@164,192|17]
 dummykey=true
 
-[4-bumper@173,196|18]
+[4-bumper@200,192|18]
 dummykey=true
 
-[4-bumper@133,216|19]
+[4-bumper@164,210|19]
 dummykey=true
 
-[4-bumper@173,216|20]
+[4-bumper@200,210|20]
 dummykey=true
 
-[4-bumper@133,236|21]
+[4-bumper@164,228|21]
 dummykey=true
 
-[4-bumper@153,236|22]
+[4-bumper@182,228|22]
 dummykey=true
 
-[4-bumper@173,236|23]
+[4-bumper@200,228|23]
 dummykey=true
 
-[4-bumper@227,156|24]
+[4-bumper@246,156|24]
 dummykey=true
 
-[4-bumper@247,156|25]
+[4-bumper@264,156|25]
 dummykey=true
 
-[4-bumper@267,156|26]
+[4-bumper@282,156|26]
 dummykey=true
 
-[4-bumper@247,176|27]
+[4-bumper@264,174|27]
 dummykey=true
 
-[4-bumper@247,196|28]
+[4-bumper@264,192|28]
 dummykey=true
 
-[4-bumper@247,216|29]
+[4-bumper@264,210|29]
 dummykey=true
 
-[4-bumper@247,236|30]
+[4-bumper@264,228|30]
 dummykey=true
 
-[4-bumper@321,156|31]
+[4-bumper@328,156|31]
 dummykey=true
 
-[4-bumper@341,156|32]
+[4-bumper@346,156|32]
 dummykey=true
 
-[4-bumper@361,156|33]
+[4-bumper@364,156|33]
 dummykey=true
 
-[4-bumper@321,176|34]
+[4-bumper@328,174|34]
 dummykey=true
 
-[4-bumper@321,196|35]
+[4-bumper@328,192|35]
 dummykey=true
 
-[4-bumper@341,196|36]
+[4-bumper@346,192|36]
 dummykey=true
 
-[4-bumper@321,216|37]
+[4-bumper@328,210|37]
 dummykey=true
 
-[4-bumper@321,236|38]
+[4-bumper@328,228|38]
 dummykey=true
 
-[4-bumper@341,236|39]
+[4-bumper@346,228|39]
 dummykey=true
 
-[4-bumper@361,236|40]
+[4-bumper@364,228|40]
 dummykey=true
 
 [4-wall@0,0|41]
-endPoint=140,100
-startPoint=140,10
+endPoint=28,100
+startPoint=11,100
 
 [4-wall@0,0|42]
-endPoint=187,100
-startPoint=140,100
+endPoint=128,100
+startPoint=58,100
 
 [4-wall@0,0|43]
-endPoint=260,100
-startPoint=213,100
+endPoint=128,10
+startPoint=128,100
 
 [4-wall@0,0|44]
-endPoint=260,10
-startPoint=260,100
+endPoint=96,88
+startPoint=86,76
 
 [4-wall@0,0|45]
-endPoint=230,66
-startPoint=218,50
+endPoint=116,60
+startPoint=96,88
 
-[4-wall@0,0|46]
-endPoint=250,30
-startPoint=230,66
-
-[4-cup@162,32|47]
+[4-cup@108,28|46]
 dummykey=true
+
+[4-floater@64,104|47]
+botWallVisible=false
+endPoint=64,104
+height=22
+leftWallVisible=false
+rightWallVisible=false
+speed=1
+startPoint=360,104
+topWallVisible=false
+width=28
+
+[4-floater@374,128|48]
+botWallVisible=false
+endPoint=374,128
+height=20
+leftWallVisible=false
+rightWallVisible=false
+speed=1
+startPoint=374,352
+topWallVisible=false
+width=14
 
 [4-ball@200,370]
 dummykey=true
@@ -6345,49 +5347,469 @@ maxstrokes=10
 par=3
 
 [5-wall@0,0|1]
-endPoint=353,380
-startPoint=47,380
+endPoint=209,389
+startPoint=209,293
 
 [5-wall@0,0|2]
-endPoint=47,217
-startPoint=47,380
+endPoint=254,293
+startPoint=254,250
 
 [5-wall@0,0|3]
-endPoint=124,144
-startPoint=124,380
+endPoint=299,264
+startPoint=299,250
 
 [5-wall@0,0|4]
-endPoint=200,144
-startPoint=200,380
+endPoint=344,264
+startPoint=344,214
 
 [5-wall@0,0|5]
-endPoint=277,83
-startPoint=277,380
+endPoint=254,293
+startPoint=209,293
 
 [5-wall@0,0|6]
-endPoint=353,83
-startPoint=353,380
+endPoint=299,250
+startPoint=254,250
 
 [5-wall@0,0|7]
-endPoint=124,217
-startPoint=47,217
+endPoint=344,264
+startPoint=299,264
 
 [5-wall@0,0|8]
-endPoint=200,144
-startPoint=124,144
+endPoint=389,214
+startPoint=344,214
 
 [5-wall@0,0|9]
-endPoint=277,168
-startPoint=200,168
+endPoint=168,16
+startPoint=150,16
 
 [5-wall@0,0|10]
-endPoint=353,83
-startPoint=277,83
+endPoint=168,99
+startPoint=168,16
 
-[5-ball@28,370]
+[5-wall@0,0|11]
+endPoint=150,99
+startPoint=168,99
+
+[5-wall@0,0|12]
+endPoint=150,16
+startPoint=150,99
+
+[5-wall@0,0|13]
+endPoint=196,16
+startPoint=179,16
+
+[5-wall@0,0|14]
+endPoint=196,73
+startPoint=196,16
+
+[5-wall@0,0|15]
+endPoint=179,73
+startPoint=196,73
+
+[5-wall@0,0|16]
+endPoint=179,16
+startPoint=179,73
+
+[5-wall@0,0|17]
+endPoint=225,16
+startPoint=207,16
+
+[5-wall@0,0|18]
+endPoint=225,99
+startPoint=225,16
+
+[5-wall@0,0|19]
+endPoint=207,99
+startPoint=225,99
+
+[5-wall@0,0|20]
+endPoint=207,16
+startPoint=207,99
+
+[5-wall@0,0|21]
+endPoint=253,16
+startPoint=236,16
+
+[5-wall@0,0|22]
+endPoint=253,33
+startPoint=253,16
+
+[5-wall@0,0|23]
+endPoint=236,33
+startPoint=253,33
+
+[5-wall@0,0|24]
+endPoint=236,16
+startPoint=236,33
+
+[5-sign@236,43|25]
+Comment=
+botWallVisible=false
+height=57
+leftWallVisible=false
+rightWallVisible=false
+topWallVisible=false
+width=18
+
+[5-wall@0,0|26]
+endPoint=282,43
+startPoint=265,43
+
+[5-wall@0,0|27]
+endPoint=282,99
+startPoint=282,43
+
+[5-wall@0,0|28]
+endPoint=265,99
+startPoint=282,99
+
+[5-wall@0,0|29]
+endPoint=265,43
+startPoint=265,99
+
+[5-wall@0,0|30]
+endPoint=311,16
+startPoint=265,16
+
+[5-wall@0,0|31]
+endPoint=311,33
+startPoint=311,16
+
+[5-wall@0,0|32]
+endPoint=265,33
+startPoint=311,33
+
+[5-wall@0,0|33]
+endPoint=265,16
+startPoint=265,33
+
+[5-bumper@126,231|34]
 dummykey=true
 
-[5-cup@315,61|11]
+[5-bumper@93,220|35]
+dummykey=true
+
+[5-bumper@62,233|36]
+dummykey=true
+
+[5-sand@48,253|37]
+changeEnabled=false
+changeEvery=50
+height=15
+width=15
+
+[5-sand@45,267|38]
+changeEnabled=false
+changeEvery=50
+height=15
+width=15
+
+[5-sand@46,282|39]
+changeEnabled=false
+changeEvery=50
+height=15
+width=15
+
+[5-slope@46,290|40]
+grade=6
+gradient=Elliptic
+height=16
+reversed=false
+stuckOnGround=false
+width=16
+
+[5-slope@56,301|41]
+grade=6
+gradient=Elliptic
+height=16
+reversed=false
+stuckOnGround=false
+width=16
+
+[5-slope@70,309|42]
+grade=6
+gradient=Elliptic
+height=16
+reversed=false
+stuckOnGround=false
+width=16
+
+[5-slope@85,312|43]
+grade=6
+gradient=Elliptic
+height=16
+reversed=false
+stuckOnGround=false
+width=16
+
+[5-slope@101,310|44]
+grade=6
+gradient=Elliptic
+height=16
+reversed=false
+stuckOnGround=false
+width=16
+
+[5-slope@115,303|45]
+grade=6
+gradient=Elliptic
+height=16
+reversed=false
+stuckOnGround=false
+width=16
+
+[5-puddle@134,301|46]
+changeEnabled=false
+changeEvery=50
+height=15
+width=15
+
+[5-puddle@142,287|47]
+changeEnabled=false
+changeEvery=50
+height=15
+width=15
+
+[5-puddle@145,272|48]
+changeEnabled=false
+changeEvery=50
+height=15
+width=15
+
+[5-puddle@124,270|49]
+changeEnabled=false
+changeEvery=50
+height=13
+width=44
+
+[5-wall@0,0|50]
+endPoint=202,110
+startPoint=205,109
+
+[5-wall@0,0|51]
+endPoint=198,113
+startPoint=202,110
+
+[5-wall@0,0|52]
+endPoint=193,118
+startPoint=198,113
+
+[5-wall@0,0|53]
+endPoint=187,124
+startPoint=193,118
+
+[5-wall@0,0|54]
+endPoint=180,131
+startPoint=187,124
+
+[5-wall@0,0|55]
+endPoint=174,138
+startPoint=180,131
+
+[5-wall@0,0|56]
+endPoint=168,146
+startPoint=174,138
+
+[5-wall@0,0|57]
+endPoint=163,154
+startPoint=168,146
+
+[5-wall@0,0|58]
+endPoint=161,163
+startPoint=163,154
+
+[5-wall@0,0|59]
+endPoint=162,172
+startPoint=161,163
+
+[5-wall@0,0|60]
+endPoint=165,181
+startPoint=162,172
+
+[5-wall@0,0|61]
+endPoint=170,188
+startPoint=165,181
+
+[5-wall@0,0|62]
+endPoint=177,193
+startPoint=170,188
+
+[5-wall@0,0|63]
+endPoint=184,196
+startPoint=177,193
+
+[5-wall@0,0|64]
+endPoint=191,195
+startPoint=184,196
+
+[5-wall@0,0|65]
+endPoint=197,191
+startPoint=191,195
+
+[5-wall@0,0|66]
+endPoint=201,186
+startPoint=197,191
+
+[5-wall@0,0|67]
+endPoint=204,181
+startPoint=201,186
+
+[5-wall@0,0|68]
+endPoint=205,176
+startPoint=204,181
+
+[5-wall@0,0|69]
+endPoint=205,175
+startPoint=205,176
+
+[5-wall@0,0|70]
+endPoint=205,176
+startPoint=205,175
+
+[5-wall@0,0|71]
+endPoint=206,181
+startPoint=205,176
+
+[5-wall@0,0|72]
+endPoint=209,186
+startPoint=206,181
+
+[5-wall@0,0|73]
+endPoint=213,191
+startPoint=209,186
+
+[5-wall@0,0|74]
+endPoint=219,195
+startPoint=213,191
+
+[5-wall@0,0|75]
+endPoint=226,196
+startPoint=219,195
+
+[5-wall@0,0|76]
+endPoint=233,193
+startPoint=226,196
+
+[5-wall@0,0|77]
+endPoint=240,188
+startPoint=233,193
+
+[5-wall@0,0|78]
+endPoint=245,181
+startPoint=240,188
+
+[5-wall@0,0|79]
+endPoint=248,172
+startPoint=245,181
+
+[5-wall@0,0|80]
+endPoint=249,163
+startPoint=248,172
+
+[5-wall@0,0|81]
+endPoint=247,154
+startPoint=249,163
+
+[5-wall@0,0|82]
+endPoint=242,146
+startPoint=247,154
+
+[5-wall@0,0|83]
+endPoint=236,138
+startPoint=242,146
+
+[5-wall@0,0|84]
+endPoint=230,131
+startPoint=236,138
+
+[5-wall@0,0|85]
+endPoint=223,124
+startPoint=230,131
+
+[5-wall@0,0|86]
+endPoint=217,118
+startPoint=223,124
+
+[5-wall@0,0|87]
+endPoint=212,113
+startPoint=217,118
+
+[5-wall@0,0|88]
+endPoint=208,110
+startPoint=212,113
+
+[5-wall@0,0|89]
+endPoint=205,109
+startPoint=208,110
+
+[5-wall@0,0|90]
+endPoint=200,174
+startPoint=205,175
+
+[5-wall@0,0|91]
+endPoint=197,170
+startPoint=200,174
+
+[5-wall@0,0|92]
+endPoint=194,165
+startPoint=197,170
+
+[5-wall@0,0|93]
+endPoint=193,159
+startPoint=194,165
+
+[5-wall@0,0|94]
+endPoint=194,153
+startPoint=193,159
+
+[5-wall@0,0|95]
+endPoint=197,148
+startPoint=194,153
+
+[5-wall@0,0|96]
+endPoint=200,145
+startPoint=197,148
+
+[5-wall@0,0|97]
+endPoint=205,143
+startPoint=200,145
+
+[5-wall@0,0|98]
+endPoint=210,145
+startPoint=205,143
+
+[5-wall@0,0|99]
+endPoint=213,148
+startPoint=210,145
+
+[5-wall@0,0|100]
+endPoint=216,153
+startPoint=213,148
+
+[5-wall@0,0|101]
+endPoint=217,159
+startPoint=216,153
+
+[5-wall@0,0|102]
+endPoint=216,165
+startPoint=217,159
+
+[5-wall@0,0|103]
+endPoint=213,170
+startPoint=216,165
+
+[5-wall@0,0|104]
+endPoint=210,174
+startPoint=213,170
+
+[5-wall@0,0|105]
+endPoint=205,175
+startPoint=210,174
+
+[5-ball@28,28]
+dummykey=true
+
+[5-cup@367,194|106]
 dummykey=true
 
 [6-hole@-50,-50|0]
@@ -6420,772 +5842,766 @@ changeEvery=50
 height=22
 width=22
 
-[6-sand@200,23|5]
+[6-sand@23,200|5]
 changeEnabled=false
 changeEvery=50
 height=22
 width=22
 
-[6-sand@23,200|6]
+[6-sand@200,377|6]
 changeEnabled=false
 changeEvery=50
 height=22
 width=22
 
-[6-sand@200,377|7]
+[6-sand@377,200|7]
 changeEnabled=false
 changeEvery=50
 height=22
 width=22
 
-[6-sand@377,200|8]
-changeEnabled=false
-changeEvery=50
-height=22
-width=22
-
-[6-sand@48,48|9]
+[6-sand@48,48|8]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@48,352|10]
+[6-sand@48,352|9]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@352,48|11]
+[6-sand@352,48|10]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@352,352|12]
+[6-sand@352,352|11]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@73,73|13]
+[6-sand@73,73|12]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@73,327|14]
+[6-sand@73,327|13]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@327,73|15]
+[6-sand@327,73|14]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@327,327|16]
+[6-sand@327,327|15]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@99,99|17]
+[6-sand@99,99|16]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@99,301|18]
+[6-sand@99,301|17]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@301,99|19]
+[6-sand@301,99|18]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@301,301|20]
+[6-sand@301,301|19]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@124,124|21]
+[6-sand@124,124|20]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@124,276|22]
+[6-sand@124,276|21]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@276,124|23]
+[6-sand@276,124|22]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-sand@276,276|24]
+[6-sand@276,276|23]
 changeEnabled=false
 changeEvery=50
 height=14
 width=14
 
-[6-puddle@149,48|25]
+[6-puddle@149,48|24]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@48,149|26]
+[6-puddle@48,149|25]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@251,48|27]
+[6-puddle@251,48|26]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@251,352|28]
+[6-puddle@251,352|27]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@352,149|29]
+[6-puddle@352,149|28]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@48,251|30]
+[6-puddle@48,251|29]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@352,251|31]
+[6-puddle@352,251|30]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@149,149|32]
+[6-puddle@149,149|31]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@251,149|33]
+[6-puddle@251,149|32]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@251,251|34]
+[6-puddle@251,251|33]
 changeEnabled=false
 changeEvery=50
 height=20
 width=20
 
-[6-puddle@99,23|35]
+[6-puddle@99,23|34]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@23,99|36]
+[6-puddle@23,99|35]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@99,377|37]
+[6-puddle@99,377|36]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@301,23|38]
+[6-puddle@301,23|37]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@301,377|39]
+[6-puddle@301,377|38]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@377,99|40]
+[6-puddle@377,99|39]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@23,301|41]
+[6-puddle@23,301|40]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@377,301|42]
+[6-puddle@377,301|41]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@175,73|43]
+[6-puddle@175,73|42]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@73,175|44]
+[6-puddle@73,175|43]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@175,327|45]
+[6-puddle@175,327|44]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@225,73|46]
+[6-puddle@225,73|45]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@225,327|47]
+[6-puddle@225,327|46]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@327,175|48]
+[6-puddle@327,175|47]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@73,225|49]
+[6-puddle@73,225|48]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@327,225|50]
+[6-puddle@327,225|49]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@200,99|51]
+[6-puddle@200,99|50]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@200,301|52]
+[6-puddle@200,301|51]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@301,200|53]
+[6-puddle@301,200|52]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@175,175|54]
+[6-puddle@175,175|53]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@175,225|55]
+[6-puddle@175,225|54]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@225,175|56]
+[6-puddle@225,175|55]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
 
-[6-puddle@225,225|57]
+[6-puddle@225,225|56]
 changeEnabled=false
 changeEvery=50
 height=12
 width=12
+
+[6-wall@0,0|57]
+endPoint=109,188
+startPoint=86,190
 
 [6-wall@0,0|58]
-endPoint=110,189
-startPoint=87,189
+endPoint=111,210
+startPoint=109,188
 
 [6-wall@0,0|59]
-endPoint=110,211
-startPoint=110,189
+endPoint=89,212
+startPoint=111,210
 
 [6-wall@0,0|60]
-endPoint=87,211
-startPoint=110,211
+endPoint=86,190
+startPoint=89,212
 
 [6-wall@0,0|61]
-endPoint=87,189
-startPoint=87,211
+endPoint=103,192
+startPoint=93,193
 
 [6-wall@0,0|62]
-endPoint=103,193
-startPoint=94,193
+endPoint=104,207
+startPoint=103,192
 
 [6-wall@0,0|63]
-endPoint=103,207
-startPoint=103,193
+endPoint=95,208
+startPoint=104,207
 
 [6-wall@0,0|64]
-endPoint=94,207
-startPoint=103,207
+endPoint=93,193
+startPoint=95,208
 
 [6-wall@0,0|65]
-endPoint=94,193
-startPoint=94,207
-
-[6-wall@0,0|66]
-endPoint=104,208
+endPoint=105,207
 startPoint=100,203
 
-[6-wall@0,0|67]
+[6-wall@0,0|66]
 endPoint=135,189
 startPoint=113,189
 
-[6-wall@0,0|68]
+[6-wall@0,0|67]
 endPoint=135,211
 startPoint=135,189
 
-[6-wall@0,0|69]
+[6-wall@0,0|68]
 endPoint=113,211
 startPoint=135,211
 
-[6-wall@0,0|70]
+[6-wall@0,0|69]
 endPoint=113,189
 startPoint=113,211
 
-[6-wall@0,0|71]
+[6-wall@0,0|70]
 endPoint=119,207
 startPoint=119,193
 
-[6-wall@0,0|72]
+[6-wall@0,0|71]
 endPoint=129,207
 startPoint=119,207
 
-[6-wall@0,0|73]
+[6-wall@0,0|72]
 endPoint=129,193
 startPoint=129,207
 
-[6-wall@0,0|74]
-endPoint=160,189
+[6-wall@0,0|73]
+endPoint=160,188
 startPoint=138,189
 
+[6-wall@0,0|74]
+endPoint=161,211
+startPoint=160,188
+
 [6-wall@0,0|75]
-endPoint=160,211
-startPoint=160,189
+endPoint=139,212
+startPoint=161,211
 
 [6-wall@0,0|76]
-endPoint=138,211
-startPoint=160,211
+endPoint=138,189
+startPoint=139,212
 
 [6-wall@0,0|77]
-endPoint=138,189
-startPoint=138,211
-
-[6-wall@0,0|78]
-endPoint=145,196
+endPoint=145,197
 startPoint=145,207
 
-[6-wall@0,0|79]
+[6-wall@0,0|78]
 endPoint=149,193
-startPoint=145,196
+startPoint=145,197
 
-[6-wall@0,0|80]
+[6-wall@0,0|79]
 endPoint=154,196
 startPoint=149,193
 
-[6-wall@0,0|81]
+[6-wall@0,0|80]
 endPoint=154,207
 startPoint=154,196
 
-[6-wall@0,0|82]
+[6-wall@0,0|81]
 endPoint=154,201
-startPoint=145,201
+startPoint=145,202
+
+[6-wall@0,0|82]
+endPoint=186,189
+startPoint=164,188
 
 [6-wall@0,0|83]
-endPoint=186,189
-startPoint=164,189
-
-[6-wall@0,0|84]
-endPoint=186,211
+endPoint=185,212
 startPoint=186,189
 
+[6-wall@0,0|84]
+endPoint=163,211
+startPoint=185,212
+
 [6-wall@0,0|85]
-endPoint=164,211
-startPoint=186,211
+endPoint=164,188
+startPoint=163,211
 
 [6-wall@0,0|86]
-endPoint=164,189
-startPoint=164,211
+endPoint=170,193
+startPoint=180,193
 
 [6-wall@0,0|87]
-endPoint=170,193
-startPoint=179,193
-
-[6-wall@0,0|88]
 endPoint=170,207
 startPoint=170,193
 
-[6-wall@0,0|89]
+[6-wall@0,0|88]
 endPoint=179,207
 startPoint=170,207
 
-[6-wall@0,0|90]
+[6-wall@0,0|89]
 endPoint=211,189
 startPoint=189,189
 
-[6-wall@0,0|91]
+[6-wall@0,0|90]
 endPoint=211,211
 startPoint=211,189
 
-[6-wall@0,0|92]
+[6-wall@0,0|91]
 endPoint=189,211
 startPoint=211,211
 
-[6-wall@0,0|93]
+[6-wall@0,0|92]
 endPoint=189,189
 startPoint=189,211
 
-[6-wall@0,0|94]
+[6-wall@0,0|93]
 endPoint=195,207
 startPoint=195,193
 
-[6-wall@0,0|95]
+[6-wall@0,0|94]
 endPoint=195,200
 startPoint=205,193
 
-[6-wall@0,0|96]
+[6-wall@0,0|95]
 endPoint=205,207
 startPoint=195,200
 
-[6-wall@0,0|97]
+[6-wall@0,0|96]
 endPoint=236,189
 startPoint=214,189
 
-[6-wall@0,0|98]
+[6-wall@0,0|97]
 endPoint=236,211
 startPoint=236,189
 
-[6-wall@0,0|99]
+[6-wall@0,0|98]
 endPoint=214,211
 startPoint=236,211
 
-[6-wall@0,0|100]
+[6-wall@0,0|99]
 endPoint=214,189
 startPoint=214,211
 
-[6-wall@0,0|101]
+[6-wall@0,0|100]
 endPoint=221,207
 startPoint=221,193
 
-[6-wall@0,0|102]
+[6-wall@0,0|101]
 endPoint=230,207
 startPoint=221,207
 
+[6-wall@0,0|102]
+endPoint=263,190
+startPoint=241,187
+
 [6-wall@0,0|103]
-endPoint=262,189
-startPoint=240,189
+endPoint=260,213
+startPoint=263,190
 
 [6-wall@0,0|104]
-endPoint=262,211
-startPoint=262,189
+endPoint=238,210
+startPoint=260,213
 
 [6-wall@0,0|105]
-endPoint=240,211
-startPoint=262,211
+endPoint=241,187
+startPoint=238,210
 
 [6-wall@0,0|106]
-endPoint=240,189
-startPoint=240,211
+endPoint=247,192
+startPoint=256,194
 
 [6-wall@0,0|107]
-endPoint=246,193
-startPoint=255,193
+endPoint=245,206
+startPoint=247,192
 
 [6-wall@0,0|108]
-endPoint=246,207
-startPoint=246,193
+endPoint=254,208
+startPoint=245,206
 
 [6-wall@0,0|109]
-endPoint=255,207
-startPoint=246,207
+endPoint=253,200
+startPoint=246,199
 
 [6-wall@0,0|110]
-endPoint=253,200
-startPoint=246,200
+endPoint=162,165
+startPoint=139,162
 
 [6-wall@0,0|111]
-endPoint=160,164
-startPoint=138,164
+endPoint=159,187
+startPoint=162,165
 
 [6-wall@0,0|112]
-endPoint=160,186
-startPoint=160,164
+endPoint=137,185
+startPoint=159,187
 
 [6-wall@0,0|113]
-endPoint=138,186
-startPoint=160,186
+endPoint=139,162
+startPoint=137,185
 
 [6-wall@0,0|114]
-endPoint=138,164
-startPoint=138,186
+endPoint=146,181
+startPoint=145,167
 
 [6-wall@0,0|115]
-endPoint=147,182
-startPoint=145,168
+endPoint=149,174
+startPoint=146,181
 
 [6-wall@0,0|116]
-endPoint=149,174
-startPoint=147,182
-
-[6-wall@0,0|117]
-endPoint=152,182
+endPoint=151,182
 startPoint=149,174
 
+[6-wall@0,0|117]
+endPoint=155,168
+startPoint=151,182
+
 [6-wall@0,0|118]
-endPoint=154,168
-startPoint=152,182
+endPoint=160,214
+startPoint=138,215
 
 [6-wall@0,0|119]
-endPoint=160,214
-startPoint=138,214
-
-[6-wall@0,0|120]
-endPoint=160,236
+endPoint=161,236
 startPoint=160,214
 
+[6-wall@0,0|120]
+endPoint=139,237
+startPoint=161,236
+
 [6-wall@0,0|121]
-endPoint=138,236
-startPoint=160,236
+endPoint=138,215
+startPoint=139,237
 
 [6-wall@0,0|122]
-endPoint=138,214
-startPoint=138,236
+endPoint=149,225
+startPoint=144,219
 
 [6-wall@0,0|123]
-endPoint=149,225
-startPoint=145,218
-
-[6-wall@0,0|124]
 endPoint=154,218
 startPoint=149,225
 
-[6-wall@0,0|125]
-endPoint=149,232
+[6-wall@0,0|124]
+endPoint=150,232
 startPoint=149,225
 
-[6-wall@0,0|126]
+[6-wall@0,0|125]
 endPoint=160,240
 startPoint=138,240
 
-[6-wall@0,0|127]
+[6-wall@0,0|126]
 endPoint=160,262
 startPoint=160,240
 
-[6-wall@0,0|128]
+[6-wall@0,0|127]
 endPoint=138,262
 startPoint=160,262
 
-[6-wall@0,0|129]
+[6-wall@0,0|128]
 endPoint=138,240
 startPoint=138,262
 
-[6-wall@0,0|130]
+[6-wall@0,0|129]
 endPoint=145,244
 startPoint=145,251
 
-[6-wall@0,0|131]
+[6-wall@0,0|130]
 endPoint=152,244
 startPoint=145,244
 
-[6-wall@0,0|132]
+[6-wall@0,0|131]
 endPoint=154,246
 startPoint=152,244
 
-[6-wall@0,0|133]
+[6-wall@0,0|132]
 endPoint=154,248
 startPoint=154,246
 
-[6-wall@0,0|134]
+[6-wall@0,0|133]
 endPoint=152,251
 startPoint=154,248
 
-[6-wall@0,0|135]
+[6-wall@0,0|134]
 endPoint=145,251
 startPoint=152,251
 
-[6-wall@0,0|136]
+[6-wall@0,0|135]
 endPoint=145,258
 startPoint=145,251
 
-[6-wall@0,0|137]
+[6-wall@0,0|136]
 endPoint=152,258
 startPoint=145,258
 
-[6-wall@0,0|138]
+[6-wall@0,0|137]
 endPoint=154,255
 startPoint=152,258
 
-[6-wall@0,0|139]
+[6-wall@0,0|138]
 endPoint=154,253
 startPoint=154,255
 
-[6-wall@0,0|140]
+[6-wall@0,0|139]
 endPoint=152,251
 startPoint=154,253
 
+[6-wall@0,0|140]
+endPoint=161,266
+startPoint=139,264
+
 [6-wall@0,0|141]
-endPoint=160,265
-startPoint=138,265
+endPoint=160,288
+startPoint=161,266
 
 [6-wall@0,0|142]
-endPoint=160,287
-startPoint=160,265
+endPoint=137,286
+startPoint=160,288
 
 [6-wall@0,0|143]
-endPoint=138,287
-startPoint=160,287
+endPoint=139,264
+startPoint=137,286
 
 [6-wall@0,0|144]
-endPoint=138,265
-startPoint=138,287
+endPoint=149,283
+startPoint=150,269
 
 [6-wall@0,0|145]
-endPoint=149,283
-startPoint=149,269
-
-[6-wall@0,0|146]
-endPoint=152,269
+endPoint=153,269
 startPoint=147,269
 
-[6-wall@0,0|147]
+[6-wall@0,0|146]
 endPoint=152,283
-startPoint=147,283
+startPoint=146,283
 
-[6-wall@0,0|148]
+[6-wall@0,0|147]
 endPoint=160,290
 startPoint=138,290
 
-[6-wall@0,0|149]
+[6-wall@0,0|148]
 endPoint=160,313
 startPoint=160,290
 
-[6-wall@0,0|150]
+[6-wall@0,0|149]
 endPoint=138,313
 startPoint=160,313
 
-[6-wall@0,0|151]
+[6-wall@0,0|150]
 endPoint=138,290
 startPoint=138,313
 
-[6-wall@0,0|152]
+[6-wall@0,0|151]
 endPoint=145,308
 startPoint=145,294
 
-[6-wall@0,0|153]
+[6-wall@0,0|152]
 endPoint=154,308
 startPoint=145,308
 
-[6-wall@0,0|154]
+[6-wall@0,0|153]
 endPoint=160,315
 startPoint=138,315
 
-[6-wall@0,0|155]
+[6-wall@0,0|154]
 endPoint=160,338
 startPoint=160,315
 
-[6-wall@0,0|156]
+[6-wall@0,0|155]
 endPoint=138,338
 startPoint=160,338
 
-[6-wall@0,0|157]
+[6-wall@0,0|156]
 endPoint=138,315
 startPoint=138,338
 
-[6-wall@0,0|158]
+[6-wall@0,0|157]
 endPoint=145,334
 startPoint=145,320
 
-[6-wall@0,0|159]
+[6-wall@0,0|158]
 endPoint=154,334
 startPoint=145,334
 
+[6-wall@0,0|159]
+endPoint=159,339
+startPoint=137,342
+
 [6-wall@0,0|160]
-endPoint=160,341
-startPoint=138,341
+endPoint=162,362
+startPoint=159,339
 
 [6-wall@0,0|161]
-endPoint=160,363
-startPoint=160,341
+endPoint=140,365
+startPoint=162,362
 
 [6-wall@0,0|162]
-endPoint=138,363
-startPoint=160,363
+endPoint=137,342
+startPoint=140,365
 
 [6-wall@0,0|163]
-endPoint=138,341
-startPoint=138,363
+endPoint=144,346
+startPoint=153,344
 
 [6-wall@0,0|164]
-endPoint=145,345
-startPoint=154,345
+endPoint=145,353
+startPoint=144,346
 
 [6-wall@0,0|165]
-endPoint=145,352
-startPoint=145,345
+endPoint=154,351
+startPoint=145,353
 
 [6-wall@0,0|166]
-endPoint=154,352
-startPoint=145,352
+endPoint=155,358
+startPoint=154,351
 
 [6-wall@0,0|167]
-endPoint=154,359
-startPoint=154,352
-
-[6-wall@0,0|168]
-endPoint=145,359
-startPoint=154,359
+endPoint=146,360
+startPoint=155,358
 
 [6-ball@99,352]
 dummykey=true
 
-[6-cup@251,73|169]
+[6-cup@200,23|168]
 dummykey=true
 
 [7-hole@-50,-50|0]
@@ -7297,172 +6713,227 @@ speed=5
 topWallVisible=false
 width=160
 
-[7-poolball@160,96|14]
-number=1
-
-[7-wall@0,0|15]
-endPoint=140,74
-startPoint=156,92
-
-[7-wall@0,0|16]
-endPoint=152,70
-startPoint=160,91
-
-[7-wall@0,0|17]
-endPoint=166,70
-startPoint=164,92
-
-[7-wall@0,0|18]
-endPoint=166,70
-startPoint=140,74
-
 [7-ball@166,352]
 dummykey=true
 
-[7-cup@232,100|19]
+[7-cup@232,100|14]
 dummykey=true
 
+[7-sand@218,154|15]
+changeEnabled=false
+changeEvery=50
+height=15
+width=15
+
+[7-wall@0,0|16]
+endPoint=224,159
+startPoint=226,154
+
+[7-wall@0,0|17]
+endPoint=220,162
+startPoint=224,159
+
+[7-wall@0,0|18]
+endPoint=215,162
+startPoint=220,162
+
+[7-wall@0,0|19]
+endPoint=211,159
+startPoint=215,162
+
 [7-wall@0,0|20]
+endPoint=210,154
+startPoint=211,159
+
+[7-wall@0,0|21]
+endPoint=211,149
+startPoint=210,154
+
+[7-wall@0,0|22]
+endPoint=215,147
+startPoint=211,149
+
+[7-wall@0,0|23]
+endPoint=220,147
+startPoint=215,147
+
+[7-wall@0,0|24]
+endPoint=224,149
+startPoint=220,147
+
+[7-wall@0,0|25]
+endPoint=226,154
+startPoint=224,149
+
+[7-wall@0,0|26]
+endPoint=212,109
+startPoint=214,146
+
+[7-wall@0,0|27]
+endPoint=245,118
+startPoint=225,149
+
+[7-wall@0,0|28]
+endPoint=222,114
+startPoint=218,147
+
+[7-wall@0,0|29]
+endPoint=234,117
+startPoint=222,148
+
+[7-wall@0,0|30]
+endPoint=222,114
+startPoint=212,109
+
+[7-wall@0,0|31]
+endPoint=234,117
+startPoint=222,114
+
+[7-wall@0,0|32]
+endPoint=245,118
+startPoint=234,117
+
+[7-wall@0,0|33]
 endPoint=89,270
 startPoint=90,262
 
-[7-wall@0,0|21]
+[7-wall@0,0|34]
 endPoint=87,278
 startPoint=89,270
 
-[7-wall@0,0|22]
+[7-wall@0,0|35]
 endPoint=84,286
 startPoint=87,278
 
-[7-wall@0,0|23]
+[7-wall@0,0|36]
 endPoint=79,292
 startPoint=84,286
 
-[7-wall@0,0|24]
+[7-wall@0,0|37]
 endPoint=74,296
 startPoint=79,292
 
-[7-wall@0,0|25]
+[7-wall@0,0|38]
 endPoint=68,299
 startPoint=74,296
 
-[7-wall@0,0|26]
+[7-wall@0,0|39]
 endPoint=62,300
 startPoint=68,299
 
-[7-wall@0,0|27]
+[7-wall@0,0|40]
 endPoint=56,299
 startPoint=62,300
 
-[7-wall@0,0|28]
+[7-wall@0,0|41]
 endPoint=50,296
 startPoint=56,299
 
-[7-wall@0,0|29]
+[7-wall@0,0|42]
 endPoint=45,292
 startPoint=50,296
 
-[7-wall@0,0|30]
+[7-wall@0,0|43]
 endPoint=40,286
 startPoint=45,292
 
-[7-wall@0,0|31]
+[7-wall@0,0|44]
 endPoint=37,278
 startPoint=40,286
 
-[7-wall@0,0|32]
+[7-wall@0,0|45]
 endPoint=35,270
 startPoint=37,278
 
-[7-wall@0,0|33]
+[7-wall@0,0|46]
 endPoint=34,262
 startPoint=35,270
 
-[7-wall@0,0|34]
+[7-wall@0,0|47]
 endPoint=35,254
 startPoint=34,262
 
-[7-wall@0,0|35]
+[7-wall@0,0|48]
 endPoint=37,246
 startPoint=35,254
 
-[7-wall@0,0|36]
+[7-wall@0,0|49]
 endPoint=40,238
 startPoint=37,246
 
-[7-wall@0,0|37]
+[7-wall@0,0|50]
 endPoint=45,232
 startPoint=40,238
 
-[7-wall@0,0|38]
+[7-wall@0,0|51]
 endPoint=50,228
 startPoint=45,232
 
-[7-wall@0,0|39]
+[7-wall@0,0|52]
 endPoint=56,225
 startPoint=50,228
 
-[7-wall@0,0|40]
+[7-wall@0,0|53]
 endPoint=62,224
 startPoint=56,225
 
-[7-wall@0,0|41]
+[7-wall@0,0|54]
 endPoint=68,225
 startPoint=62,224
 
-[7-wall@0,0|42]
+[7-wall@0,0|55]
 endPoint=74,228
 startPoint=68,225
 
-[7-wall@0,0|43]
+[7-wall@0,0|56]
 endPoint=79,232
 startPoint=74,228
 
-[7-wall@0,0|44]
+[7-wall@0,0|57]
 endPoint=84,238
 startPoint=79,232
 
-[7-wall@0,0|45]
+[7-wall@0,0|58]
 endPoint=87,246
 startPoint=84,238
 
-[7-wall@0,0|46]
+[7-wall@0,0|59]
 endPoint=89,254
 startPoint=87,246
 
-[7-wall@0,0|47]
+[7-wall@0,0|60]
 endPoint=90,262
 startPoint=89,254
 
-[7-wall@0,0|48]
+[7-wall@0,0|61]
 endPoint=62,322
 startPoint=50,296
 
-[7-wall@0,0|49]
+[7-wall@0,0|62]
 endPoint=74,296
 startPoint=62,322
 
-[7-wall@0,0|50]
+[7-wall@0,0|63]
 endPoint=62,336
 startPoint=62,322
 
-[7-wall@0,0|51]
+[7-wall@0,0|64]
 endPoint=58,374
 startPoint=58,336
 
-[7-wall@0,0|52]
+[7-wall@0,0|65]
 endPoint=66,374
 startPoint=58,374
 
-[7-wall@0,0|53]
+[7-wall@0,0|66]
 endPoint=66,336
 startPoint=66,374
 
-[7-wall@0,0|54]
+[7-wall@0,0|67]
 endPoint=58,336
 startPoint=66,336
 
-[7-sign@41,240|55]
+[7-sign@41,240|68]
 Comment=
 botWallVisible=false
 height=44
@@ -7471,7 +6942,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@48,232|56]
+[7-sign@48,232|69]
 Comment=
 botWallVisible=false
 height=60
@@ -7480,7 +6951,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@55,228|57]
+[7-sign@55,228|70]
 Comment=
 botWallVisible=false
 height=68
@@ -7489,7 +6960,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@62,227|58]
+[7-sign@62,227|71]
 Comment=
 botWallVisible=false
 height=70
@@ -7498,7 +6969,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@69,228|59]
+[7-sign@69,228|72]
 Comment=
 botWallVisible=false
 height=68
@@ -7507,7 +6978,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@76,232|60]
+[7-sign@76,232|73]
 Comment=
 botWallVisible=false
 height=60
@@ -7516,7 +6987,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@83,240|61]
+[7-sign@83,240|74]
 Comment=
 botWallVisible=false
 height=44
@@ -7525,7 +6996,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@49,231|62]
+[7-sign@49,231|75]
 Comment=
 botWallVisible=false
 height=1
@@ -7534,7 +7005,7 @@ rightWallVisible=false
 topWallVisible=false
 width=26
 
-[7-sign@43,238|63]
+[7-sign@43,238|76]
 Comment=
 botWallVisible=false
 height=1
@@ -7543,7 +7014,7 @@ rightWallVisible=false
 topWallVisible=false
 width=37
 
-[7-sign@40,245|64]
+[7-sign@40,245|77]
 Comment=
 botWallVisible=false
 height=1
@@ -7552,7 +7023,7 @@ rightWallVisible=false
 topWallVisible=false
 width=44
 
-[7-sign@38,252|65]
+[7-sign@38,252|78]
 Comment=
 botWallVisible=false
 height=1
@@ -7561,7 +7032,7 @@ rightWallVisible=false
 topWallVisible=false
 width=48
 
-[7-sign@37,259|66]
+[7-sign@37,259|79]
 Comment=
 botWallVisible=false
 height=1
@@ -7570,7 +7041,7 @@ rightWallVisible=false
 topWallVisible=false
 width=50
 
-[7-sign@37,266|67]
+[7-sign@37,266|80]
 Comment=
 botWallVisible=false
 height=1
@@ -7579,7 +7050,7 @@ rightWallVisible=false
 topWallVisible=false
 width=50
 
-[7-sign@38,273|68]
+[7-sign@38,273|81]
 Comment=
 botWallVisible=false
 height=1
@@ -7588,7 +7059,7 @@ rightWallVisible=false
 topWallVisible=false
 width=48
 
-[7-sign@40,280|69]
+[7-sign@40,280|82]
 Comment=
 botWallVisible=false
 height=1
@@ -7597,7 +7068,7 @@ rightWallVisible=false
 topWallVisible=false
 width=43
 
-[7-sign@44,287|70]
+[7-sign@44,287|83]
 Comment=
 botWallVisible=false
 height=1
@@ -7606,7 +7077,7 @@ rightWallVisible=false
 topWallVisible=false
 width=36
 
-[7-sign@50,294|71]
+[7-sign@50,294|84]
 Comment=
 botWallVisible=false
 height=1
@@ -7615,147 +7086,147 @@ rightWallVisible=false
 topWallVisible=false
 width=24
 
-[7-wall@0,0|72]
+[7-wall@0,0|85]
 endPoint=365,158
 startPoint=366,150
 
-[7-wall@0,0|73]
+[7-wall@0,0|86]
 endPoint=363,166
 startPoint=365,158
 
-[7-wall@0,0|74]
+[7-wall@0,0|87]
 endPoint=360,174
 startPoint=363,166
 
-[7-wall@0,0|75]
+[7-wall@0,0|88]
 endPoint=355,180
 startPoint=360,174
 
-[7-wall@0,0|76]
+[7-wall@0,0|89]
 endPoint=350,184
 startPoint=355,180
 
-[7-wall@0,0|77]
+[7-wall@0,0|90]
 endPoint=344,187
 startPoint=350,184
 
-[7-wall@0,0|78]
+[7-wall@0,0|91]
 endPoint=338,188
 startPoint=344,187
 
-[7-wall@0,0|79]
+[7-wall@0,0|92]
 endPoint=332,187
 startPoint=338,188
 
-[7-wall@0,0|80]
+[7-wall@0,0|93]
 endPoint=326,184
 startPoint=332,187
 
-[7-wall@0,0|81]
+[7-wall@0,0|94]
 endPoint=321,180
 startPoint=326,184
 
-[7-wall@0,0|82]
+[7-wall@0,0|95]
 endPoint=316,174
 startPoint=321,180
 
-[7-wall@0,0|83]
+[7-wall@0,0|96]
 endPoint=313,166
 startPoint=316,174
 
-[7-wall@0,0|84]
+[7-wall@0,0|97]
 endPoint=311,158
 startPoint=313,166
 
-[7-wall@0,0|85]
+[7-wall@0,0|98]
 endPoint=310,150
 startPoint=311,158
 
-[7-wall@0,0|86]
+[7-wall@0,0|99]
 endPoint=311,142
 startPoint=310,150
 
-[7-wall@0,0|87]
+[7-wall@0,0|100]
 endPoint=313,134
 startPoint=311,142
 
-[7-wall@0,0|88]
+[7-wall@0,0|101]
 endPoint=316,126
 startPoint=313,134
 
-[7-wall@0,0|89]
+[7-wall@0,0|102]
 endPoint=321,120
 startPoint=316,126
 
-[7-wall@0,0|90]
+[7-wall@0,0|103]
 endPoint=326,116
 startPoint=321,120
 
-[7-wall@0,0|91]
+[7-wall@0,0|104]
 endPoint=332,113
 startPoint=326,116
 
-[7-wall@0,0|92]
+[7-wall@0,0|105]
 endPoint=338,112
 startPoint=332,113
 
-[7-wall@0,0|93]
+[7-wall@0,0|106]
 endPoint=344,113
 startPoint=338,112
 
-[7-wall@0,0|94]
+[7-wall@0,0|107]
 endPoint=350,116
 startPoint=344,113
 
-[7-wall@0,0|95]
+[7-wall@0,0|108]
 endPoint=355,120
 startPoint=350,116
 
-[7-wall@0,0|96]
+[7-wall@0,0|109]
 endPoint=360,126
 startPoint=355,120
 
-[7-wall@0,0|97]
+[7-wall@0,0|110]
 endPoint=363,134
 startPoint=360,126
 
-[7-wall@0,0|98]
+[7-wall@0,0|111]
 endPoint=365,142
 startPoint=363,134
 
-[7-wall@0,0|99]
+[7-wall@0,0|112]
 endPoint=366,150
 startPoint=365,142
 
-[7-wall@0,0|100]
+[7-wall@0,0|113]
 endPoint=338,90
 startPoint=326,116
 
-[7-wall@0,0|101]
+[7-wall@0,0|114]
 endPoint=350,116
 startPoint=338,90
 
-[7-wall@0,0|102]
+[7-wall@0,0|115]
 endPoint=338,76
 startPoint=338,90
 
-[7-wall@0,0|103]
+[7-wall@0,0|116]
 endPoint=334,38
 startPoint=334,76
 
-[7-wall@0,0|104]
+[7-wall@0,0|117]
 endPoint=342,38
 startPoint=334,38
 
-[7-wall@0,0|105]
+[7-wall@0,0|118]
 endPoint=342,76
 startPoint=342,38
 
-[7-wall@0,0|106]
+[7-wall@0,0|119]
 endPoint=334,76
 startPoint=342,76
 
-[7-sign@317,128|107]
+[7-sign@317,128|120]
 Comment=
 botWallVisible=false
 height=44
@@ -7764,7 +7235,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@324,120|108]
+[7-sign@324,120|121]
 Comment=
 botWallVisible=false
 height=60
@@ -7773,7 +7244,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@331,116|109]
+[7-sign@331,116|122]
 Comment=
 botWallVisible=false
 height=68
@@ -7782,7 +7253,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@338,115|110]
+[7-sign@338,115|123]
 Comment=
 botWallVisible=false
 height=70
@@ -7791,7 +7262,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@345,116|111]
+[7-sign@345,116|124]
 Comment=
 botWallVisible=false
 height=68
@@ -7800,7 +7271,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@352,120|112]
+[7-sign@352,120|125]
 Comment=
 botWallVisible=false
 height=60
@@ -7809,7 +7280,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@359,128|113]
+[7-sign@359,128|126]
 Comment=
 botWallVisible=false
 height=44
@@ -7818,7 +7289,7 @@ rightWallVisible=false
 topWallVisible=false
 width=1
 
-[7-sign@325,119|114]
+[7-sign@325,119|127]
 Comment=
 botWallVisible=false
 height=1
@@ -7827,7 +7298,7 @@ rightWallVisible=false
 topWallVisible=false
 width=26
 
-[7-sign@319,126|115]
+[7-sign@319,126|128]
 Comment=
 botWallVisible=false
 height=1
@@ -7836,7 +7307,7 @@ rightWallVisible=false
 topWallVisible=false
 width=37
 
-[7-sign@316,133|116]
+[7-sign@316,133|129]
 Comment=
 botWallVisible=false
 height=1
@@ -7845,7 +7316,7 @@ rightWallVisible=false
 topWallVisible=false
 width=44
 
-[7-sign@314,140|117]
+[7-sign@314,140|130]
 Comment=
 botWallVisible=false
 height=1
@@ -7854,7 +7325,7 @@ rightWallVisible=false
 topWallVisible=false
 width=48
 
-[7-sign@313,147|118]
+[7-sign@313,147|131]
 Comment=
 botWallVisible=false
 height=1
@@ -7863,7 +7334,7 @@ rightWallVisible=false
 topWallVisible=false
 width=50
 
-[7-sign@313,154|119]
+[7-sign@313,154|132]
 Comment=
 botWallVisible=false
 height=1
@@ -7872,7 +7343,7 @@ rightWallVisible=false
 topWallVisible=false
 width=50
 
-[7-sign@314,161|120]
+[7-sign@314,161|133]
 Comment=
 botWallVisible=false
 height=1
@@ -7881,7 +7352,7 @@ rightWallVisible=false
 topWallVisible=false
 width=48
 
-[7-sign@316,168|121]
+[7-sign@316,168|134]
 Comment=
 botWallVisible=false
 height=1
@@ -7890,7 +7361,7 @@ rightWallVisible=false
 topWallVisible=false
 width=43
 
-[7-sign@320,175|122]
+[7-sign@320,175|135]
 Comment=
 botWallVisible=false
 height=1
@@ -7899,7 +7370,7 @@ rightWallVisible=false
 topWallVisible=false
 width=36
 
-[7-sign@326,182|123]
+[7-sign@326,182|136]
 Comment=
 botWallVisible=false
 height=1
