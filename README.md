@@ -66,14 +66,15 @@ fill to make the J; at its tip a black hole fires balls back up over the shuttle
 feathers for a while before the J settles. Your ball rolls on down and comes to rest as the
 third star of the Big Dipper's handle, the Dipper and North Star placed as on the Alaska flag
 in gold sand; the K is drawn in water and the B in dabs of it, and a big raft sails back and
-forth along the bank shot off the right wall, over the bits of both letters in its way, to a
-kicker that turns it into the tunnel under the J and on to the cup (below "Persist!" in
+forth along the bank shot off the right wall, over the dab of the B in its way, to a
+kicker that turns it into the tunnel under the J, down a gentle slope and on to the cup (below "Persist!" in
 Elizabeth Warren's handwriting, traced from my tattoo of it): a hole in one, if you time it with the raft. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
 of the Aleutians included, the Brooks Range and the Alaska Range as mounds, Canada beyond the
 border up to its Arctic coast, and the sea all round in water, out past the edges: tee off at
 Dutch Harbor, take the boardwalk down to the terminal, where a hollow holds your ball for the
-Alaska Marine Highway ferry across the Gulf, and putt off it up the boardwalk to Juneau and in
-through the State Capitol's front door, with the cup inside;
+Alaska Marine Highway ferry across the Gulf, and putt off it up the long boardwalk to the State
+Capitol, built out over the water with its top right corner on Juneau, and in through its front
+door, with the cup inside;
 a 400 m speed skating oval to the ISU's dimensions laid corner to corner with no walls but its
 own, rows of sand blocks marking its curves, with an inline speed skate and a long-track clap skate;
 VOTE as an Election Day pinball table with curved corners and nothing outside them: bumpers in the middle, an orbit lane round the

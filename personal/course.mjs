@@ -179,10 +179,10 @@ hole(3);
 	const ux = -0.692, uy = 0.722;
 	const along = (t) => [bank.x + ux * t, bank.y + uy * t];
 	// the K in strokes of water, the B in dabs (each a little different, as if
-	// dabbed on by hand), close together, the B a little lower: the bank shot
-	// crosses the K's leg and one dab of the B, close together, and nothing else
+	// dabbed on by hand), the K up and to the left of the B, by the funnel's neck:
+	// the bank shot misses the K and crosses one dab of the B, and nothing else
 	// (any other dab of the B near the line is moved off it)
-	const KX = 238, KY = 254, BX = 290, BY = 278, P = 17;
+	const KX = 222, KY = 224, BX = 290, BY = 278, P = 17;
 	const stroke = (x0, y0, x1, y1) => {
 		const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 5));
 		for (let k = 0; k <= n; k++) puddle(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, 13, 13);
@@ -204,8 +204,7 @@ hole(3);
 		puddle(x, y, w, h);
 	};
 	spell('B', BX, BY, P, dab);
-	// the raft sails back and forth along the bank shot, over the K's leg and the
-	// B's dab
+	// the raft sails back and forth along the bank shot, over the B's dab
 	const RAFT = 52, [r0x, r0y] = along(100), [r1x, r1y] = along(160);
 	floater(r0x - RAFT / 2, r0y - RAFT / 2, r1x - RAFT / 2, r1y - RAFT / 2, RAFT, RAFT, 2);
 	// the Alaska flag: the Big Dipper and the North Star, gold (in sand), where
@@ -219,21 +218,28 @@ hole(3);
 	// a kicker at the foot of your side, where the bank shot comes down: it turns
 	// the ball dead level into the tunnel and along it to the cup, the hole in one
 	wall(225, 376, 261, 358);
+	// and under the J, from the kicker to the J's far side, a gentle slope down to
+	// the left, toward the cup: a bank shot a little short still rolls on through
+	slope(139, 361, 225 - 139, 389 - 361, 'Horizontal', 1, false);
 	cup(58, 363);
 	// "Persist!", in Elizabeth Warren's hand, as it is on my wrist: each stroke of
 	// the tattoo traced from a photo of it (in the photo's pixels), in walls, in
-	// the empty corner under the funnel
+	// the empty corner under the funnel, rising 14 degrees to the right, as it
+	// does across my wrist
 	{
-		const T = ([x, y]) => [14 + (x - 17) * 0.145, 228 + (y - 37) * 0.145];
+		const th = 14 * Math.PI / 180, c = Math.cos(th), sn = Math.sin(th);
+		const T = ([x, y]) => {
+			const u = 480 + (x - 480) * c + (y - 250) * sn, v = 250 - (x - 480) * sn + (y - 250) * c;
+			return [16 + (u - 43) * 0.145, 220 + (v + 69) * 0.145];
+		};
 		const strokes = [
 			// the P: from the end of its tail, across the stem, up it and round the bowl,
 			// back to the stem; and the stem, on down
 			'17,301 53,289 86,290 96,282 116,211 118,185 131,148 158,104 187,87 210,83 236,91 281,130 292,156 294,188 284,230 262,263 223,276 141,283 99,280',
 			'85,292 83,317 66,385 59,450',
-			// e, r, s, i, s, joined up, and the r's shoulder
-			'176,395 189,415 209,423 237,422 249,412',
-			'269,361 251,399 250,411 258,418 289,418 303,412 321,397 337,396 344,399 362,422 383,424 412,394 433,390 446,399 447,431',
-			'327,366 324,394',
+			// (the e, below, double-thick), the r with its two little humps, the s, i, s,
+			// joined up
+			'258,418 289,418 310,392 318,364 326,380 335,366 342,384 344,399 362,422 383,424 412,394 433,390 446,399 447,431',
 			'447,431 459,436 489,438 534,417',
 			'548,391 535,414 548,428 578,426 600,406 626,394 639,397 647,405 648,423 638,426',
 			'638,426 664,434 686,432 703,421 735,388',
@@ -245,6 +251,9 @@ hole(3);
 			'943,37 911,179 876,281 864,353',
 		];
 		for (const st of strokes) path(st.split(' ').map((q) => T(q.split(',').map(Number))));
+		// the e, double-thick, as it is in the tattoo: a stroke two walls wide
+		const e = '176,395 189,415 209,423 237,422 249,412 269,361 251,399 250,411 258,418'.split(' ').map((q) => T(q.split(',').map(Number)));
+		for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) path(e.map(([x, y]) => [x + dx, y + dy]));
 		// the dots, of the i and the !
 		for (const d of [[556, 168], [845, 464]]) { const [x, y] = T(d); path([[x - 1, y - 1], [x + 1, y - 1], [x + 1, y + 1], [x - 1, y + 1], [x - 1, y - 1]]); }
 	}
@@ -258,8 +267,9 @@ hole(3);
 // coast. Tee off at Dutch Harbor. All round is the sea, right out past the edges
 // (no border walls): from the tee a boardwalk runs down to the ferry terminal,
 // where a hollow holds your ball till the ferry comes in under it. Ride the
-// ferry across the Gulf to Juneau, and putt off it, up the boardwalk and in
-// through the State Capitol's front door, to the cup inside.
+// ferry across the Gulf, and putt off it, up the long boardwalk to the State
+// Capitol, its top right corner on Juneau, and in through its front door, to the
+// cup inside.
 hole(3, 10, { border: false });
 {
 	const { polygons } = JSON.parse(fs.readFileSync(new URL('./alaska.json', import.meta.url), 'utf8'));
@@ -269,32 +279,40 @@ hole(3, 10, { border: false });
 	const y0 = Math.min(...all.map((p) => p[1]));
 	const k = 372 / (x1 - x0);
 	const P = (lon, lat) => { const [x, y] = raw(lon, lat); return [14 + (x - x0) * k, 16 + (y - y0) * k]; };
-	for (const poly of polygons) {
+	// the Alaska State Capitol, its top right corner on Juneau, built out over the
+	// water and the islands south-west of it: the building, the front wall either
+	// side of the door, the portico (its floor and four marble columns) and the
+	// front steps, widening down to the boardwalk; under its floor, no coast
+	const [jx, jy] = P(-134.42, 58.30);
+	const bw = 64, bh = 34, door = 20;
+	const CAP = { x: Math.round(jx) - bw, y: Math.round(jy) };
+	const steps = [0, 1, 2].map((i) => ({ x: bw / 2 - 12 - 6 * i, y: bh + 14 + 3 * i, w: 24 + 12 * i, h: 3 }));
+	const under = ([x, y]) => (x > CAP.x && x < CAP.x + bw && y > CAP.y && y < CAP.y + bh + 14) || steps.some((q) => x > CAP.x + q.x && x < CAP.x + q.x + q.w && y > CAP.y + q.y && y < CAP.y + q.y + q.h);
+	const coast = (pts) => { for (let i = 1; i < pts.length; i++) if (!under([(pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2])) wall(...pts[i - 1], ...pts[i]); };
+	// Haida Gwaii, Canada's islands off the Panhandle's foot
+	const HAIDA = [[-133.07, 54.17], [-132.6, 54.1], [-132.15, 54.05], [-131.67, 54.2], [-131.75, 53.95], [-131.9, 53.7], [-131.85, 53.3], [-131.6, 53.0], [-131.4, 52.75], [-131.2, 52.4], [-131.0, 52.1], [-131.02, 51.93], [-131.25, 52.05], [-131.6, 52.35], [-132.0, 52.7], [-132.4, 53.0], [-132.6, 53.25], [-132.8, 53.55], [-133.0, 53.85], [-133.15, 54.05]];
+	for (const poly of [...polygons, HAIDA]) {
 		const pts = poly.map(([lon, lat]) => P(lon, lat));
 		// (an islet smaller than a pixel or two: a short stroke, which draws as a dot)
 		const w = Math.max(...pts.map((q) => q[0])) - Math.min(...pts.map((q) => q[0]));
 		const h = Math.max(...pts.map((q) => q[1])) - Math.min(...pts.map((q) => q[1]));
-		if (w < 1.5 && h < 1.5) { const [cx, cy] = pts[0]; wall(cx, cy, cx + 1, cy); continue; }
+		if (w < 1.5 && h < 1.5) { const [cx, cy] = pts[0]; if (!under([cx, cy])) wall(cx, cy, cx + 1, cy); continue; }
 		const ring = [...pts, pts[0]].filter((q, i, arr) => i === 0 || Math.round(q[0]) !== Math.round(arr[i - 1][0]) || Math.round(q[1]) !== Math.round(arr[i - 1][1]));
-		path(ring);
+		coast(ring);
 	}
-	// Juneau: a stretch of the mainland's shore below the Panhandle, with the
-	// Capitol on the waterfront; and the ferry terminal, a patch of dry land
-	const JUNEAU = { x0: 236, y0: 222, x1: 400, y1: 300 };
+	// the ferry terminal, a patch of dry land
 	const TERM = { x0: 150, y0: 312, x1: 200, y1: 358 };
 	// Canada's Arctic coast, from the border east past the Mackenzie's mouth to
 	// Cape Bathurst (from a little inside Alaska, and on past the edge, so that it
-	// closes Canada off from the sea); and its coast at the Panhandle's foot, from
-	// inside Alaska down to Juneau's shore
+	// closes Canada off from the sea); and British Columbia's coast, from inside
+	// Alaska at the Panhandle's foot down past the edge
 	const ARCTIC = [[-141.3, 69.45], [-141.003, 69.646], [-140.2, 69.6], [-139.5, 69.52], [-138.6, 69.3], [-137.6, 69.05], [-136.9, 68.92], [-136.3, 68.9], [-135.8, 69.1], [-135.2, 69.33], [-134.5, 69.45], [-133.9, 69.38], [-133.4, 69.4], [-132.9, 69.5], [-132.2, 69.65], [-131.4, 69.92], [-130.6, 69.8], [-130.0, 69.72], [-129.6, 70.0], [-129.6, 70.2], [-128.9, 70.2], [-128.1, 70.5], [-127.4, 70.55], [-124, 70.3]].map(([lon, lat]) => P(lon, lat));
-	const BC = [[-130.62, 54.9], [-130.686, 54.717], [-130.55, 54.4], [-130.4, 54.2]].map(([lon, lat]) => P(lon, lat));
-	// (its coasts in walls, like Alaska's, as far as the edge; and the border
-	// between Juneau and British Columbia)
+	const BC = [[-130.62, 54.9], [-130.686, 54.717], [-130.45, 54.35], [-130.3, 54.15], [-130.2, 53.95], [-129.95, 53.65], [-129.6, 53.35], [-129.2, 53.05], [-128.8, 52.75], [-128.3, 52.4], [-127.9, 52.15], [-127.2, 51.7], [-125, 50.6]].map(([lon, lat]) => P(lon, lat));
+	// (its coasts in walls, like Alaska's, as far as the edge)
 	{
 		const upTo = (pts, X) => { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; if (bx <= X) { out.push(pts[i]); continue; } out.push([X, ay + (by - ay) * (X - ax) / (bx - ax)]); break; } return out; };
 		path(upTo(ARCTIC.slice(1), 400));
-		const [ax, ay] = BC[1], [bx, by] = BC[2], jx = ax + (bx - ax) * (JUNEAU.y0 - ay) / (by - ay);
-		path([[ax, ay], [jx, JUNEAU.y0], [400, JUNEAU.y0]]);
+		path(upTo(BC.slice(1), 400));
 	}
 	// the mountains, as mounds along their ridgelines (lon, lat, size)
 	const mound = ([lon, lat, w, h]) => { const [x, y] = P(lon, lat); slope(x - w / 2, y - h / 2, w, h, 'Elliptic', 4, false); };
@@ -307,42 +325,54 @@ hole(3, 10, { border: false });
 	// at the head of the boardwalk
 	const [dhx, dhy] = P(-166.55, 53.15);
 	ball(dhx + 9, dhy);
-	// the Alaska State Capitol, at the head of the boardwalk up from the ferry:
-	// the building (walls on three sides, the front open), the front wall either
-	// side of the door, the portico's four marble columns and the front steps; the
-	// cup inside
-	const CAP = { x: 318, y: 228 };
-	const piece = (dx, dy, w, h, o) => bridge(CAP.x + dx, CAP.y + dy, w, h, o);
-	const bw = 64, bh = 34, door = 20;
-	piece(0, 0, bw, bh, { t: true, b: false, l: true, r: true });
-	piece(0, bh, (bw - door) / 2, 5, { t: false, b: true, l: true, r: true });
-	piece((bw + door) / 2, bh, (bw - door) / 2, 5, { t: false, b: true, l: true, r: true });
-	for (const cx of [9, 19, bw - 19, bw - 9]) piece(cx - 1, bh + 5, 3, 9, { t: false, b: true, l: true, r: true });
-	// the front steps, three of them, no wider than the door
-	for (let i = 0; i < 3; i++) piece(bw / 2 - 8 - i * 2, bh + 15 + i * 3, 16 + i * 4, 2, { t: false, b: false, l: false, r: false });
-	cup(CAP.x + bw / 2, CAP.y + 13);
+	// (the Capitol: the building, walls on three sides, the front open; the front
+	// wall, and the doorway; the portico's floor, railed at its sides, and its
+	// columns; the steps, railed at their sides and along every edge that drops to
+	// the water; the cup inside)
+	{
+		const piece = (dx, dy, w, h, o) => bridge(CAP.x + dx, CAP.y + dy, w, h, o);
+		const none = { t: false, b: false, l: false, r: false }, all = { t: true, b: true, l: true, r: true };
+		piece(0, 0, bw, bh, { t: true, b: false, l: true, r: true });
+		piece(0, bh, (bw - door) / 2, 5, { t: false, b: true, l: true, r: true });
+		piece((bw + door) / 2, bh, (bw - door) / 2, 5, { t: false, b: true, l: true, r: true });
+		piece((bw - door) / 2, bh, door, 5, none);
+		piece(0, bh + 5, bw, 9, { t: false, b: false, l: true, r: true });
+		for (const cx of [9, 19, bw - 19, bw - 9]) piece(cx - 1, bh + 5, 3, 9, { t: false, b: true, l: true, r: true });
+		let above = { x: 0, w: bw };
+		for (const q of steps) {
+			piece(q.x, q.y, q.w, q.h, { t: false, b: false, l: true, r: true });
+			const y = q.y - (q.w < above.w ? 1 : 0), l0 = Math.min(q.x, above.x), l1 = Math.max(q.x, above.x);
+			piece(l0, y, l1 - l0, 1, all);
+			piece(bw - l1, y, l1 - l0, 1, all);
+			above = q;
+		}
+		cup(CAP.x + bw / 2, CAP.y + 13);
+	}
 	// the boardwalk from Dutch Harbor down to the ferry terminal, railed round its
 	// sides; the terminal walled round but for the boardwalk's end (a ball riding
 	// the ferry goes through the walls: on a ferry, only its own walls count). And
-	// from where the ferry comes in at Juneau, a boardwalk up to the shore, railed
-	// both sides. (Before the ferry: of things at the same height, the one made
-	// later is drawn over the others)
+	// from where the ferry comes in, a long boardwalk up to the Capitol's steps,
+	// railed both sides. (Before the ferry: of things at the same height, the one
+	// made later is drawn over the others)
 	bridge(TERM.x0, 234, 18, TERM.y0 - 234, { t: true, b: false, l: true, r: true });
 	path([[TERM.x0 + 18, TERM.y0], [TERM.x1, TERM.y0], [TERM.x1, TERM.y1], [TERM.x0, TERM.y1], [TERM.x0, TERM.y0]]);
-	bridge(326, JUNEAU.y1 - 4, 48, 324 + 6 - (JUNEAU.y1 - 4), { t: false, b: false, l: true, r: true });
+	const walkY = CAP.y + steps[2].y + steps[2].h;
+	bridge(CAP.x + steps[2].x, walkY, steps[2].w, 324 + 6 - walkY, { t: false, b: false, l: true, r: true });
 	// the Alaska Marine Highway: a ferry across the Gulf, from the terminal to
-	// Juneau (it picks up a ball waiting at the terminal), with a wall along its
-	// stern (none at its bow: you putt off it that way, up to Juneau)
-	floater(145, 324, 356, 324, 26, 18, 2, { t: false, b: true, l: false, r: false });
+	// the foot of the Capitol's boardwalk (it picks up a ball waiting at the
+	// terminal, which rides at its back edge, and at the far end of its run that
+	// is just short of straight below the door), with a wall along its stern (none
+	// at its bow: you putt off it that way, up the boardwalk)
+	floater(145, 324, CAP.x + bw / 2 + 6, 324, 26, 18, 2, { t: false, b: true, l: false, r: false });
 	// (a round hollow in the terminal, to settle a ball where the ferry boards it;
 	// stuck to the ground, so the ferry doesn't sail off with it)
 	add('slope', 151, 317, { grade: 5, gradient: 'Elliptic', width: 32, height: 32, reversed: 'true', stuckOnGround: 'true' });
-	// the sea: everywhere that isn't Alaska, Canada, Juneau or the terminal, in round pools of water as
+	// the sea: everywhere that isn't Alaska, Canada or the terminal, in round pools of water as
 	// big as fit, each reaching to within a pixel or two of the shore (the last of
 	// it under the coastline's walls)
 	{
 		const O = 16, N = 400 + 2 * O, land = new Uint8Array(N * N);
-		for (const poly of polygons) {
+		for (const poly of [...polygons, HAIDA]) {
 			const pts = poly.map(([lon, lat]) => P(lon, lat).map((v) => v + O));
 			for (let y = 0; y < N; y++) {
 				const yc = y + 0.5, xs = [];
@@ -354,12 +384,6 @@ hole(3, 10, { border: false });
 				for (let j = 0; j + 1 < xs.length; j += 2) for (let x = Math.max(0, Math.ceil(xs[j] - 0.5)); x < Math.min(N, xs[j + 1] - 0.5); x++) land[y * N + x] ^= 1;
 			}
 		}
-		// (Juneau's corners rounded, toward the sea)
-		const RJ = 18;
-		for (let y = JUNEAU.y0; y < JUNEAU.y1; y++) for (let x = JUNEAU.x0; x < JUNEAU.x1; x++) {
-			const cx = Math.max(JUNEAU.x0 + RJ, x + 0.5), cy = Math.min(Math.max(JUNEAU.y0 + RJ, y + 0.5), JUNEAU.y1 - RJ);
-			if (x + 0.5 >= JUNEAU.x0 + RJ || (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= RJ * RJ) land[(y + O) * N + x + O] = 1;
-		}
 		// (the terminal out to a little past its walls, so the water ends under them,
 		// and under the end of the boardwalk, so no water shows between them)
 		for (let y = TERM.y0 - 6; y < TERM.y1 + 2; y++) for (let x = TERM.x0 - 2; x < (y >= TERM.y0 - 2 ? TERM.x1 : TERM.x0 + 18) + 2; x++) land[(y + O) * N + x + O] = 1;
@@ -369,7 +393,7 @@ hole(3, 10, { border: false });
 			const bar = new Uint8Array(N * N);
 			const line = (pts) => { for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.ceil(Math.hypot(bx - ax, by - ay) * 4) + 1; for (let k = 0; k <= n; k++) { const x = Math.floor(ax + (bx - ax) * k / n + O), y = Math.floor(ay + (by - ay) * k / n + O); if (x >= 0 && y >= 0 && x < N && y < N) bar[y * N + x] = 1; } } };
 			for (const poly of polygons) { const pts = poly.map(([lon, lat]) => P(lon, lat)); line([...pts, pts[0]]); }
-			line(ARCTIC); line(BC); line([[0, JUNEAU.y0], [440, JUNEAU.y0]].map(([x, y], i) => i ? [x, y] : [BC[1][0], y]));
+			line(ARCTIC); line(BC);
 			const [sx0, sy0] = P(-135, 64).map((v) => Math.floor(v + O)), can = new Uint8Array(N * N), st = [sy0 * N + sx0];
 			can[st[0]] = 1;
 			while (st.length) {
