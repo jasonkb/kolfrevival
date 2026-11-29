@@ -67,19 +67,21 @@ feathers for a while before the J settles. Your ball rolls on down and comes to 
 third star of the Big Dipper's handle, the Dipper and North Star placed as on the Alaska flag
 in gold sand; the K is drawn in water and the B in dabs of it, and a big raft sails back and
 forth along the bank shot off the right wall, over the bits of both letters in its way, to a
-kicker that turns it into the tunnel under the J and on to the cup (beside a Speaker's gavel
-coming down on its sound block): a hole in one, if you time it with the raft. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
-of the Aleutians included, the Brooks Range and the Alaska Range as mounds, and the sea all
-round it in water, out past the edges: tee off at Dutch Harbor, take the boardwalk down to the
-terminal and the Alaska Marine Highway ferry across the Gulf, and the boardwalk up to Juneau,
-where the State Capitol glides back and forth along the waterfront with the cup inside its door;
+kicker that turns it into the tunnel under the J and on to the cup (below "Persist!" in
+Elizabeth Warren's handwriting, traced from my tattoo of it): a hole in one, if you time it with the raft. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
+of the Aleutians included, the Brooks Range and the Alaska Range as mounds, Canada beyond the
+border up to its Arctic coast, and the sea all round in water, out past the edges: tee off at
+Dutch Harbor, take the boardwalk down to the terminal, where a hollow holds your ball for the
+Alaska Marine Highway ferry across the Gulf, and putt off it up the boardwalk to Juneau and in
+through the State Capitol's front door, with the cup inside;
 a 400 m speed skating oval to the ISU's dimensions laid corner to corner with no walls but its
 own, rows of sand blocks marking its curves, with an inline speed skate and a long-track clap skate;
 VOTE as an Election Day pinball table with curved corners and nothing outside them: bumpers in the middle, an orbit lane round the
 top with the ballot box hanging under it, a skill shot up the plunger lane, and a voting
 booth with a windmill over its door in the roof, whose black hole sends you round the orbit (and a
 ball that comes round past the slot drops back down into the booth); the Data for Progress logo's four bars over
-DFP, with MIT's bars, Google's G in four colors (with a black hole at its heart: I'm Feeling Lucky) and
+DFP, with MIT's bars, Google's G in four colors (with a black hole at its heart, reached only by a bank off the wall,
+that drops you out of the top wall onto the cup: I'm Feeling Lucky) and
 Airbnb's Bélo, on a slope that carries a putt round it toward the cup; a Scrabble board with
 its premium squares in their real places (sand for word premiums, water for letter
 premiums), QUACKLE played as an opening move (through the star, its Q on a double letter)

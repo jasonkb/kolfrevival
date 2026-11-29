@@ -95,7 +95,7 @@ function tile(cx, cy, size, ch, deg = 0) {
 // flag's Big Dipper and North Star, where it comes to rest as the third star of
 // the handle. Below are a K and a B of water, with a raft sailing back and forth
 // along the bank shot off the right wall; the cup is in the lower left, through
-// the tunnel under the J, beside a Speaker's gavel on its sound block. (a ball
+// the tunnel under the J, below "Persist!" in Elizabeth Warren's hand. (a ball
 // putted back through the gap is lost down the funnel)
 hole(3);
 {
@@ -220,24 +220,33 @@ hole(3);
 	// the ball dead level into the tunnel and along it to the cup, the hole in one
 	wall(225, 376, 261, 358);
 	cup(58, 363);
-	// the Speaker's gavel, in walls, coming down on its sound block, in the empty
-	// corner under the funnel (the legislature, where you work now)
+	// "Persist!", in Elizabeth Warren's hand, as it is on my wrist: each stroke of
+	// the tattoo traced from a photo of it (in the photo's pixels), in walls, in
+	// the empty corner under the funnel
 	{
-		const hx = 62, hy = 270, a = -25 * Math.PI / 180;
-		const ux = Math.cos(a), uy = Math.sin(a), vx = -uy, vy = ux; // u along the handle, v along the head
-		const G = ([u, v]) => [hx + u * ux + v * vx, hy + u * uy + v * vy];
-		// the head, a barrel with rounded ends and a band near each
-		const head = [...arc(0, -13, 7, 4, Math.PI, 2 * Math.PI, 6), ...arc(0, 13, 7, 4, 0, Math.PI, 6)];
-		path([...head, head[0]].map(([u, v]) => G([u, v])));
-		for (const v of [-9, 9]) path([G([-7, v]), G([7, v])]);
-		// the handle, out of the head's middle, with a knob at its end
-		path([G([7, -2]), G([58, -2]), G([60, -3.5]), G([68, -3.5]), G([70, 0]), G([68, 3.5]), G([60, 3.5]), G([58, 2]), G([7, 2])]);
-		// the sound block, a round block seen from the side, just under the head
-		const bx = 66, by = 296, rx = 22, ry = 6, depth = 10;
-		path(arc(bx, by, rx, ry, 0, 2 * Math.PI, 20));
-		path([[bx - rx, by], [bx - rx, by + depth]]);
-		path([[bx + rx, by], [bx + rx, by + depth]]);
-		path(arc(bx, by + depth, rx, ry, 0, Math.PI, 10));
+		const T = ([x, y]) => [14 + (x - 17) * 0.145, 228 + (y - 37) * 0.145];
+		const strokes = [
+			// the P: from the end of its tail, across the stem, up it and round the bowl,
+			// back to the stem; and the stem, on down
+			'17,301 53,289 86,290 96,282 116,211 118,185 131,148 158,104 187,87 210,83 236,91 281,130 292,156 294,188 284,230 262,263 223,276 141,283 99,280',
+			'85,292 83,317 66,385 59,450',
+			// e, r, s, i, s, joined up, and the r's shoulder
+			'176,395 189,415 209,423 237,422 249,412',
+			'269,361 251,399 250,411 258,418 289,418 303,412 321,397 337,396 344,399 362,422 383,424 412,394 433,390 446,399 447,431',
+			'327,366 324,394',
+			'447,431 459,436 489,438 534,417',
+			'548,391 535,414 548,428 578,426 600,406 626,394 639,397 647,405 648,423 638,426',
+			'638,426 664,434 686,432 703,421 735,388',
+			// the t, from above its bar down, its foot, and its bar
+			'761,256 746,299 731,333 737,352 739,386',
+			'739,386 762,413 779,417',
+			'638,299 649,304 786,299',
+			// the !
+			'943,37 911,179 876,281 864,353',
+		];
+		for (const st of strokes) path(st.split(' ').map((q) => T(q.split(',').map(Number))));
+		// the dots, of the i and the !
+		for (const d of [[556, 168], [845, 464]]) { const [x, y] = T(d); path([[x - 1, y - 1], [x + 1, y - 1], [x + 1, y + 1], [x - 1, y + 1], [x - 1, y - 1]]); }
 	}
 }
 
@@ -245,13 +254,12 @@ hole(3);
 // Alaska from Attu to the Canadian border, from the Census Bureau's map
 // (personal/alaska.json): the coast and all 81 islands in walls, every one of
 // the Aleutians among them, with the Brooks Range and the Alaska Range (Denali
-// the highest) raised inland. Tee off at Dutch Harbor. The cup is in the State
-// Capitol, and the Capitol won't sit still: Alaskans have voted more than once
-// to move the capital from Juneau, so it floats back and forth along the Gulf
-// between Juneau and Anchorage, its front door to the south. Putt in through
-// the door as it goes by. All round Alaska is the sea, right out past the edges
+// the highest) raised inland, and Canada beyond the border, to the Arctic
+// coast. Tee off at Dutch Harbor. All round is the sea, right out past the edges
 // (no border walls): from the tee a boardwalk runs down to the ferry terminal,
-// and from the ferry's landing another runs up to Juneau.
+// where a hollow holds your ball till the ferry comes in under it. Ride the
+// ferry across the Gulf to Juneau, and putt off it, up the boardwalk and in
+// through the State Capitol's front door, to the cup inside.
 hole(3, 10, { border: false });
 {
 	const { polygons } = JSON.parse(fs.readFileSync(new URL('./alaska.json', import.meta.url), 'utf8'));
@@ -270,9 +278,24 @@ hole(3, 10, { border: false });
 		const ring = [...pts, pts[0]].filter((q, i, arr) => i === 0 || Math.round(q[0]) !== Math.round(arr[i - 1][0]) || Math.round(q[1]) !== Math.round(arr[i - 1][1]));
 		path(ring);
 	}
-	// Juneau: a stretch of the mainland's shore below the Panhandle, where the
-	// Capitol glides along the waterfront
+	// Juneau: a stretch of the mainland's shore below the Panhandle, with the
+	// Capitol on the waterfront; and the ferry terminal, a patch of dry land
 	const JUNEAU = { x0: 236, y0: 222, x1: 400, y1: 300 };
+	const TERM = { x0: 150, y0: 312, x1: 200, y1: 358 };
+	// Canada's Arctic coast, from the border east past the Mackenzie's mouth to
+	// Cape Bathurst (from a little inside Alaska, and on past the edge, so that it
+	// closes Canada off from the sea); and its coast at the Panhandle's foot, from
+	// inside Alaska down to Juneau's shore
+	const ARCTIC = [[-141.3, 69.45], [-141.003, 69.646], [-140.2, 69.6], [-139.5, 69.52], [-138.6, 69.3], [-137.6, 69.05], [-136.9, 68.92], [-136.3, 68.9], [-135.8, 69.1], [-135.2, 69.33], [-134.5, 69.45], [-133.9, 69.38], [-133.4, 69.4], [-132.9, 69.5], [-132.2, 69.65], [-131.4, 69.92], [-130.6, 69.8], [-130.0, 69.72], [-129.6, 70.0], [-129.6, 70.2], [-128.9, 70.2], [-128.1, 70.5], [-127.4, 70.55], [-124, 70.3]].map(([lon, lat]) => P(lon, lat));
+	const BC = [[-130.62, 54.9], [-130.686, 54.717], [-130.55, 54.4], [-130.4, 54.2]].map(([lon, lat]) => P(lon, lat));
+	// (its coasts in walls, like Alaska's, as far as the edge; and the border
+	// between Juneau and British Columbia)
+	{
+		const upTo = (pts, X) => { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; if (bx <= X) { out.push(pts[i]); continue; } out.push([X, ay + (by - ay) * (X - ax) / (bx - ax)]); break; } return out; };
+		path(upTo(ARCTIC.slice(1), 400));
+		const [ax, ay] = BC[1], [bx, by] = BC[2], jx = ax + (bx - ax) * (JUNEAU.y0 - ay) / (by - ay);
+		path([[ax, ay], [jx, JUNEAU.y0], [400, JUNEAU.y0]]);
+	}
 	// the mountains, as mounds along their ridgelines (lon, lat, size)
 	const mound = ([lon, lat, w, h]) => { const [x, y] = P(lon, lat); slope(x - w / 2, y - h / 2, w, h, 'Elliptic', 4, false); };
 	// the Brooks Range, across the north from the De Longs to the border
@@ -284,38 +307,37 @@ hole(3, 10, { border: false });
 	// at the head of the boardwalk
 	const [dhx, dhy] = P(-166.55, 53.15);
 	ball(dhx + 9, dhy);
-	// the Alaska State Capitol, in brown floaters moving together: the building
-	// (walls on three sides, the front open), the front wall either side of the
-	// door, the portico's four marble columns and the front steps; the cup inside
-	const CAP = { ax: 250, bx: 322, y: 228, speed: 1 };
-	const piece = (dx, dy, w, h, o) => floater(CAP.ax + dx, CAP.y + dy, CAP.bx + dx, CAP.y + dy, w, h, CAP.speed, o);
+	// the Alaska State Capitol, at the head of the boardwalk up from the ferry:
+	// the building (walls on three sides, the front open), the front wall either
+	// side of the door, the portico's four marble columns and the front steps; the
+	// cup inside
+	const CAP = { x: 318, y: 228 };
+	const piece = (dx, dy, w, h, o) => bridge(CAP.x + dx, CAP.y + dy, w, h, o);
 	const bw = 64, bh = 34, door = 20;
 	piece(0, 0, bw, bh, { t: true, b: false, l: true, r: true });
 	piece(0, bh, (bw - door) / 2, 5, { t: false, b: true, l: true, r: true });
 	piece((bw + door) / 2, bh, (bw - door) / 2, 5, { t: false, b: true, l: true, r: true });
 	for (const cx of [9, 19, bw - 19, bw - 9]) piece(cx - 1, bh + 5, 3, 9, { t: false, b: true, l: true, r: true });
-	// the front steps, three of them, no wider than the door. (Floaters must not
-	// overlap: a ball on one deck goes through every other floater's walls)
+	// the front steps, three of them, no wider than the door
 	for (let i = 0; i < 3; i++) piece(bw / 2 - 8 - i * 2, bh + 15 + i * 3, 16 + i * 4, 2, { t: false, b: false, l: false, r: false });
-	cup(CAP.bx + bw / 2, CAP.y + 13);
-	// the boardwalk from Dutch Harbor down to the ferry terminal, railed round
-	// sides, and the terminal's deck, railed but for the boardwalk's end (a ball
-	// riding the ferry goes through the rail: on a ferry, only its own walls
-	// count). The deck's west rail is the pier: the ferry comes in under a ball
-	// waiting against it. And from where the ferry comes in at Juneau, a boardwalk
-	// up to the shore, railed both sides. (Before the ferry: of things at the same
-	// height, the one made later is drawn over the others)
-	bridge(150, 234, 18, 312 - 234, { t: true, b: false, l: true, r: true });
-	bridge(150, 312, 50, 46, { t: false, b: true, l: true, r: true });
-	bridge(168, 311, 200 - 168, 1, { t: true, b: true, l: true, r: true }); // (the deck's rail beside the boardwalk)
-	bridge(340, JUNEAU.y1 - 4, 48, 324 + 6 - (JUNEAU.y1 - 4), { t: false, b: false, l: true, r: true });
+	cup(CAP.x + bw / 2, CAP.y + 13);
+	// the boardwalk from Dutch Harbor down to the ferry terminal, railed round its
+	// sides; the terminal walled round but for the boardwalk's end (a ball riding
+	// the ferry goes through the walls: on a ferry, only its own walls count). And
+	// from where the ferry comes in at Juneau, a boardwalk up to the shore, railed
+	// both sides. (Before the ferry: of things at the same height, the one made
+	// later is drawn over the others)
+	bridge(TERM.x0, 234, 18, TERM.y0 - 234, { t: true, b: false, l: true, r: true });
+	path([[TERM.x0 + 18, TERM.y0], [TERM.x1, TERM.y0], [TERM.x1, TERM.y1], [TERM.x0, TERM.y1], [TERM.x0, TERM.y0]]);
+	bridge(326, JUNEAU.y1 - 4, 48, 324 + 6 - (JUNEAU.y1 - 4), { t: false, b: false, l: true, r: true });
 	// the Alaska Marine Highway: a ferry across the Gulf, from the terminal to
-	// Juneau (it picks up a ball waiting at the terminal)
-	floater(145, 324, 356, 324, 26, 18, 2);
-	// (a round hollow in the terminal's deck, to settle a ball where the ferry
-	// boards it; stuck to the ground, so the ferry doesn't sail off with it)
+	// Juneau (it picks up a ball waiting at the terminal), with a wall along its
+	// stern (none at its bow: you putt off it that way, up to Juneau)
+	floater(145, 324, 356, 324, 26, 18, 2, { t: false, b: true, l: false, r: false });
+	// (a round hollow in the terminal, to settle a ball where the ferry boards it;
+	// stuck to the ground, so the ferry doesn't sail off with it)
 	add('slope', 151, 317, { grade: 5, gradient: 'Elliptic', width: 32, height: 32, reversed: 'true', stuckOnGround: 'true' });
-	// the sea: everywhere that isn't Alaska or Juneau, in round pools of water as
+	// the sea: everywhere that isn't Alaska, Canada, Juneau or the terminal, in round pools of water as
 	// big as fit, each reaching to within a pixel or two of the shore (the last of
 	// it under the coastline's walls)
 	{
@@ -337,6 +359,24 @@ hole(3, 10, { border: false });
 		for (let y = JUNEAU.y0; y < JUNEAU.y1; y++) for (let x = JUNEAU.x0; x < JUNEAU.x1; x++) {
 			const cx = Math.max(JUNEAU.x0 + RJ, x + 0.5), cy = Math.min(Math.max(JUNEAU.y0 + RJ, y + 0.5), JUNEAU.y1 - RJ);
 			if (x + 0.5 >= JUNEAU.x0 + RJ || (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= RJ * RJ) land[(y + O) * N + x + O] = 1;
+		}
+		// (the terminal out to a little past its walls, so the water ends under them,
+		// and under the end of the boardwalk, so no water shows between them)
+		for (let y = TERM.y0 - 6; y < TERM.y1 + 2; y++) for (let x = TERM.x0 - 2; x < (y >= TERM.y0 - 2 ? TERM.x1 : TERM.x0 + 18) + 2; x++) land[(y + O) * N + x + O] = 1;
+		// Canada: filled out from the Yukon as far as the lines of the coasts, and
+		// of every one of Alaska's
+		{
+			const bar = new Uint8Array(N * N);
+			const line = (pts) => { for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.ceil(Math.hypot(bx - ax, by - ay) * 4) + 1; for (let k = 0; k <= n; k++) { const x = Math.floor(ax + (bx - ax) * k / n + O), y = Math.floor(ay + (by - ay) * k / n + O); if (x >= 0 && y >= 0 && x < N && y < N) bar[y * N + x] = 1; } } };
+			for (const poly of polygons) { const pts = poly.map(([lon, lat]) => P(lon, lat)); line([...pts, pts[0]]); }
+			line(ARCTIC); line(BC); line([[0, JUNEAU.y0], [440, JUNEAU.y0]].map(([x, y], i) => i ? [x, y] : [BC[1][0], y]));
+			const [sx0, sy0] = P(-135, 64).map((v) => Math.floor(v + O)), can = new Uint8Array(N * N), st = [sy0 * N + sx0];
+			can[st[0]] = 1;
+			while (st.length) {
+				const i = st.pop(), x = i % N, y = (i / N) | 0;
+				for (const j of [x > 0 ? i - 1 : -1, x < N - 1 ? i + 1 : -1, y > 0 ? i - N : -1, y < N - 1 ? i + N : -1]) if (j >= 0 && !can[j] && !land[j] && !bar[j]) { can[j] = 1; st.push(j); }
+			}
+			for (let i = 0; i < N * N; i++) if (can[i]) { if (i % N - O < 290) throw new Error('Canada leaked into the sea'); land[i] = 1; }
 		}
 		// how far each pixel is from land (the nearest land pixel, found in two passes)
 		const sx = new Int32Array(N * N).fill(-1e5), sy = new Int32Array(N * N).fill(-1e5);
@@ -554,9 +594,9 @@ ball(200, 370);
 // with DFP beneath, and the cup above the tallest, on a crown: a gentle mound that
 // takes touch to stop a ball on. Between you and it: MIT's logo (its seven
 // bars, from MIT's own drawing; the i's gray bar painted, with its walls up), Airbnb's Bélo in walls (traced from its drawing), and Google's G in its four colours
-// (red bumpers, yellow sand, green mounds, blue water). Putt from the tee through
-// the gap at the top of the G, into the black hole at its centre, and you're
-// feeling lucky: it sends you out toward the cup, as fast as you went in.
+// (red bumpers, yellow sand, green mounds, blue water). Bank a putt off the left
+// wall through the one gap in the G's red, into the black hole at its centre,
+// and you're feeling lucky: it drops you out of the top wall onto the cup.
 hole(3);
 {
 	const rect = (x0, y0, x1, y1) => path([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]);
@@ -595,14 +635,19 @@ hole(3);
 	}
 	// Google's G
 	{
+		const BUMPERS = [52, 76, 100, 140];
+		const EXIT = { x: xs[3] + w / 2, y: 12, min: 2, max: 6 };
 		const cx = 95, cy = 270, R = 50, P = (deg) => [cx + R * Math.cos(deg * Math.PI / 180), cy - R * Math.sin(deg * Math.PI / 180)];
-		for (const d of [52, 84, 132]) bumper(...P(d)); // red (a ball's width apart over the tee's line to the centre)
+		// red: close enough together that there's no way in from the tee, but for
+		// a gap lined up with a bank off the left wall
+		for (const d of BUMPERS) bumper(...P(d));
 		for (const d of [160, 177, 194]) sand(...P(d), 15, 15); // yellow
 		for (const d of [214, 232, 250, 268, 286, 304]) { const [x, y] = P(d); slope(x - 8, y - 8, 16, 16, 'Elliptic', 6, false); } // green
 		for (const d of [322, 340, 358]) puddle(...P(d), 15, 15); // blue
 		puddle(cx + R / 2 + 4, cy, R - 6, 13); // its bar
-		// I'm Feeling Lucky: a black hole at its centre, out toward the cup on its crown
-		blackhole(cx, cy, xs[3] + w / 2 - 66, tops[3] - 20, 0, 0, 8);
+		// I'm Feeling Lucky: a black hole at its centre, and its exit in the top wall,
+		// straight above the cup on its crown
+		blackhole(cx, cy, EXIT.x, EXIT.y, 270, EXIT.min, EXIT.max);
 	}
 	// Airbnb's Bélo, exactly: the outline of its shape in Airbnb's logo (Wikimedia
 	// Commons, Airbnb_Logo_Bélo.svg: a 93 x 100 drawing), its curves flattened to
