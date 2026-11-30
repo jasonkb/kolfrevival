@@ -125,24 +125,27 @@ hole(3);
 	// (the cascade in strips, each from the top wall down to the funnel's walls, and on down
 	// through the funnel's neck to the J)
 	const funnel = (x) => x <= 169 ? 120 + (x - 11) * 112 / 158 : x <= 174 ? 232 + (x - 169) * 18 / 5 : x <= 185 ? 250 : 210 + (sep - x) * 22 / 32;
-	for (let x = 10; x < sep; x += 2) {
-		const bot = Math.ceil(Math.max(...[0, 0.5, 1, 1.5, 2].map((d) => funnel(Math.min(x + d, sep)))));
-		slope(x, 10, 2, bot - 10, 'Vertical', 5, true);
+	// (in steps 8 wide, each running down past the funnel's wall, under it)
+	for (let x = 10; x < sep; x += 8) {
+		const w = Math.min(8, sep - x);
+		const bot = Math.ceil(Math.max(...Array.from({ length: 2 * w + 1 }, (_, i) => funnel(Math.min(x + i / 2, sep)))));
+		slope(x, 10, w, bot - 10, 'Vertical', 5, true);
 	}
 	// (where the rack sits it tilts gently away from the gap: too gently to start a
 	// resting ball, but anything the break sets moving keeps going. A slope that
 	// gentle would also hold a ball the break barely nudged, so around the rack,
 	// right up to the balls, strips of the steep slope are laid over it, all of
 	// them smaller than the cascade's strips: a ball feels the smallest slope under it)
-	for (let x = sep - 44; x < sep; x += 2) {
-		const over = rack.filter(([cx]) => cx - 3.5 < x + 2 && cx + 3.5 > x);
+	for (let x = sep - 44; x < sep; x += 4) {
+		const w = Math.min(4, sep - x);
+		const over = rack.filter(([cx]) => cx - 3.5 < x + w && cx + 3.5 > x);
 		const top = over.length ? Math.floor(Math.min(...over.map(([, cy]) => cy - 3.5)) - 0.5) : 62;
 		const bot = over.length ? Math.ceil(Math.max(...over.map(([, cy]) => cy + 3.5)) + 0.5) : 62;
-		if (top > 10) slope(x, 10, 2, top - 10, 'Vertical', 5, true);
+		if (top > 10) slope(x, 10, w, top - 10, 'Vertical', 5, true);
 		// (the gentle slope, under the steep strips: each piece of it a little bigger
 		// than any of them, so they win, and smaller than the cascade's strips)
-		slope(x, 10, x + 3 <= sep ? 3 : 2, 48, 'Horizontal', 4, false);
-		if (bot < 62) slope(x, bot, 2, 62 - bot, 'Vertical', 5, true);
+		slope(x, 10, x + w + 1 <= sep ? w + 1 : w, 48, 'Horizontal', 4, false);
+		if (bot < 62) slope(x, bot, w, 62 - bot, 'Vertical', 5, true);
 	}
 	// a shuttlecock: the feathers a V of walls, the cork a bumper
 	const sx = 109;
@@ -220,6 +223,7 @@ hole(3);
 	wall(225, 376, 261, 358);
 	// and under the J, from the kicker to the J's far side, a gentle slope down to
 	// the left, toward the cup: a bank shot a little short still rolls on through
+	// (no steeper: a firm putt, the ace, would come out of the tunnel too fast to drop)
 	slope(139, 361, 225 - 139, 389 - 361, 'Horizontal', 1, false);
 	cup(58, 363);
 	// "Persist!", in Elizabeth Warren's hand, as it is on my wrist: each stroke of
@@ -259,7 +263,399 @@ hole(3);
 	}
 }
 
-// ---------------------------------------------------------------- 2 Alaska
+// ---------------------------------------------------------------- 2 Skating
+// A 400 m speed skating oval, to scale (the ISU's standard track: curves with
+// an inner radius of 26 m, straights of 110.43 m, two lanes of 4 m, and a 4 m
+// warm-up lane inside them), laid corner to corner across the field, as big as
+// it fits. Walls at the warm-up lane's inner edge and the outer lane's outer
+// edge. Round the curves, the inner edge and the line between the lanes are
+// marked as on a real oval, by rows of little blocks (sand), close together;
+// along the straights the lane lines are painted. Skate it counterclockwise, as
+// skaters do: tee off on the home straight, across the finish line and round the
+// far curve, banking off its outer edge, then up the back straight to the cup. In the corners, the two kinds of skate: an inline
+// speed skate on three big wheels, and a long-track clap skate, its blade hinged
+// at the toe and the heel lifted off it. (No border walls: the oval is the hole.)
+hole(3, 10, { border: false });
+{
+	const L = 110.43, k = 2.5, C = 199.5, r2 = Math.SQRT1_2;
+	// (s, d) in metres: s along the oval (towards the bottom right), d out from
+	// its middle (+ towards the top right, - towards the bottom left)
+	const P = (s, d) => [C + k * r2 * (s + d), C + k * r2 * (s - d)];
+	const u = [r2, r2], n = [r2, -r2];
+	const ring = (m, steps = 24) => {
+		const pts = [P(-L / 2, m), P(L / 2, m)];
+		for (let i = 1; i <= steps; i++) { const t = Math.PI * i / steps; pts.push(P(L / 2 + m * Math.sin(t), m * Math.cos(t))); }
+		pts.push(P(-L / 2, -m));
+		for (let i = 1; i <= steps; i++) { const t = Math.PI * i / steps; pts.push(P(-L / 2 - m * Math.sin(t), -m * Math.cos(t))); }
+		return pts;
+	};
+	path(ring(34));
+	path(ring(22));
+	const cupS = -24, cupD = 28;
+	const [cupX, cupY] = P(cupS, cupD);
+	// the lane lines along the straights, painted in fine dots (none near the cup:
+	// a ball touching a sign is never checked against a cup under it)
+	for (const d of [-30, -26, 26, 30]) {
+		const len = L * k, nd = Math.round(len / 4.5);
+		for (let i = 0; i <= nd; i++) {
+			const [x, y] = P(-L / 2 + L * i / nd, d);
+			if (Math.hypot(x - cupX, y - cupY) < 13) continue;
+			paint(x - 0.75, y - 0.75, 1.5, 1.5);
+		}
+	}
+	// round the curves, the inner edge (26 m) and the line between the lanes
+	// (30 m) marked with blocks, as on a real oval: every 2 m on the inner edge,
+	// every 4 m on the line between the lanes (each a small dab of sand: a ball
+	// whose centre crosses one loses a little speed)
+	for (const [m, every, off] of [[26, 2, 0], [30, 4, 0.5]]) {
+		const nb = Math.round(Math.PI * m / every);
+		for (let i = 0; i <= nb; i++) {
+			const t = Math.PI * (i + off) / nb;
+			if (t > Math.PI) continue;
+			sand(...P(L / 2 + m * Math.sin(t), m * Math.cos(t)), 2, 2);
+			sand(...P(-L / 2 - m * Math.sin(t), -m * Math.cos(t)), 2, 2);
+		}
+	}
+	// the finish line, across the track near the end of the home straight
+	for (let d = -34; d <= -22.01; d += 0.65) paint(...P(44, d).map((v) => v - 1), 2, 2);
+	// and behind the tee, across the start of the home straight, a wall: skaters
+	// only go one way round (and the cup is nearer the wrong way)
+	wall(...P(-L / 2, -22), ...P(-L / 2, -34));
+	ball(...P(-44, -28));
+	cup(cupX, cupY);
+
+	// ---- the skates, side on, upright in the two empty corners
+	// (local coordinates: x along the boot, heel 0 to toe 100; y up from the sole)
+	const at = (ox, oy, sc) => ([x, y]) => [ox + sc * x, oy - sc * y];
+	// an inline speed skate, three 125 mm wheels on a long frame (top right), as
+	// Rollerblade's Endurance Pro: the boot cut high, above the ankle, a buckle
+	// across the cuff and a strap over the instep; the frame a beam through the
+	// wheels' axles, the wheels either side of it, rising to the boot at the
+	// heel and the ball of the foot
+	{
+		const sc = 0.62, T = at(276, 76, sc);
+		path([[2, 0], [96, 0], [101, 3], [103, 9], [100, 15], [92, 19], [80, 24], [71, 31], [65, 40], [62, 52], [62, 66], [64, 80],
+			[52, 83], [30, 84], [9, 82], [8, 70], [6, 56], [3, 42], [-1, 26], [-2, 12], [0, 4], [2, 0]].map(T));
+		path([[8, 68], [62, 70]].map(T));                                  // the buckle, round the cuff
+		path([[22, 42], [66, 38]].map(T));                                 // the strap, over the instep
+		// the wheels (a frame 3 x 125 mm is longer than the boot: the wheels
+		// stand out past the heel and the toe), each on an axle through the frame
+		const ax = [2, 49, 96], ay = -31, wr = 23;
+		for (const wx of ax) sand(...T([wx, ay]), 2 * wr * sc, 2 * wr * sc);
+		path([[-6, ay], [-3, ay - 5], [101, ay - 5], [104, ay], [101, ay + 5], [92, ay + 5], [86, 0], [66, 0], [60, ay + 5],
+			[28, ay + 5], [22, 0], [6, 0], [0, ay + 5], [-3, ay + 5], [-6, ay]].map(T));   // the frame, and its two mounts
+		for (const wx of ax) { const [x, y] = T([wx, ay]); paint(x - 1.5, y - 1.5, 3, 3); }   // the axles
+	}
+	// a clap skate (bottom left), the boot as the long-track boots are made,
+	// low, under the ankle, and long and sleek to the toe; the
+	// blade long past the toe and the heel, in a tube; the boot hinged to it under
+	// the ball of the foot, its heel lifted clear
+	{
+		const sc = 0.95, T = at(54, 359, sc);
+		const h = [86, -8], a = -8 * Math.PI / 180;
+		const R = ([x, y]) => [h[0] + (x - h[0]) * Math.cos(a) - (y - h[1]) * Math.sin(a), h[1] + (x - h[0]) * Math.sin(a) + (y - h[1]) * Math.cos(a)];
+		path([[12, 0], [66, 0], [95, 3], [100, 8], [99, 11], [91, 14], [76, 21], [59, 31], [46, 39], [42, 42], [32, 43],
+			[15, 42], [5, 37], [1, 26], [0, 16], [2, 4], [12, 0]].map(R).map(T));
+		path([[0, 0], [0, -4], [100, -4], [100, 0]].map(R).map(T));   // the sole plate
+		path([[2, -4], [6, -9], [20, -9], [24, -4]].map(R).map(T));   // the heel cup, up off the blade
+		path([[-38, -26], [136, -26], [143, -23], [141, -20], [134, -22], [-38, -22], [-38, -26]].map(T));  // the blade
+		path([[-30, -22], [-28, -16], [128, -16], [134, -22]].map(T));   // the tube
+		path([[8, -16], [10, -11], [24, -11], [26, -16]].map(T));      // the rear mount, nothing on it
+		path([[74, -16], [80, -8], [92, -8], [98, -16]].map(T));       // the front mount, up to the hinge
+		sand(...T(h), 5, 5);                                           // the hinge
+		path([[64, -16], [68, -13], [62, -10], [68, -7], [64, -4]].map(T));  // the spring
+	}
+}
+
+// ---------------------------------------------------------------- 3 Righteous fights
+// Election Day, as a pinball table. The ballot box hangs under the orbit lane
+// across the top, its slot in the lane's floor and the cup inside; the lane
+// tilts down toward its floor, and arches carry it round both top corners,
+// up the plunger lane on the right and down a return lane on the left.
+// - The skill shot: putt right along the bottom, round the corner, up the
+//   plunger lane and round the arch. How fast you come round decides where you
+//   drop onto the floor: just right, into the slot, and it's a hole in one. Too
+//   hard and you sail past it, round the far arch, down the return lane and
+//   into the voting booth; too soft and you drop short, maybe through a gap
+//   into VOTE.
+// - The voting booth, bottom left, its door in its roof, a windmill's arm
+//   sweeping across inside it. Drop in and your ballot (a black hole) goes round
+//   the orbit by itself, to the lane's floor by the slot (or, now and then, in;
+//   or past it, back down the return lane and into the booth again).
+// - Or up the middle into VOTE, in bumpers: chaos, but a lucky bounce up
+//   through a gap in the lane's floor can still find its way to the slot.
+// (No border walls: the table's own sides, with the arches and the curved
+// corner for its corners, and nothing outside them.)
+hole(3, 10, { border: false });
+{
+	const L = 352;                          // the plunger lane's inside wall
+	const fy = 58;                          // the orbit lane's floor
+	const R = 46;                           // the arches' radius
+	// the table's sides, between its curved corners (the booth's corner square)
+	path([[11 + R, 11], [389 - R, 11]]);
+	path([[389, fy], [389, 340]]);
+	path([[340, 389], [11, 389], [11, fy]]);
+	// the ballot box, under the lane, its slot in the lane's floor
+	const b0 = 52, b1 = 150, by = 146, s0 = 82, s1 = 112;
+	path([[s0, fy], [b0, fy], [b0, by], [b1, by], [b1, fy], [s1, fy]]);
+	// a check mark on the ballot
+	path([[60, 116], [68, 126], [82, 108]]);
+	const cx = (b0 + b1) / 2, cy = (fy + by) / 2;
+	cup(cx, cy);
+	// (a dip in the box's floor: an Elliptic slope is a circle, and reversed
+	// it's a dip, not a mound)
+	slope(cx - 44, cy - 44, 88, 88, 'Elliptic', 3, true);
+	// the lane's floor, on to the right, with two gaps down into VOTE
+	// (out toward the arch, past where a ballot from the booth lands)
+	path([[b1, fy], [292, fy]]);
+	path([[306, fy], [322, fy]]);
+	path([[336, fy], [L, fy]]);
+	// the lane tilts toward its floor
+	slope(b0 - 4, 12, L - b0 + 4, fy - 13, 'Vertical', 3, true);
+	// the arches, top right and top left
+	path(arc(389 - R, fy, R, fy - 11, 0, -Math.PI / 2, 10));
+	path(arc(11 + R, fy, R, fy - 11, -Math.PI / 2, -Math.PI, 10));
+	// the plunger lane up the right; the return lane down the left
+	path([[L, fy], [L, 318]]);
+	path([[b0, by], [b0, 200]]);
+	// (the return lane, and the corner above it, steeply downhill, so a ball
+	// that sails past the slot comes back down into play)
+	// (in strips, each from the arch down: none outside the table's corner)
+	for (let x = 12; x < b0 - 1; x += 2) {
+		const yAt = (u) => fy - (fy - 11) * Math.sqrt(Math.max(0, 1 - ((11 + R - u) / R) ** 2));
+		const y0 = Math.floor(Math.min(yAt(x), yAt(x + 2)));
+		slope(x, y0, 2, 200 - y0, 'Vertical', 5, true);
+	}
+	// the corner at the bottom right, curving a ball rolling right along the
+	// bottom up into the plunger lane
+	path(arc(389 - 49, 340, 49, 49, Math.PI / 2, 0, 10));
+	// VOTE, in bumpers
+	const w = spellWidth('VOTE', 16, 20);
+	spell('VOTE', (L + b0) / 2 - w / 2 + 6, 172, 16, bumper, 20);
+	// the voting booth, in the corner under the return lane, its door in its roof:
+	// a windmill, its arm sweeping across inside the door (a ball that comes round
+	// the orbit, past the slot and down the return lane drops in)
+	const k0 = 10, k1 = 82, t0 = 268, t1 = 336, nh = 8;
+	path([[k0, t1], [k1, t1], [k1, t0]]);
+	windmill(k0, t0 - nh, k1 - k0, nh, 3, { t: false, b: false, l: false, r: true });
+	// (its floor a hollow round the ballot, so a ball that drops in rolls to it)
+	slope((k0 + k1) / 2 - 30, (t0 + t1) / 2 - 30, 60, 60, 'Elliptic', 3, true);
+	// the ballot: out at the foot of the plunger lane, heading up it
+	blackhole((k0 + k1) / 2, (t0 + t1) / 2, 370, 300, 90, 3.5, 3.95);
+}
+ball(200, 370);
+
+// ---------------------------------------------------------------- 4 Engineering & analytics
+// The Data for Progress mark: four bars side by side, as in its logo (each 45
+// wide, standing 96, 139, 125 and 175 tall, measured from the logo, a line between each two), in walls,
+// with DFP beneath, and the cup above the tallest, on a crown: a gentle mound that
+// takes touch to stop a ball on. Between you and it: MIT's logo (its seven
+// bars, from MIT's own drawing; the i's gray bar painted, with its walls up), Airbnb's Bélo in walls (traced from its drawing), and Google's G in its four colours
+// (red bumpers, yellow sand, green mounds, blue water). Bank a putt off the left
+// wall through the one gap in the G's red, into the black hole at its centre,
+// and you're feeling lucky: it drops you out of the top wall onto the cup.
+hole(3);
+{
+	const rect = (x0, y0, x1, y1) => path([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]);
+	// Data for Progress, standing on its name, up against the course's right side
+	const w = 45, base = 352, right = 389;
+	const tops = [96, 139, 125, 175].map((h) => base - h);
+	const xs = [0, 1, 2, 3, 4].map((i) => right - (4 - i) * w);
+	// (each bar its own box, a line between each two, as in the logo)
+	for (let i = 0; i < 4; i++) wall(xs[i], base, xs[i], Math.min(tops[i - 1] ?? base, tops[i]));
+	tops.forEach((t, i) => wall(xs[i], t, xs[i + 1], t));
+	wall(xs[0], base, xs[4], base);
+	// and its name beneath, in walls
+	{
+		const G = {
+			D: [[[0, 0], [2.6, 0], [4, 1.4], [4, 4.6], [2.6, 6], [0, 6], [0, 0]]],
+			F: [[[4, 0], [0, 0], [0, 6]], [[0, 2.8], [3, 2.8]]],
+			P: [[[0, 6], [0, 0], [3, 0], [4, 1], [4, 2], [3, 3], [0, 3]]],
+		};
+		const k = 4, y0 = 360, x0 = (xs[0] + xs[4]) / 2 - (3 * 4 * k + 2 * 2.5 * k) / 2;
+		[...'DFP'].forEach((ch, n) => { for (const st of G[ch]) path(st.map(([u, v]) => [x0 + n * 6.5 * k + u * k, y0 + v * k])); });
+	}
+	// the cup sits on a crown: a gentle mound, so it takes touch to stop a ball on it
+	slope(xs[3] + w / 2 - 26, tops[3] - 20 - 26, 52, 52, 'Elliptic', 3, true);
+	// (from beside MIT, over the Bélo to the cup's side, a gentle slope down to the
+	// right: a putt round the Bélo carries on toward the cup)
+	slope(150, 100, 190, 113, 'Horizontal', 2, true);
+	// MIT (the 2003 logo: 321 x 166, bars 35 wide)
+	{
+		const m = 0.5, X = (u) => 150 + u * m, Y = (v) => 16 + v * m;
+		const bar = (u0, v0, u1, v1) => rect(X(u0), Y(v0), X(u1), Y(v1));
+		bar(0, 0, 35, 166); bar(57, 0, 92, 113); bar(114, 0, 149, 166); // M
+		bar(171, 0, 206, 33); // the i's dot
+		// (its body gray, as in the logo: painted, with its walls up, like the other bars)
+		add('sign', X(171), Y(53), { Comment: '', width: Math.round(35 * m), height: Math.round(113 * m), ...walls() });
+		bar(229, 53, 264, 166); bar(229, 0, 321, 33); // T
+	}
+	// Google's G
+	{
+		const BUMPERS = [52, 76, 100, 140];
+		const EXIT = { x: xs[3] + w / 2, y: 12, min: 2, max: 6 };
+		const cx = 95, cy = 270, R = 50, P = (deg) => [cx + R * Math.cos(deg * Math.PI / 180), cy - R * Math.sin(deg * Math.PI / 180)];
+		// red: close enough together that there's no way in from the tee, but for
+		// a gap lined up with a bank off the left wall
+		for (const d of BUMPERS) bumper(...P(d));
+		for (const d of [160, 177, 194]) sand(...P(d), 15, 15); // yellow
+		for (const d of [214, 232, 250, 268, 286, 304]) { const [x, y] = P(d); slope(x - 8, y - 8, 16, 16, 'Elliptic', 6, false); } // green
+		for (const d of [322, 340, 358]) puddle(...P(d), 15, 15); // blue
+		puddle(cx + R / 2 + 4, cy, R - 6, 13); // its bar
+		// I'm Feeling Lucky: a black hole at its centre, and its exit in the top wall,
+		// straight above the cup on its crown
+		blackhole(cx, cy, EXIT.x, EXIT.y, 270, EXIT.min, EXIT.max);
+	}
+	// Airbnb's Bélo, exactly: the outline of its shape in Airbnb's logo (Wikimedia
+	// Commons, Airbnb_Logo_Bélo.svg: a 93 x 100 drawing), its curves flattened to
+	// within 0.7 of a unit: the outside, the loop's hole, and the hole inside the band
+	{
+		const k = 0.85, ox = 166, oy = 110;
+		const BELO = [[[91.5,71],[90,67.4],[87.7,62.3],[65.5,17],[62.8,11.7],[59.2,6.2],[53.5,1.6],[46.5,0],[39.5,1.6],[33.7,6],[30.1,11.5],[27.7,16.2],[5.3,62],[2.9,67.3],[1.4,70.9],[0.1,76.3],[0.2,81.7],[1.7,87.1],[4.5,91.8],[8.4,95.6],[13.2,98.3],[21.3,99.9],[23.9,99.7],[28.9,98.6],[33.9,96.3],[40,92],[46.3,85.9],[52.7,92],[58.7,96.3],[63.7,98.6],[68.7,99.7],[71.3,99.9],[79.4,98.3],[84.2,95.6],[88.1,91.7],[90.9,87],[92.4,81.7],[92.7,76.4],[91.5,71],[91.5,71]],[[46.4,76.2],[39.8,66.4],[36.3,57.6],[36,51.5],[37.6,47.3],[41.3,44.1],[46.4,42.9],[51.5,44.1],[55.2,47.3],[56.8,51.5],[56.5,57.6],[53,66.3],[46.4,76.2],[46.4,76.2]],[[86.3,80.9],[83.3,88],[77.2,92.6],[69.6,93.6],[62,91],[56.5,87.1],[50.6,81.3],[58.6,69.7],[62.7,59.2],[63.2,50.7],[60.5,43.9],[54.5,38.7],[46.4,36.8],[38.3,38.7],[32.3,43.9],[29.6,50.7],[30.1,59.2],[34.3,69.7],[42.2,81.4],[36.3,87.2],[30.8,91.1],[23.2,93.7],[15.6,92.7],[9.5,88.1],[6.5,81],[7.4,73.2],[8.7,70],[11,65],[33.1,19.9],[35.8,14.7],[38.6,10.3],[42.2,7.5],[46.6,6.6],[51,7.5],[54.6,10.3],[57.4,14.7],[59.8,19.3],[82,64.9],[84.3,70],[85.6,73.2],[86.3,80.9],[86.3,80.9]]];
+		for (const sub of BELO) path(sub.map(([u, v]) => [ox + u * k, oy + v * k]));
+	}
+	ball(46, 62);
+	cup(xs[3] + w / 2, tops[3] - 20);
+}
+
+// ---------------------------------------------------------------- 5 Scrabble
+// A Scrabble board, its premium squares where they really are: water for the
+// letter premiums (big for triple), sand for the word premiums (big for
+// triple), a bumper for the star; QUACKLE and WAYBILLS crossing in tiles, a
+// few of them set down a little askew. The cup is on the top's triple word score.
+hole(3);
+{
+	const cell = 380 / 15, X = (c) => 10 + (c + 0.5) * cell, Y = (r) => 10 + (r + 0.5) * cell;
+	const sym = (list) => { const s = new Set(); for (const [r, c] of list) for (const [a, b] of [[r, c], [c, r], [14 - r, c], [r, 14 - c], [14 - r, 14 - c], [c, 14 - r], [14 - c, r], [14 - c, 14 - r]]) s.add(a + ',' + b); return [...s].map((p) => p.split(',').map(Number)); };
+	const TW = sym([[0, 0], [0, 7]]);
+	const DW = sym([[1, 1], [2, 2], [3, 3], [4, 4]]);
+	const TL = sym([[1, 5], [5, 5]]);
+	const DL = sym([[0, 3], [2, 6], [3, 7], [6, 6]]);
+	// the tiles: QUACKLE as the opening play, through the centre star with its Q
+	// on the double letter square (8D: D8 to J8), and WAYBILLS down through its A
+	const tiles = new Map();
+	[...'QUACKLE'].forEach((ch, i) => tiles.set(`7,${3 + i}`, ch));
+	[...'WAYBILLS'].forEach((ch, i) => tiles.set(`${6 + i},5`, ch));
+	// (some tiles askew, by a few degrees: up to 8 for a tile at the end of a word,
+	// with one neighbour, else up to 4, so no two tiles, 3 px apart, can touch, and
+	// the gaps between them stay far too narrow for a ball)
+	const askew = new Map([['7,3', -6], ['7,6', 3], ['7,9', 8], ['7,5', -2], ['6,5', 6], ['8,5', -3], ['10,5', 4], ['13,5', -8]]);
+	const cupAt = [0, 7];
+	const free = ([r, c]) => !tiles.has(`${r},${c}`) && !(r === cupAt[0] && c === cupAt[1]);
+	for (const [r, c] of TW.filter(free)) sand(X(c), Y(r), 22, 22);
+	for (const [r, c] of DW.filter(free)) sand(X(c), Y(r), 14, 14);
+	for (const [r, c] of TL.filter(free)) puddle(X(c), Y(r), 20, 20);
+	for (const [r, c] of DL.filter(free)) puddle(X(c), Y(r), 12, 12);
+	if (free([7, 7])) bumper(X(7), Y(7));
+	for (const [rc, ch] of tiles) { const [r, c] = rc.split(',').map(Number); tile(X(c), Y(r), cell - 3, ch, askew.get(rc) || 0); }
+	ball(X(1), Y(8));
+	cup(X(cupAt[1]), Y(cupAt[0]));
+}
+
+// ---------------------------------------------------------------- 6 Badminton
+// A badminton court, walled in (no border walls: the court is the hole). The
+// net is two windmills, one each side of it, facing each other: both arms sweep
+// the net line, at different speeds, and the gap in the net is the middle half. The cup is in the far court, with a shuttlecock lying in the
+// way. A racket lies, at a jaunty angle, each side.
+hole(3, 10, { border: false });
+{
+	const L = 120, R = 280, top = 40, base = 378, net = 210, bottom = 389;
+	path([[L, bottom], [L, top], [R, top], [R, bottom], [L, bottom]]);
+	// the lines: doubles and singles sidelines, back lines, short and long service lines, centre lines
+	paint(L + 12, top, 2, base - top);
+	paint(R - 14, top, 2, base - top);
+	paint(L, top + 14, R - L, 2);
+	paint(L, base - 14, R - L, 2);
+	paint(L, base, R - L, 2);
+	paint(L, net - 46, R - L, 2);
+	paint(L, net + 44, R - L, 2);
+	paint(199, top, 2, net - 46 - top);
+	paint(199, net + 44, 2, base - net - 44);
+	// the net: a windmill whose arm sweeps right along the net line (its arm runs
+	// 4 px below the windmill's bottom edge), and its mirror image on the near
+	// side, facing up, its arm 4 px above its top edge: on the net line too, a
+	// little slower, so the two arms drift in and out of step
+	const nh = 12;
+	windmill(L, net - 4 - nh, R - L, nh, 5, { t: false, b: false, l: true, r: true });
+	windmill(L, net + 4, R - L, nh, 4, { t: false, b: false, l: true, r: true }, false);
+	ball(166, 352);
+	const cupX = 232, cupY = 100;
+	cup(cupX, cupY);
+	// a shuttlecock right in the way, past the net: its cork toward the tee (a
+	// ring of walls, filled with sand for the cork's colour), its feathers flaring
+	// toward the cup; go round it, or off a wall
+	{
+		const tx = 166, ty = 352, cx = cupX, cy = cupY;
+		const len = Math.hypot(cx - tx, cy - ty), ux = (cx - tx) / len, uy = (cy - ty) / len; // along the line
+		const at = (along, across) => [tx + ux * along - uy * across, ty + uy * along + ux * across];
+		const k = len - 56; // the cork, 56 px short of the cup
+		const [kx, ky] = at(k, 0);
+		sand(kx, ky, 15, 15);
+		path(arc(kx, ky, 8, 8, 0, 2 * Math.PI, 10));
+		const base = k + 7, tip = k + 42;
+		path([at(base, -6), at(tip, -17)]);
+		path([at(base, 6), at(tip, 17)]);
+		path([at(base, -2), at(tip - 2, -6)]);
+		path([at(base, 2), at(tip - 2, 6)]);
+		path([at(tip, -17), at(tip - 2, -6), at(tip - 2, 6), at(tip, 17)]);
+	}
+	// two rackets, tilted: a frame of walls, strings in paint. A real one (a Yonex
+	// Astrox, say) is 675 mm long: a 250 x 200 mm head, squared off at the top
+	// (isometric), whose sides close in toward the bottom and run, without a fork,
+	// into a little T-joint that closes off the strings; 210 mm of bare shaft; and
+	// a 200 mm handle, with a cone where it takes the shaft and a cap at its butt.
+	// Here at about 0.23 px per mm. Tilted by atan(1/2), so each string is a
+	// staircase of short straight runs: 1 px over for every 2 down along the
+	// racket, 2 over for every 1 across it
+	function racket(hx, hy, flip) {
+		const s = flip ? -1 : 1;
+		const c = 2 / Math.sqrt(5), sn = s / Math.sqrt(5); // cos and sin of the tilt
+		// local (u across, v along the racket, handle toward +v) to the course
+		const P = (u, v) => [hx + u * c - v * sn, hy + u * sn + v * c];
+		const top = -34, len = 58, a = 23, b = 23, joint = top + len, neck = 3; // the head
+		const shaft = joint + 50, end = shaft + 44, g = 3; // the shaft, and the handle (3 px either side)
+		// the head's half width, from its top down to the T-joint: a squarish
+		// superellipse down to its widest, then closing in, round and then sharply, onto the neck
+		const half = (v) => {
+			const d = v - top;
+			if (d <= 0 || d > len) return 0;
+			if (d < b) return a * (1 - ((b - d) / b) ** 3) ** (1 / 3);
+			const t = (d - b) / (len - b);
+			return neck + (a - neck) * Math.cos(t * Math.PI / 2) ** 0.9;
+		};
+		const vs = [];
+		for (let i = 0; i <= 8; i++) vs.push(top + b * (1 - Math.cos(i * Math.PI / 16) ** 1.6)); // finer near the top
+		for (let i = 1; i <= 8; i++) vs.push(top + b + (len - b) * i / 8);
+		const side = vs.map((v) => [half(v), v]);
+		// the frame, round from the T-joint and back: the joint's bar closes it off
+		path([...side.slice().reverse().map(([u, v]) => P(-u, v)), ...side.slice(1).map(([u, v]) => P(u, v)), P(-neck, joint)]);
+		wall(...P(0, joint), ...P(0, shaft));
+		// the handle: a cone from the shaft, the grip, and a cap at the butt
+		path([P(-1, shaft), P(-g, shaft + 3), P(-g, end - 2), P(-g - 1, end - 1), P(-g - 1, end), P(g + 1, end), P(g + 1, end - 1), P(g, end - 2), P(g, shaft + 3), P(1, shaft), P(-1, shaft)]);
+		const inside = (x, y) => { const dx = x - hx, dy = y - hy; const u = dx * c + dy * sn, v = -dx * sn + dy * c; return v > top + 3 && v < joint - 2 && Math.abs(u) < half(v) - 3; };
+		const rx = 50, ry = 50; // (the span the strings are drawn over)
+		// mains (along the racket): per 2 px down, 1 px over (sideways sign s)
+		for (let u = -18; u <= 18; u += 6) {
+			const [x0, y0] = P(u, 0);
+			for (let y = Math.floor(hy - ry - 10); y < hy + ry + 10; y += 2) {
+				const x = x0 - s * (y - y0) / 2;
+				if (inside(x, y) && inside(x, y + 2)) paint(Math.round(x), y, 1, 2);
+			}
+		}
+		// crosses: per 2 px across, 1 px up or down
+		for (let v = top + 6; v < joint - 2; v += 6) {
+			const [x0, y0] = P(0, v);
+			for (let x = Math.floor(hx - rx - 10); x < hx + rx + 10; x += 2) {
+				const y = y0 + s * (x - x0) / 2;
+				if (inside(x, y) && inside(x + 2, y)) paint(x, Math.round(y), 2, 1);
+			}
+		}
+	}
+	racket(62, 250, false);
+	racket(338, 150, true);
+}
+
+// ---------------------------------------------------------------- 7 Alaska
 // Alaska from Attu to the Canadian border, from the Census Bureau's map
 // (personal/alaska.json): the coast and all 81 islands in walls, every one of
 // the Aleutians among them, with the Brooks Range and the Alaska Range (Denali
@@ -432,373 +828,6 @@ hole(3, 10, { border: false });
 			for (let yy = Math.max(0, Math.floor(y - r)); yy <= Math.min(N - 1, y + r); yy++) for (let xx = Math.max(0, Math.floor(x - r)); xx <= Math.min(N - 1, x + r); xx++) if ((xx - x) ** 2 + (yy - y) ** 2 <= r * r) wet[yy * N + xx] = 1;
 		}
 	}
-}
-
-// ---------------------------------------------------------------- 3 Skating
-// A 400 m speed skating oval, to scale (the ISU's standard track: curves with
-// an inner radius of 26 m, straights of 110.43 m, two lanes of 4 m, and a 4 m
-// warm-up lane inside them), laid corner to corner across the field, as big as
-// it fits. Walls at the warm-up lane's inner edge and the outer lane's outer
-// edge. Round the curves, the inner edge and the line between the lanes are
-// marked as on a real oval, by rows of little blocks (sand), close together;
-// along the straights the lane lines are painted. Skate it counterclockwise, as
-// skaters do: tee off on the home straight, across the finish line and round the
-// far curve, banking off its outer edge, then up the back straight to the cup. In the corners, the two kinds of skate: an inline
-// speed skate on three big wheels, and a long-track clap skate, its blade hinged
-// at the toe and the heel lifted off it. (No border walls: the oval is the hole.)
-hole(3, 10, { border: false });
-{
-	const L = 110.43, k = 2.5, C = 199.5, r2 = Math.SQRT1_2;
-	// (s, d) in metres: s along the oval (towards the bottom right), d out from
-	// its middle (+ towards the top right, - towards the bottom left)
-	const P = (s, d) => [C + k * r2 * (s + d), C + k * r2 * (s - d)];
-	const u = [r2, r2], n = [r2, -r2];
-	const ring = (m, steps = 24) => {
-		const pts = [P(-L / 2, m), P(L / 2, m)];
-		for (let i = 1; i <= steps; i++) { const t = Math.PI * i / steps; pts.push(P(L / 2 + m * Math.sin(t), m * Math.cos(t))); }
-		pts.push(P(-L / 2, -m));
-		for (let i = 1; i <= steps; i++) { const t = Math.PI * i / steps; pts.push(P(-L / 2 - m * Math.sin(t), -m * Math.cos(t))); }
-		return pts;
-	};
-	path(ring(34));
-	path(ring(22));
-	const cupS = -24, cupD = 28;
-	const [cupX, cupY] = P(cupS, cupD);
-	// the lane lines along the straights, painted in fine dots (none near the cup:
-	// a ball touching a sign is never checked against a cup under it)
-	for (const d of [-30, -26, 26, 30]) {
-		const len = L * k, nd = Math.round(len / 4.5);
-		for (let i = 0; i <= nd; i++) {
-			const [x, y] = P(-L / 2 + L * i / nd, d);
-			if (Math.hypot(x - cupX, y - cupY) < 13) continue;
-			paint(x - 0.75, y - 0.75, 1.5, 1.5);
-		}
-	}
-	// round the curves, the inner edge (26 m) and the line between the lanes
-	// (30 m) marked with blocks, as on a real oval: every 2 m on the inner edge,
-	// every 4 m on the line between the lanes (each a small dab of sand: a ball
-	// whose centre crosses one loses a little speed)
-	for (const [m, every, off] of [[26, 2, 0], [30, 4, 0.5]]) {
-		const nb = Math.round(Math.PI * m / every);
-		for (let i = 0; i <= nb; i++) {
-			const t = Math.PI * (i + off) / nb;
-			if (t > Math.PI) continue;
-			sand(...P(L / 2 + m * Math.sin(t), m * Math.cos(t)), 2, 2);
-			sand(...P(-L / 2 - m * Math.sin(t), -m * Math.cos(t)), 2, 2);
-		}
-	}
-	// the finish line, across the track near the end of the home straight
-	for (let d = -34; d <= -22.01; d += 0.65) paint(...P(44, d).map((v) => v - 1), 2, 2);
-	// and behind the tee, across the start of the home straight, a wall: skaters
-	// only go one way round (and the cup is nearer the wrong way)
-	wall(...P(-L / 2, -22), ...P(-L / 2, -34));
-	ball(...P(-44, -28));
-	cup(cupX, cupY);
-
-	// ---- the skates, side on, upright in the two empty corners
-	// (local coordinates: x along the boot, heel 0 to toe 100; y up from the sole)
-	const boot = [[4, 0], [96, 0], [103, 4], [105, 10], [101, 16], [90, 21], [74, 27], [62, 34], [56, 44], [54, 56], [58, 64],
-		[46, 63], [34, 65], [22, 69], [12, 70], [9, 60], [6, 48], [2, 34], [-2, 20], [-3, 9], [0, 3], [4, 0]];
-	const laces = [[[84, 22], [80, 28]], [[74, 27], [70, 32]], [[64, 33], [61, 39]], [[58, 41], [55, 46]]];
-	const at = (ox, oy, sc) => ([x, y]) => [ox + sc * x, oy - sc * y];
-	// an inline speed skate, three 110 mm wheels on a long frame (top right)
-	{
-		const sc = 0.75, T = at(272, 69, sc);
-		path(boot.map(T));
-		for (const l of laces) path(l.map(T));
-		path([[16, 0], [12, -9], [26, -9], [24, 0]].map(T));          // the heel mount
-		path([[78, 0], [74, -9], [90, -9], [88, 0]].map(T));          // the front mount
-		path([[-8, -9], [108, -9], [108, -14], [-8, -14], [-8, -9]].map(T));   // the frame
-		for (const wx of [10, 50, 90]) {
-			const [x, y] = T([wx, -31]);
-			sand(x, y, 36 * sc, 36 * sc);
-			paint(x - 1.5, y - 1.5, 3, 3);                              // the axle
-		}
-	}
-	// a clap skate (bottom left): the blade long past the toe and the heel, in a
-	// tube; the boot hinged to it under the ball of the foot, its heel lifted clear
-	{
-		const sc = 0.95, T = at(54, 359, sc);
-		const h = [86, -8], a = -8 * Math.PI / 180;
-		const R = ([x, y]) => [h[0] + (x - h[0]) * Math.cos(a) - (y - h[1]) * Math.sin(a), h[1] + (x - h[0]) * Math.sin(a) + (y - h[1]) * Math.cos(a)];
-		path(boot.map(R).map(T));
-		for (const l of laces) path(l.map(R).map(T));
-		path([[0, 0], [0, -4], [100, -4], [100, 0]].map(R).map(T));   // the sole plate
-		path([[2, -4], [6, -9], [20, -9], [24, -4]].map(R).map(T));   // the heel cup, up off the blade
-		path([[-38, -26], [136, -26], [143, -23], [141, -20], [134, -22], [-38, -22], [-38, -26]].map(T));  // the blade
-		path([[-30, -22], [-28, -16], [128, -16], [134, -22]].map(T));   // the tube
-		path([[8, -16], [10, -11], [24, -11], [26, -16]].map(T));      // the rear mount, nothing on it
-		path([[74, -16], [80, -8], [92, -8], [98, -16]].map(T));       // the front mount, up to the hinge
-		sand(...T(h), 5, 5);                                           // the hinge
-		path([[64, -16], [68, -13], [62, -10], [68, -7], [64, -4]].map(T));  // the spring
-	}
-}
-
-// ---------------------------------------------------------------- 4 Righteous fights
-// Election Day, as a pinball table. The ballot box hangs under the orbit lane
-// across the top, its slot in the lane's floor and the cup inside; the lane
-// tilts down toward its floor, and arches carry it round both top corners,
-// up the plunger lane on the right and down a return lane on the left.
-// - The skill shot: putt right along the bottom, round the corner, up the
-//   plunger lane and round the arch. How fast you come round decides where you
-//   drop onto the floor: just right, into the slot, and it's a hole in one. Too
-//   hard and you sail past it, round the far arch, down the return lane and
-//   into the voting booth; too soft and you drop short, maybe through a gap
-//   into VOTE.
-// - The voting booth, bottom left, its door in its roof, a windmill's arm
-//   sweeping across inside it. Drop in and your ballot (a black hole) goes round
-//   the orbit by itself, to the lane's floor by the slot (or, now and then, in;
-//   or past it, back down the return lane and into the booth again).
-// - Or up the middle into VOTE, in bumpers: chaos, but a lucky bounce up
-//   through a gap in the lane's floor can still find its way to the slot.
-// (No border walls: the table's own sides, with the arches and the curved
-// corner for its corners, and nothing outside them.)
-hole(3, 10, { border: false });
-{
-	const L = 352;                          // the plunger lane's inside wall
-	const fy = 58;                          // the orbit lane's floor
-	const R = 46;                           // the arches' radius
-	// the table's sides, between its curved corners (the booth's corner square)
-	path([[11 + R, 11], [389 - R, 11]]);
-	path([[389, fy], [389, 340]]);
-	path([[340, 389], [11, 389], [11, fy]]);
-	// the ballot box, under the lane, its slot in the lane's floor
-	const b0 = 52, b1 = 150, by = 146, s0 = 82, s1 = 112;
-	path([[s0, fy], [b0, fy], [b0, by], [b1, by], [b1, fy], [s1, fy]]);
-	// a check mark on the ballot
-	path([[60, 116], [68, 126], [82, 108]]);
-	const cx = (b0 + b1) / 2, cy = (fy + by) / 2;
-	cup(cx, cy);
-	// (a dip in the box's floor: an Elliptic slope is a circle, and reversed
-	// it's a dip, not a mound)
-	slope(cx - 44, cy - 44, 88, 88, 'Elliptic', 3, true);
-	// the lane's floor, on to the right, with two gaps down into VOTE
-	// (out toward the arch, past where a ballot from the booth lands)
-	path([[b1, fy], [292, fy]]);
-	path([[306, fy], [322, fy]]);
-	path([[336, fy], [L, fy]]);
-	// the lane tilts toward its floor
-	slope(b0 - 4, 12, L - b0 + 4, fy - 13, 'Vertical', 3, true);
-	// the arches, top right and top left
-	path(arc(389 - R, fy, R, fy - 11, 0, -Math.PI / 2, 10));
-	path(arc(11 + R, fy, R, fy - 11, -Math.PI / 2, -Math.PI, 10));
-	// the plunger lane up the right; the return lane down the left
-	path([[L, fy], [L, 318]]);
-	path([[b0, by], [b0, 200]]);
-	// (the return lane, and the corner above it, steeply downhill, so a ball
-	// that sails past the slot comes back down into play)
-	// (in strips, each from the arch down: none outside the table's corner)
-	for (let x = 12; x < b0 - 1; x += 2) {
-		const yAt = (u) => fy - (fy - 11) * Math.sqrt(Math.max(0, 1 - ((11 + R - u) / R) ** 2));
-		const y0 = Math.floor(Math.min(yAt(x), yAt(x + 2)));
-		slope(x, y0, 2, 200 - y0, 'Vertical', 5, true);
-	}
-	// the corner at the bottom right, curving a ball rolling right along the
-	// bottom up into the plunger lane
-	path(arc(389 - 49, 340, 49, 49, Math.PI / 2, 0, 10));
-	// VOTE, in bumpers
-	const w = spellWidth('VOTE', 16, 20);
-	spell('VOTE', (L + b0) / 2 - w / 2 + 6, 172, 16, bumper, 20);
-	// the voting booth, in the corner under the return lane, its door in its roof:
-	// a windmill, its arm sweeping across inside the door (a ball that comes round
-	// the orbit, past the slot and down the return lane drops in)
-	const k0 = 10, k1 = 82, t0 = 268, t1 = 336, nh = 8;
-	path([[k0, t1], [k1, t1], [k1, t0]]);
-	windmill(k0, t0 - nh, k1 - k0, nh, 3, { t: false, b: false, l: false, r: true });
-	// (its floor a hollow round the ballot, so a ball that drops in rolls to it)
-	slope((k0 + k1) / 2 - 30, (t0 + t1) / 2 - 30, 60, 60, 'Elliptic', 3, true);
-	// the ballot: out at the foot of the plunger lane, heading up it
-	blackhole((k0 + k1) / 2, (t0 + t1) / 2, 370, 300, 90, 3.5, 3.95);
-}
-ball(200, 370);
-
-// ---------------------------------------------------------------- 5 Engineering & analytics
-// The Data for Progress mark: four bars side by side, as in its logo (each 45
-// wide, standing 96, 139, 125 and 175 tall, measured from the logo, a line between each two), in walls,
-// with DFP beneath, and the cup above the tallest, on a crown: a gentle mound that
-// takes touch to stop a ball on. Between you and it: MIT's logo (its seven
-// bars, from MIT's own drawing; the i's gray bar painted, with its walls up), Airbnb's Bélo in walls (traced from its drawing), and Google's G in its four colours
-// (red bumpers, yellow sand, green mounds, blue water). Bank a putt off the left
-// wall through the one gap in the G's red, into the black hole at its centre,
-// and you're feeling lucky: it drops you out of the top wall onto the cup.
-hole(3);
-{
-	const rect = (x0, y0, x1, y1) => path([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]);
-	// Data for Progress, standing on its name, up against the course's right side
-	const w = 45, base = 352, right = 389;
-	const tops = [96, 139, 125, 175].map((h) => base - h);
-	const xs = [0, 1, 2, 3, 4].map((i) => right - (4 - i) * w);
-	// (each bar its own box, a line between each two, as in the logo)
-	for (let i = 0; i < 4; i++) wall(xs[i], base, xs[i], Math.min(tops[i - 1] ?? base, tops[i]));
-	tops.forEach((t, i) => wall(xs[i], t, xs[i + 1], t));
-	wall(xs[0], base, xs[4], base);
-	// and its name beneath, in walls
-	{
-		const G = {
-			D: [[[0, 0], [2.6, 0], [4, 1.4], [4, 4.6], [2.6, 6], [0, 6], [0, 0]]],
-			F: [[[4, 0], [0, 0], [0, 6]], [[0, 2.8], [3, 2.8]]],
-			P: [[[0, 6], [0, 0], [3, 0], [4, 1], [4, 2], [3, 3], [0, 3]]],
-		};
-		const k = 4, y0 = 360, x0 = (xs[0] + xs[4]) / 2 - (3 * 4 * k + 2 * 2.5 * k) / 2;
-		[...'DFP'].forEach((ch, n) => { for (const st of G[ch]) path(st.map(([u, v]) => [x0 + n * 6.5 * k + u * k, y0 + v * k])); });
-	}
-	// the cup sits on a crown: a gentle mound, so it takes touch to stop a ball on it
-	slope(xs[3] + w / 2 - 26, tops[3] - 20 - 26, 52, 52, 'Elliptic', 3, true);
-	// (from beside MIT, over the Bélo to the cup's side, a gentle slope down to the
-	// right: a putt round the Bélo carries on toward the cup)
-	slope(150, 100, 190, 113, 'Horizontal', 2, true);
-	// MIT (the 2003 logo: 321 x 166, bars 35 wide)
-	{
-		const m = 0.5, X = (u) => 150 + u * m, Y = (v) => 16 + v * m;
-		const bar = (u0, v0, u1, v1) => rect(X(u0), Y(v0), X(u1), Y(v1));
-		bar(0, 0, 35, 166); bar(57, 0, 92, 113); bar(114, 0, 149, 166); // M
-		bar(171, 0, 206, 33); // the i's dot
-		// (its body gray, as in the logo: painted, with its walls up, like the other bars)
-		add('sign', X(171), Y(53), { Comment: '', width: Math.round(35 * m), height: Math.round(113 * m), ...walls() });
-		bar(229, 53, 264, 166); bar(229, 0, 321, 33); // T
-	}
-	// Google's G
-	{
-		const BUMPERS = [52, 76, 100, 140];
-		const EXIT = { x: xs[3] + w / 2, y: 12, min: 2, max: 6 };
-		const cx = 95, cy = 270, R = 50, P = (deg) => [cx + R * Math.cos(deg * Math.PI / 180), cy - R * Math.sin(deg * Math.PI / 180)];
-		// red: close enough together that there's no way in from the tee, but for
-		// a gap lined up with a bank off the left wall
-		for (const d of BUMPERS) bumper(...P(d));
-		for (const d of [160, 177, 194]) sand(...P(d), 15, 15); // yellow
-		for (const d of [214, 232, 250, 268, 286, 304]) { const [x, y] = P(d); slope(x - 8, y - 8, 16, 16, 'Elliptic', 6, false); } // green
-		for (const d of [322, 340, 358]) puddle(...P(d), 15, 15); // blue
-		puddle(cx + R / 2 + 4, cy, R - 6, 13); // its bar
-		// I'm Feeling Lucky: a black hole at its centre, and its exit in the top wall,
-		// straight above the cup on its crown
-		blackhole(cx, cy, EXIT.x, EXIT.y, 270, EXIT.min, EXIT.max);
-	}
-	// Airbnb's Bélo, exactly: the outline of its shape in Airbnb's logo (Wikimedia
-	// Commons, Airbnb_Logo_Bélo.svg: a 93 x 100 drawing), its curves flattened to
-	// within 0.7 of a unit: the outside, the loop's hole, and the hole inside the band
-	{
-		const k = 0.85, ox = 166, oy = 110;
-		const BELO = [[[91.5,71],[90,67.4],[87.7,62.3],[65.5,17],[62.8,11.7],[59.2,6.2],[53.5,1.6],[46.5,0],[39.5,1.6],[33.7,6],[30.1,11.5],[27.7,16.2],[5.3,62],[2.9,67.3],[1.4,70.9],[0.1,76.3],[0.2,81.7],[1.7,87.1],[4.5,91.8],[8.4,95.6],[13.2,98.3],[21.3,99.9],[23.9,99.7],[28.9,98.6],[33.9,96.3],[40,92],[46.3,85.9],[52.7,92],[58.7,96.3],[63.7,98.6],[68.7,99.7],[71.3,99.9],[79.4,98.3],[84.2,95.6],[88.1,91.7],[90.9,87],[92.4,81.7],[92.7,76.4],[91.5,71],[91.5,71]],[[46.4,76.2],[39.8,66.4],[36.3,57.6],[36,51.5],[37.6,47.3],[41.3,44.1],[46.4,42.9],[51.5,44.1],[55.2,47.3],[56.8,51.5],[56.5,57.6],[53,66.3],[46.4,76.2],[46.4,76.2]],[[86.3,80.9],[83.3,88],[77.2,92.6],[69.6,93.6],[62,91],[56.5,87.1],[50.6,81.3],[58.6,69.7],[62.7,59.2],[63.2,50.7],[60.5,43.9],[54.5,38.7],[46.4,36.8],[38.3,38.7],[32.3,43.9],[29.6,50.7],[30.1,59.2],[34.3,69.7],[42.2,81.4],[36.3,87.2],[30.8,91.1],[23.2,93.7],[15.6,92.7],[9.5,88.1],[6.5,81],[7.4,73.2],[8.7,70],[11,65],[33.1,19.9],[35.8,14.7],[38.6,10.3],[42.2,7.5],[46.6,6.6],[51,7.5],[54.6,10.3],[57.4,14.7],[59.8,19.3],[82,64.9],[84.3,70],[85.6,73.2],[86.3,80.9],[86.3,80.9]]];
-		for (const sub of BELO) path(sub.map(([u, v]) => [ox + u * k, oy + v * k]));
-	}
-	ball(46, 62);
-	cup(xs[3] + w / 2, tops[3] - 20);
-}
-
-// ---------------------------------------------------------------- 6 Scrabble
-// A Scrabble board, its premium squares where they really are: water for the
-// letter premiums (big for triple), sand for the word premiums (big for
-// triple), a bumper for the star; QUACKLE and WAYBILLS crossing in tiles, a
-// few of them set down a little askew. The cup is on the top's triple word score.
-hole(3);
-{
-	const cell = 380 / 15, X = (c) => 10 + (c + 0.5) * cell, Y = (r) => 10 + (r + 0.5) * cell;
-	const sym = (list) => { const s = new Set(); for (const [r, c] of list) for (const [a, b] of [[r, c], [c, r], [14 - r, c], [r, 14 - c], [14 - r, 14 - c], [c, 14 - r], [14 - c, r], [14 - c, 14 - r]]) s.add(a + ',' + b); return [...s].map((p) => p.split(',').map(Number)); };
-	const TW = sym([[0, 0], [0, 7]]);
-	const DW = sym([[1, 1], [2, 2], [3, 3], [4, 4]]);
-	const TL = sym([[1, 5], [5, 5]]);
-	const DL = sym([[0, 3], [2, 6], [3, 7], [6, 6]]);
-	// the tiles: QUACKLE as the opening play, through the centre star with its Q
-	// on the double letter square (8D: D8 to J8), and WAYBILLS down through its A
-	const tiles = new Map();
-	[...'QUACKLE'].forEach((ch, i) => tiles.set(`7,${3 + i}`, ch));
-	[...'WAYBILLS'].forEach((ch, i) => tiles.set(`${6 + i},5`, ch));
-	// (some tiles askew, by a few degrees: up to 8 for a tile at the end of a word,
-	// with one neighbour, else up to 4, so no two tiles, 3 px apart, can touch, and
-	// the gaps between them stay far too narrow for a ball)
-	const askew = new Map([['7,3', -6], ['7,6', 3], ['7,9', 8], ['7,5', -2], ['6,5', 6], ['8,5', -3], ['10,5', 4], ['13,5', -8]]);
-	const cupAt = [0, 7];
-	const free = ([r, c]) => !tiles.has(`${r},${c}`) && !(r === cupAt[0] && c === cupAt[1]);
-	for (const [r, c] of TW.filter(free)) sand(X(c), Y(r), 22, 22);
-	for (const [r, c] of DW.filter(free)) sand(X(c), Y(r), 14, 14);
-	for (const [r, c] of TL.filter(free)) puddle(X(c), Y(r), 20, 20);
-	for (const [r, c] of DL.filter(free)) puddle(X(c), Y(r), 12, 12);
-	if (free([7, 7])) bumper(X(7), Y(7));
-	for (const [rc, ch] of tiles) { const [r, c] = rc.split(',').map(Number); tile(X(c), Y(r), cell - 3, ch, askew.get(rc) || 0); }
-	ball(X(1), Y(8));
-	cup(X(cupAt[1]), Y(cupAt[0]));
-}
-
-// ---------------------------------------------------------------- 7 Badminton
-// A badminton court, walled in (no border walls: the court is the hole). The
-// net is two windmills, one each side of it, facing each other: both arms sweep
-// the net line, at different speeds, and the gap in the net is the middle half. The cup is in the far court, with a shuttlecock lying in the
-// way. A racket lies, at a jaunty angle, each side.
-hole(3, 10, { border: false });
-{
-	const L = 120, R = 280, top = 40, base = 378, net = 210, bottom = 389;
-	path([[L, bottom], [L, top], [R, top], [R, bottom], [L, bottom]]);
-	// the lines: doubles and singles sidelines, back lines, short and long service lines, centre lines
-	paint(L + 12, top, 2, base - top);
-	paint(R - 14, top, 2, base - top);
-	paint(L, top + 14, R - L, 2);
-	paint(L, base - 14, R - L, 2);
-	paint(L, base, R - L, 2);
-	paint(L, net - 46, R - L, 2);
-	paint(L, net + 44, R - L, 2);
-	paint(199, top, 2, net - 46 - top);
-	paint(199, net + 44, 2, base - net - 44);
-	// the net: a windmill whose arm sweeps right along the net line (its arm runs
-	// 4 px below the windmill's bottom edge), and its mirror image on the near
-	// side, facing up, its arm 4 px above its top edge: on the net line too, a
-	// little slower, so the two arms drift in and out of step
-	const nh = 12;
-	windmill(L, net - 4 - nh, R - L, nh, 5, { t: false, b: false, l: true, r: true });
-	windmill(L, net + 4, R - L, nh, 4, { t: false, b: false, l: true, r: true }, false);
-	ball(166, 352);
-	const cupX = 232, cupY = 100;
-	cup(cupX, cupY);
-	// a shuttlecock right in the way, past the net: its cork toward the tee (a
-	// ring of walls, filled with sand for the cork's colour), its feathers flaring
-	// toward the cup; go round it, or off a wall
-	{
-		const tx = 166, ty = 352, cx = cupX, cy = cupY;
-		const len = Math.hypot(cx - tx, cy - ty), ux = (cx - tx) / len, uy = (cy - ty) / len; // along the line
-		const at = (along, across) => [tx + ux * along - uy * across, ty + uy * along + ux * across];
-		const k = len - 56; // the cork, 56 px short of the cup
-		const [kx, ky] = at(k, 0);
-		sand(kx, ky, 15, 15);
-		path(arc(kx, ky, 8, 8, 0, 2 * Math.PI, 10));
-		const base = k + 7, tip = k + 42;
-		path([at(base, -6), at(tip, -17)]);
-		path([at(base, 6), at(tip, 17)]);
-		path([at(base, -2), at(tip - 2, -6)]);
-		path([at(base, 2), at(tip - 2, 6)]);
-		path([at(tip, -17), at(tip - 2, -6), at(tip - 2, 6), at(tip, 17)]);
-	}
-	// two rackets, tilted: a frame of walls, strings in paint. Tilted by atan(1/2),
-	// so each string is a staircase of short straight runs: 1 px over for every 2
-	// down along the racket, 2 over for every 1 across it
-	function racket(hx, hy, flip) {
-		const rx = 25, ry = 34, s = flip ? -1 : 1;
-		const c = 2 / Math.sqrt(5), sn = s / Math.sqrt(5); // cos and sin of the tilt
-		// local (u across, v along the racket, handle toward +v) to the course
-		const P = (u, v) => [hx + u * c - v * sn, hy + u * sn + v * c];
-		path(arc(0, 0, rx, ry, 0, 2 * Math.PI, 28).map(([u, v]) => P(u, v)));
-		const neck = ry, shaft = neck + 20, grip = shaft + 12, end = grip + 46;
-		path([P(-11, neck - 4), P(0, shaft), P(11, neck - 4)]);
-		wall(...P(0, shaft), ...P(0, grip));
-		path([P(-4, grip), P(-4, end), P(4, end), P(4, grip), P(-4, grip)]);
-		const inside = (x, y) => { const dx = x - hx, dy = y - hy; const u = dx * c + dy * sn, v = -dx * sn + dy * c; return (u / (rx - 3.5)) ** 2 + (v / (ry - 3.5)) ** 2 < 1; };
-		// mains (along the racket): per 2 px down, 1 px over (sideways sign s)
-		for (let u = -rx + 8; u < rx - 4; u += 8) {
-			const [x0, y0] = P(u, 0);
-			for (let y = Math.floor(hy - ry - 10); y < hy + ry + 10; y += 2) {
-				const x = x0 - s * (y - y0) / 2;
-				if (inside(x, y) && inside(x, y + 2)) paint(Math.round(x), y, 1, 2);
-			}
-		}
-		// crosses: per 2 px across, 1 px up or down
-		for (let v = -ry + 8; v < ry - 4; v += 8) {
-			const [x0, y0] = P(0, v);
-			for (let x = Math.floor(hx - rx - 10); x < hx + rx + 10; x += 2) {
-				const y = y0 + s * (x - x0) / 2;
-				if (inside(x, y) && inside(x + 2, y)) paint(x, Math.round(y), 2, 1);
-			}
-		}
-	}
-	racket(62, 250, false);
-	racket(338, 150, true);
 }
 
 // ---------------------------------------------------------------- not a word on any sign

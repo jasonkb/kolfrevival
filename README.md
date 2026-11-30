@@ -62,7 +62,7 @@ putted** or **Drop again now** (to time a drop onto a passing floater) until the
 Everything else, New Game, the editor, online play with kolf.golf's players (who are asked about
 the water as Kolf always asked), is Kolf as usual.
 
-The course is seven holes, a part of his life each, most recent first, and not a word of
+The course is seven holes, a part of his life each, most recent first but for Alaska, the hardest, saved for last, and not a word of
 text: everything is drawn with Kolf's own pieces. Hole 1 spells **JKB**: you tee off on a
 steep chute, the ball runs down by itself and breaks a rack of 21 pool balls, and they
 cascade past a shuttlecock to a funnel and on into a channel shaped like a J, which they
@@ -72,15 +72,8 @@ third star of the Big Dipper's handle, the Dipper and North Star placed as on th
 in gold sand; the K is drawn in water and the B in dabs of it, and a big raft sails back and
 forth along the bank shot off the right wall, over the dab of the B in its way, to a
 kicker that turns it into the tunnel under the J, down a gentle slope and on to the cup (below "Persist!" in
-Elizabeth Warren's handwriting, traced from my tattoo of it): a hole in one, if you time it with the raft. Then Alaska, the coast and all 81 islands from the Census Bureau's map, every one
-of the Aleutians included, the Brooks Range and the Alaska Range as mounds, Canada beyond the
-border up to its Arctic coast, and the sea all round in water, out past the edges: tee off at
-Dutch Harbor, take the boardwalk down to the terminal, where a hollow holds your ball for the
-Alaska Marine Highway ferry across the Gulf, and putt off it up the long boardwalk to the State
-Capitol, built out over the water with its top right corner on Juneau, and in through its front
-door, with the cup inside;
-a 400 m speed skating oval to the ISU's dimensions laid corner to corner with no walls but its
-own, rows of sand blocks marking its curves, with an inline speed skate and a long-track clap skate;
+Elizabeth Warren's handwriting, traced from my tattoo of it): a hole in one, if you time it with the raft. Then a 400 m speed skating oval to the ISU's dimensions laid corner to corner with no walls but its
+own, rows of sand blocks marking its curves, with an inline speed skate (its frame through its three wheels' axles, its boot cut high) and a long-track clap skate (its boot low and sleek);
 VOTE as an Election Day pinball table with curved corners and nothing outside them: bumpers in the middle, an orbit lane round the
 top with the ballot box hanging under it, a skill shot up the plunger lane, and a voting
 booth with a windmill over its door in the roof, whose black hole sends you round the orbit (and a
@@ -91,9 +84,15 @@ Airbnb's Bélo, on a slope that carries a putt round it toward the cup; a Scrabb
 its premium squares in their real places (sand for word premiums, water for letter
 premiums), QUACKLE played as an opening move (through the star, its Q on a double letter)
 and WAYBILLS crossing it, a few tiles askew, the cup on the triple word square at the
-top; and a badminton court with no border but its own walls, two windmills facing each
+top; a badminton court with no border but its own walls, two windmills facing each
 other across the net, their arms sweeping it at different speeds, the shuttlecock in the way and a racket tilted on
-each side. `personal/course.mjs`
+each side; and last, Alaska, the coast and all 81 islands from the Census Bureau's map, every one
+of the Aleutians included, the Brooks Range and the Alaska Range as mounds, Canada beyond the
+border up to its Arctic coast, and the sea all round in water, out past the edges: tee off at
+Dutch Harbor, take the boardwalk down to the terminal, where a hollow holds your ball for the
+Alaska Marine Highway ferry across the Gulf, and putt off it up the long boardwalk to the State
+Capitol, built out over the water with its top right corner on Juneau, and in through its front
+door, with the cup inside. `personal/course.mjs`
 (which `npm run build` runs, and which refuses any sign with text) writes it to
 `personal/katz-brown.kolf`; `personal/make-alaska.mjs` made `personal/alaska.json` from
 the Census map. The build puts the page at `dist-site/katz-brown/index.html`.
