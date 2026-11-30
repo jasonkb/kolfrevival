@@ -213,7 +213,17 @@ class Kolf {
 		this.onlineEl = h('span', { class: 'online', title: '' });
 		// brief notes ("Course saved.") show here for a few seconds, like KStatusBar::message(text, ms)
 		this.statusNote = h('span', { class: 'msg note', role: 'status', 'aria-live': 'polite', hidden: true });
-		this.statusbar = h('div', { class: 'statusbar' }, this.statusMsg, this.statusNote, this.onlineEl, h('span', { class: 'grip' }));
+		// katz-brown.com: after the water drops your ball out for you, the other ways out of it
+		const splashLink = (text, how) => {
+			const a = h('button', { class: 'linkbtn', type: 'button', text });
+			a.addEventListener('click', () => { if (this.game) this.game.retakeSplash(how); this.view.canvas.focus({ preventScroll: true }); });
+			return a;
+		};
+		this.splashText = h('span');
+		this.splashRehit = splashLink('Rehit from where you putted', 'rehit');
+		this.splashDrop = splashLink('Drop again now', 'drop');
+		this.splashEl = h('span', { class: 'splash', hidden: true }, this.splashText, this.splashRehit, this.splashDrop);
+		this.statusbar = h('div', { class: 'statusbar' }, this.statusMsg, this.statusNote, this.splashEl, this.onlineEl, h('span', { class: 'grip' }));
 		setToastSink((text, ms) => {
 			this.statusNote.textContent = text;
 			this.statusNote.hidden = false;
@@ -374,6 +384,7 @@ class Kolf {
 		game.on('parChanged', (hole, par) => this.scoreboard.parChanged(hole, par));
 		game.on('modifiedChanged', (m) => this.updateModified(m));
 		game.on('newPlayersTurn', (p) => this.newPlayersTurn(p));
+		for (const ev of ['newPlayersTurn', 'splashRetaken', 'beforeShot', 'holeLoaded', 'editingStarted', 'editingEnded', 'scoreChanged']) game.on(ev, () => this.updateSplash());
 		game.on('holesDone', () => this.gameOver());
 		game.on('checkEditing', () => this.editingAction.setChecked(true));
 		game.on('editingStarted', () => this.editingStarted());
@@ -468,7 +479,10 @@ class Kolf {
 			},
 			comboBoxDialog: (text, caption, items, value, name) => comboBoxDialog(text, caption, items, value, name),
 			warningYesNoCancel: (text, caption, yes, no, name) => warningYesNoCancel(text, caption, yes, no, name),
-			playSound: (f, vol, opts) => playSound(f, vol, opts),
+			// katz-brown.com's first hole plays silent: its cascade all at once is a lot
+			playSound: (f, vol, opts) => { if (!(this.courseRef === PERSONAL_REF && this.game && this.game.currentHole() === 1)) playSound(f, vol, opts); },
+			// katz-brown.com drops a ball out of the water for you, with a rehit there after
+			autoDrop: () => !!PERSONAL && !this.net,
 			beforeSave: (game) => this.beforeSave(game),
 			sync: (game, text) => this.syncCourse(game, text),
 		};
@@ -1082,6 +1096,15 @@ class Kolf {
 		const yes = await questionYesNo(`You’re in an online game of ${name}. Rejoin it?`, 'Online Game', '&Rejoin', '&Not Now');
 		if (yes && !this.game) await this.enterMatch(mid, 'player', null);
 		else if (!yes) { try { localStorage.removeItem('kolf.netmatch'); } catch { /* ignore */ } }
+	}
+
+	updateSplash() {
+		const sp = this.game && this.game.splashed();
+		this.splashEl.hidden = !sp;
+		if (!sp) return;
+		this.splashText.textContent = sp.rehit ? 'Into the water: a stroke, and back where you putted from.' : 'Into the water: a stroke, and dropped out of it.';
+		this.splashRehit.hidden = sp.rehit;
+		this.splashDrop.textContent = sp.rehit ? 'Drop it out now' : 'Drop again now';
 	}
 
 	newStatusText(text) {

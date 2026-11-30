@@ -873,6 +873,7 @@ export class KolfGame {
 	}
 
 	loadStateList() {
+		this.splash = null;
 		for (const item of this.items) {
 			if (item.isCanvasItem) {
 				this.stateDB.setName(makeStateGroup(item.curId(), item.typeName()));
@@ -924,62 +925,23 @@ export class KolfGame {
 
 				const placeOutside = 'Drop Outside of Hazard';
 				const rehit = 'Rehit From Last Location';
-				this.hazardDialogOpen = true;
-				const choice = await this.askHazard(p.name(), [placeOutside, rehit], placeOutside);
+				// (browser) a host can drop the ball out for you, and offer the rehit after
+				const auto = !!(this.host.autoDrop && this.host.autoDrop());
+				this.hazardDialogOpen = !auto;
+				const choice = auto ? placeOutside : await this.askHazard(p.name(), [placeOutside, rehit], placeOutside);
 				this.hazardDialogOpen = false;
 				if (this.dead) return;
 
+				const splash = { player: p, x: b.x(), y: b.y(), v };
 				let rehitInstead = false;
-				if (choice === placeOutside) {
-					b.setDoDetect(false);
-					const x0 = b.x(), y0 = b.y();
-					let x = b.x(), y = b.y();
-					// back the way it came. (browser) A ball that was already still when it
-					// was called in has no way it came: Kolf backed it out to the left,
-					// whatever was there; it backs straight away from the hazard instead
-					let sx = -Math.cos(v.direction()), sy = Math.sin(v.direction());
-					if (this.newPhysics && !v.magnitude()) {
-						const hz = b.collisions(true).find((item) => item.rtti === Rtti.DontPlaceOn);
-						const dx = hz ? x - hz.x() : 0, dy = hz ? y - hz.y() : 0, len = Math.hypot(dx, dy);
-						if (len) { sx = dx / len; sy = dy / len; }
-					}
-					let guard = 0;
-					while (guard++ < 2000) {
-						const list = b.collisions(true);
-						let keepMoving = false;
-						for (const item of list) if (item.rtti === Rtti.DontPlaceOn) keepMoving = true;
-						if (!keepMoving) break;
-						const movePixel = 3.0;
-						x += sx * movePixel;
-						y += sy * movePixel;
-						b.move(x, y);
-					}
-					// move another two pixels away
-					x += sx * 2;
-					y += sy * 2;
-					// (browser) a drop that would go through a wall, or off the course, can't
-					// be: it's a rehit instead (Kolf could leave the ball where the hazard
-					// called it in again, a stroke each time, up to the hole's maximum)
-					if (this.newPhysics && (guard > 2000 || this.wallBetween(x0, y0, b.x(), b.y()))) rehitInstead = true;
-				}
-				if (choice === rehit || rehitInstead) {
-					for (const info of this.ballStateList) {
-						if (info.id === this.curPlayer().id()) {
-							if (info.beginningOfHole) b.move(this.whiteBall.x(), this.whiteBall.y());
-							else b.move(info.spot.x, info.spot.y);
-							break;
-						}
-					}
-					// (browser) where it was hit from is in the hazard now (it was on a
-					// floater that has moved on): back to the tee, rather than into the
-					// hazard again, a stroke each time
-					if (this.newPhysics && this.inHazard(b)) b.move(this.whiteBall.x(), this.whiteBall.y());
-				}
+				if (choice === placeOutside) rehitInstead = this.dropOutside(b, v);
+				if (choice === rehit || rehitInstead) this.putBack(b, this.curPlayer());
 
 				b.setVisible(true);
 				b.setState(BallState.Stopped);
 				b.setDoDetect(true);
 				b.collisionDetect(oldx, oldy);
+				if (auto) { this.splash = splash; splash.rehit = rehitInstead; }
 			}
 		}
 
@@ -1036,6 +998,85 @@ export class KolfGame {
 	}
 
 	emitMax() { this.emit('maxStrokesReached', this.playerWhoMaxed); }
+
+	// Drop a ball out of the hazard it's in, back the way it came (v). (browser)
+	// Says whether it can't be, and has to be a rehit instead.
+	dropOutside(b, v) {
+		let rehitInstead = false;
+		b.setDoDetect(false);
+		const x0 = b.x(), y0 = b.y();
+		let x = b.x(), y = b.y();
+		// back the way it came. (browser) A ball that was already still when it
+		// was called in has no way it came: Kolf backed it out to the left,
+		// whatever was there; it backs straight away from the hazard instead
+		let sx = -Math.cos(v.direction()), sy = Math.sin(v.direction());
+		if (this.newPhysics && !v.magnitude()) {
+			const hz = b.collisions(true).find((item) => item.rtti === Rtti.DontPlaceOn);
+			const dx = hz ? x - hz.x() : 0, dy = hz ? y - hz.y() : 0, len = Math.hypot(dx, dy);
+			if (len) { sx = dx / len; sy = dy / len; }
+		}
+		let guard = 0;
+		while (guard++ < 2000) {
+			const list = b.collisions(true);
+			let keepMoving = false;
+			for (const item of list) if (item.rtti === Rtti.DontPlaceOn) keepMoving = true;
+			if (!keepMoving) break;
+			const movePixel = 3.0;
+			x += sx * movePixel;
+			y += sy * movePixel;
+			b.move(x, y);
+		}
+		// move another two pixels away
+		x += sx * 2;
+		y += sy * 2;
+		// (browser) a drop that would go through a wall, or off the course, can't
+		// be: it's a rehit instead (Kolf could leave the ball where the hazard
+		// called it in again, a stroke each time, up to the hole's maximum)
+		if (this.newPhysics && (guard > 2000 || this.wallBetween(x0, y0, b.x(), b.y()))) rehitInstead = true;
+		return rehitInstead;
+	}
+
+	// Put a ball back where `who` last putted from, for a rehit.
+	putBack(b, who) {
+		for (const info of this.ballStateList) {
+			if (info.id === who.id()) {
+				if (info.beginningOfHole) b.move(this.whiteBall.x(), this.whiteBall.y());
+				else b.move(info.spot.x, info.spot.y);
+				break;
+			}
+		}
+		// (browser) where it was hit from is in the hazard now (it was on a
+		// floater that has moved on): back to the tee, rather than into the
+		// hazard again, a stroke each time
+		if (this.newPhysics && this.inHazard(b)) b.move(this.whiteBall.x(), this.whiteBall.y());
+	}
+
+	// (browser) After the host had the ball dropped out of the water for you, until
+	// the next shot: rehit from where you putted instead, or drop it out again now
+	// (from where it went in, as things stand now: onto a floater just come by)
+	splashed() {
+		const sp = this.splash;
+		if (!sp || this.inPlay || this.editing || this.curPlayer() !== sp.player) return null;
+		return sp;
+	}
+	retakeSplash(how) {
+		const sp = this.splashed();
+		if (!sp) return;
+		const b = sp.player.ball();
+		b.setVisible(false);
+		b.move(sp.x, sp.y);
+		const rehitInstead = how === 'drop' ? this.dropOutside(b, sp.v) : true;
+		if (rehitInstead) this.putBack(b, sp.player);
+		sp.rehit = rehitInstead;
+		b.setVisible(true);
+		b.setState(BallState.Stopped);
+		b.setDoDetect(true);
+		b.collisionDetect(b.x(), b.y());
+		this.putter.setAngleFor(b);
+		this.putter.setOrigin(b.x(), b.y());
+		this.ballMoved();
+		this.emit('splashRetaken');
+	}
 
 	// (browser) is this ball's centre over a hazard (and not on a bridge or floater above it)?
 	inHazard(b) {
@@ -1113,6 +1154,7 @@ export class KolfGame {
 	}
 
 	startBall(vector) {
+		this.splash = null;
 		this.emit('beforeShot');
 		this.playSound('hit', 1, { speed: vector.magnitude() });
 		this.emit('inPlayStart');
@@ -1430,6 +1472,7 @@ export class KolfGame {
 		this.setModified(false);
 		this.course.update();
 		this.holeLoadCount = (this.holeLoadCount || 0) + 1;
+		this.splash = null;
 		this.emit('holeLoaded');
 	}
 

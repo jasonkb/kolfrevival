@@ -284,6 +284,10 @@ table.scoreboard .swatch { display: inline-block; width: 9px; height: 9px; borde
 	white-space: nowrap; overflow: hidden;
 }
 .statusbar .msg { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.statusbar .splash { display: flex; gap: 10px; align-items: baseline; min-width: 0; overflow: hidden; }
+.statusbar .splash > span { overflow: hidden; text-overflow: ellipsis; }
+.linkbtn { font: inherit; color: #0645ad; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; flex: none; }
+.linkbtn:hover { color: #0b0080; }
 .statusbar .grip { width: 12px; height: 12px; opacity: .5; background: repeating-linear-gradient(135deg, transparent 0 2px, #888 2px 3px); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 
 /* editor panel */

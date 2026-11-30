@@ -55,8 +55,12 @@ Online games untouched for a week are deleted automatically.
 
 Jason Katz-Brown's personal site is this same Kolf, served by the same Worker: on
 katz-brown.com it opens on his own course (`personal/`), a one-player game already going,
-and the toolbar has one thing Kolf never had, a **Jason’s résumé** link. Everything else, New Game,
-the editor, online play with kolf.golf's players, is Kolf as usual.
+and the toolbar has one thing Kolf never had, a **Jason’s résumé** link. Two things go easier on
+newcomers: the first hole plays silent (its cascade all at once is a lot), and a ball in the water
+is dropped out of it for you, with no dialog, the status bar offering **Rehit from where you
+putted** or **Drop again now** (to time a drop onto a passing floater) until the next shot.
+Everything else, New Game, the editor, online play with kolf.golf's players (who are asked about
+the water as Kolf always asked), is Kolf as usual.
 
 The course is seven holes, a part of his life each, most recent first, and not a word of
 text: everything is drawn with Kolf's own pieces. Hole 1 spells **JKB**: you tee off on a
@@ -97,6 +101,7 @@ the Census map. The build puts the page at `dist-site/katz-brown/index.html`.
 ```sh
 npx wrangler dev --var PERSONAL_PREVIEW:1   # then http://127.0.0.1:8787/?personal
 node tests/browser/personal.mjs              # it opens on the course, with the Résumé link
+node tests/browser/splash.mjs                # the water drops you out, and offers a rehit
 ```
 
 ## Verified against the original
