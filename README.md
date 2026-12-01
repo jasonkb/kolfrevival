@@ -59,12 +59,12 @@ and the toolbar has one thing Kolf never had, a **Jason’s résumé** link. Two
 newcomers: the first hole plays silent (its cascade all at once is a lot), and a ball in the water
 is dropped out of it for you, with no dialog, the status bar offering **Rehit from where you
 putted** or **Drop again now** (to time a drop onto a passing floater) until the next shot.
-Everything else, New Game, the editor, online play with kolf.golf's players (who are asked about
+Kolf's intro, behind New Game, carries one sign there, saying how to get in touch
+(`personal/contact.mjs`). Everything else, New Game, the editor, online play with kolf.golf's players (who are asked about
 the water as Kolf always asked), is Kolf as usual.
 
 The course is seven holes, a part of his life each, most recent first but for Alaska, the hardest, saved for last, and not a word of
-text but one sign, in the corner of the first hole, saying how to get in touch (the same sign
-is on Kolf's intro behind New Game, there only): everything else is drawn with Kolf's own pieces. Hole 1 spells **JKB**: you tee off on a
+text: everything is drawn with Kolf's own pieces. Hole 1 spells **JKB**: you tee off on a
 steep chute, the ball runs down by itself and breaks a rack of 21 pool balls, and they
 cascade past a shuttlecock to a funnel and on into a channel shaped like a J, which they
 fill to make the J; at its tip a black hole fires balls back up over the shuttlecock's
@@ -94,7 +94,7 @@ Dutch Harbor, take the boardwalk down to the terminal, where a hollow holds your
 Alaska Marine Highway ferry across the Gulf, and putt off it up the long boardwalk to the State
 Capitol, built out over the water with its top right corner on Juneau, and in through its front
 door, with the cup inside. `personal/course.mjs`
-(which `npm run build` runs, and which refuses any sign with text but the one in `personal/contact.mjs`) writes it to
+(which `npm run build` runs, and which refuses any sign with text) writes it to
 `personal/katz-brown.kolf`; `personal/make-alaska.mjs` made `personal/alaska.json` from
 the Census map. The build puts the page at `dist-site/katz-brown/index.html`.
 
@@ -282,4 +282,5 @@ Kolf © 2002–2005 Jason Katz-Brown, with Niklas Knutsson (advanced putting), R
 Ryan Cumming (vector class), Daniel Matza-Brown (wall bouncing), Timo A. Hummel (sounds),
 Rob Renaud and Aaron Seigo. Courses by Jason Katz-Brown, Niklas Knutsson (Classic), Neil
 Stevens (Really Easy) and Rob Kaper (USA Pro). Crystal SVG icons by Everaldo and the KDE
-artists (LGPL). GNU General Public License v2 or later.
+artists (LGPL). GNU General Public License v2 or later; the source is at
+https://github.com/jasonkb/kolfrevival, linked from Help → About Kolf.

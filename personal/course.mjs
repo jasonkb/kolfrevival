@@ -10,7 +10,6 @@
 // 10..390; balls, cups, puddles, sand, bumpers and pool balls are placed by
 // their centre; signs, slopes, bridges, windmills and floaters by their top left.
 import fs from 'node:fs';
-import { CONTACT } from './contact.mjs';
 
 const holes = [];
 let cur = null;
@@ -29,8 +28,6 @@ const path = (pts) => { for (let i = 1; i < pts.length; i++) wall(...pts[i - 1],
 const walls = (o = {}) => ({ topWallVisible: o.t ?? true, botWallVisible: o.b ?? true, leftWallVisible: o.l ?? true, rightWallVisible: o.r ?? true });
 // a plain white shape (a sign with nothing written on it, and no walls: the ball rolls over it)
 const paint = (x, y, w, h) => add('sign', x, y, { Comment: '', width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)), ...walls({ t: false, b: false, l: false, r: false }) });
-// a sign with words on it (no walls either)
-const sign = (x, y, w, h, html) => add('sign', x, y, { Comment: html, width: Math.round(w), height: Math.round(h), ...walls({ t: false, b: false, l: false, r: false }) });
 const puddle = (cx, cy, w, h) => add('puddle', cx, cy, { changeEnabled: 'false', changeEvery: 50, width: Math.max(2, Math.round(w)), height: Math.max(2, Math.round(h)) });
 const sand = (cx, cy, w, h) => add('sand', cx, cy, { changeEnabled: 'false', changeEvery: 50, width: Math.max(2, Math.round(w)), height: Math.max(2, Math.round(h)) });
 const slope = (x, y, w, h, gradient, grade, reversed = false) => add('slope', x, y, { grade, gradient, width: w, height: h, reversed: String(reversed), stuckOnGround: 'false' });
@@ -264,9 +261,6 @@ hole(3);
 		// the dots, of the i and the !
 		for (const d of [[556, 168], [845, 464]]) { const [x, y] = T(d); path([[x - 1, y - 1], [x + 1, y - 1], [x + 1, y + 1], [x - 1, y + 1], [x - 1, y - 1]]); }
 	}
-	// and in the corner over the cascade, how to get in touch (on top of the rest,
-	// last, so it changes nothing about how the break goes)
-	sign(13, 11, 152, 58, CONTACT);
 }
 
 // ---------------------------------------------------------------- 2 Skating
@@ -836,9 +830,8 @@ hole(3, 10, { border: false });
 }
 
 // ---------------------------------------------------------------- not a word on any sign
-// (but how to get in touch)
 holes.forEach((h, i) => {
-	for (const it of h.items) if (it.type === 'sign' && it.props.Comment && it.props.Comment !== CONTACT) throw new Error(`hole ${i + 1} has sign text: ${it.props.Comment}`);
+	for (const it of h.items) if (it.type === 'sign' && it.props.Comment) throw new Error(`hole ${i + 1} has sign text: ${it.props.Comment}`);
 });
 
 // ---------------------------------------------------------------- write it out

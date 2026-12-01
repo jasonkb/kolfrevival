@@ -12,6 +12,9 @@ import { isOnline, canShare, subscribeSharedCourses, fetchScores, onlineState, p
 import { renderThumbnail } from './view.js';
 import { gameList, lookalike, distinctColor, parseCode, findMatchByCode } from './net.js';
 
+// where anyone can get this Kolf's source (it's GPL)
+const SOURCE_URL = 'https://github.com/jasonkb/kolfrevival';
+
 // "lots o' colors :)"
 // Kolf 1.1 started with yellow and blue; the first two players now get bright pink and bright purple
 export const BRIGHT_PINK = '#ff1493', BRIGHT_PURPLE = '#9b30ff';
@@ -491,7 +494,8 @@ export async function aboutKolf() {
 		...people.map(([n, r]) => h('div', {}, h('b', { text: n }), ' — ', r)),
 		h('div', { style: { fontWeight: 'bold', margin: '8px 0 2px' }, text: 'Thanks To' }),
 		...credits.map(([n, r]) => h('div', {}, h('b', { text: n }), ' — ', r)),
-		h('p', { style: { color: '#555', marginTop: '12px', lineHeight: '1.4' }, text: 'This browser edition is a faithful port of Kolf as it shipped with KDE 3.5, before the 2006 Qt 4 rewrite. The physics, courses, graphics and sounds are the originals. Licensed under the GNU General Public License, version 2 or later.' }));
+		h('p', { style: { color: '#555', marginTop: '12px', lineHeight: '1.4' }, text: 'This browser edition is a faithful port of Kolf as it shipped with KDE 3.5, before the 2006 Qt 4 rewrite. The physics, courses, graphics and sounds are the originals. Licensed under the GNU General Public License, version 2 or later.' }),
+		h('p', { style: { color: '#555', lineHeight: '1.4' } }, 'Its source code is at ', h('a', { href: SOURCE_URL, target: '_blank', rel: 'noopener', text: 'github.com/jasonkb/kolfrevival' }), '.'));
 	await dialog({ title: 'About Kolf', body, buttons: [{ text: '&Close', value: true, default: true, cancel: true, icon: 'window-close' }] });
 }
 
