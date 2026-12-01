@@ -221,10 +221,12 @@ hole(3);
 	// a kicker at the foot of your side, where the bank shot comes down: it turns
 	// the ball dead level into the tunnel and along it to the cup, the hole in one
 	wall(225, 376, 261, 358);
-	// and under the J, from the kicker to the J's far side, a gentle slope down to
-	// the left, toward the cup: a bank shot a little short still rolls on through
-	// (no steeper: a firm putt, the ace, would come out of the tunnel too fast to drop)
-	slope(139, 361, 225 - 139, 389 - 361, 'Horizontal', 1, false);
+	// and under the J, from the kicker to the J's far side, a slope down to the
+	// left, toward the cup: a bank shot a little short still rolls on through
+	// (grade 2: as many holes in one as at grade 1, and more of them from a putt a
+	// degree or two off; any steeper and a firm putt comes out of the tunnel too
+	// fast to drop)
+	slope(139, 361, 225 - 139, 389 - 361, 'Horizontal', 2, false);
 	cup(58, 363);
 	// "Persist!", in Elizabeth Warren's hand, as it is on my wrist: each stroke of
 	// the tattoo traced from a photo of it (in the photo's pixels), in walls, in

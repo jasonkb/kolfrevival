@@ -73,7 +73,7 @@ feathers for a while before the J settles. Your ball rolls on down and comes to 
 third star of the Big Dipper's handle, the Dipper and North Star placed as on the Alaska flag
 in gold sand; the K is drawn in water and the B in dabs of it, and a big raft sails back and
 forth along the bank shot off the right wall, over the dab of the B in its way, to a
-kicker that turns it into the tunnel under the J, down a gentle slope and on to the cup (below "Persist!" in
+kicker that turns it into the tunnel under the J, down a slope and on to the cup (below "Persist!" in
 Elizabeth Warren's handwriting, traced from my tattoo of it): a hole in one, if you time it with the raft. Then a 400 m speed skating oval to the ISU's dimensions laid corner to corner with no walls but its
 own, rows of sand blocks marking its curves, with an inline speed skate (its frame through its three wheels' axles, its boot cut high) and a long-track clap skate (its boot low and sleek);
 VOTE as an Election Day pinball table with curved corners and nothing outside them: bumpers in the middle, an orbit lane round the
