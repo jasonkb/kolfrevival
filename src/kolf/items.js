@@ -380,6 +380,8 @@ export class Windmill extends Bridge {
 
 /////////////////////////
 
+const SIGN_DROP = 3;
+
 export class Sign extends Bridge {
 	constructor(canvas) {
 		super({ x: 0, y: 0, w: 110, h: 40 }, canvas);
@@ -420,8 +422,16 @@ export class Sign extends Bridge {
 		const tw = this.width() - 2 * indent;
 		if (!this._rt || this._rt.width !== tw) this._rt = { width: tw, img: renderRichText(this.m_text, tw, appFont(), Qt.black) };
 		const x = ti(this.x()) + indent, y = ti(this.y());
-		r.setClip(x, y, this.width() - indent, this.height() - indent);
-		r.drawMask(this._rt.img, x, y, Qt.black);
+		// (browser) Qt 3 set the words right against the top wall, and cut them off
+		// short of the bottom one by as much as their indent at the sides; here they
+		// run down to the bottom wall, and are dropped a few pixels, for about as
+		// much room above them as at their sides, when the sign has that room to
+		// spare (half of what's left below them, at most, so a snug sign has its
+		// words in the middle)
+		const pw = this.wallPen().width;
+		const drop = Math.max(0, Math.min(SIGN_DROP, Math.floor((this.height() - pw - this._rt.img.h) / 2)));
+		r.setClip(x, y, this.width() - indent, this.height() - pw);
+		r.drawMask(this._rt.img, x, y + drop, Qt.black);
 		r.clearClip();
 	}
 }

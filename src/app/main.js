@@ -70,6 +70,19 @@ class Kolf {
 		});
 		this.view.canvas.addEventListener('pointerdown', (e) => { if (this.replayer) { e.stopImmediatePropagation(); this.stopReplay(); } }, true);
 
+		// (browser) the mouse aims and putts from the desktop round Kolf's window too,
+		// as if over the course (a press there is caught by the course, like one on
+		// it), but for a press that only closes an open menu
+		const onDesktop = (e) => e.pointerType === 'mouse' && (e.target === document.documentElement || e.target === document.body || (e.target.classList && e.target.classList.contains('desktop')));
+		const playing = () => this.game && !this.game.isEditing() && !document.querySelector('.popup');
+		document.addEventListener('pointermove', (e) => { if (onDesktop(e) && playing()) this.view.pointerMoveFrom(e); });
+		document.addEventListener('pointerdown', (e) => {
+			if (!onDesktop(e) || e.button !== 0 || !playing()) return;
+			if (this.replayer) { this.stopReplay(); return; }
+			if (this.turnCue) this.turnCue.dismiss();
+			this.view.pointerDownFrom(e);
+		}, true);
+
 		this.initGUI();
 		this.buildLayout();
 		this.applyZoom();
@@ -1219,7 +1232,7 @@ class Kolf {
 async function boot() {
 	for (const name of ['grass', 'puddle', 'sand', 'cup']) registerPixmap(name, await loadImage(assets.graphics[name]));
 	const link = document.querySelector('link[rel=icon]') || h('link', { rel: 'icon' });
-	link.href = assets.pics['hi32-app-kolf'];
+	link.href = (PERSONAL && PERSONAL.favicon) || assets.pics['hi32-app-kolf']; // (katz-brown.com: JKB in walls)
 	document.head.append(link);
 	const root = document.getElementById('kolf') || document.body.appendChild(h('div', { id: 'kolf' }));
 	const app = new Kolf(root);

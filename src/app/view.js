@@ -94,6 +94,11 @@ export class GameView {
 		};
 	}
 
+	// (browser) the mouse aims and putts from anywhere on the page outside Kolf's
+	// window too, not only over the course
+	pointerMoveFrom(e) { this._onMove(e); }
+	pointerDownFrom(e) { this._onDown(e); }
+
 	_onDown(e) {
 		if (!this.game) return;
 		if (this.onUserGesture) this.onUserGesture();
