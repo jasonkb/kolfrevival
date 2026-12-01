@@ -28,14 +28,23 @@ export function favicon() {
 		const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 4);
 		for (let k = 0; k <= n; k++) plot(x0 + (x1 - x0) * k / n - 0.5, y0 + (y1 - y0) * k / n - 0.5);
 	}
-	return 'data:image/png;base64,' + png(px).toString('base64');
+	// round corners, their edges fading out over a pixel or so, so it's not a hard square
+	const R = 7;
+	const alpha = (x, y) => {
+		const cx = Math.min(Math.max(x + 0.5, R), N - R), cy = Math.min(Math.max(y + 0.5, R), N - R);
+		const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) - R; // past the rounded edge
+		return Math.round(255 * Math.min(1, Math.max(0, 0.75 - d / 1.5)));
+	};
+	return 'data:image/png;base64,' + png(px.map((c, i) => [...c, alpha(i % N, Math.floor(i / N))])).toString('base64');
 }
 
+// (8-bit RGBA)
 function png(px) {
-	const raw = Buffer.alloc(N * (1 + N * 3));
+	const row = 1 + N * 4;
+	const raw = Buffer.alloc(N * row);
 	for (let y = 0; y < N; y++) {
-		raw[y * (1 + N * 3)] = 0;
-		for (let x = 0; x < N; x++) px[y * N + x].forEach((v, c) => { raw[y * (1 + N * 3) + 1 + x * 3 + c] = v; });
+		raw[y * row] = 0;
+		for (let x = 0; x < N; x++) px[y * N + x].forEach((v, c) => { raw[y * row + 1 + x * 4 + c] = v; });
 	}
 	const chunk = (type, data) => {
 		const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
@@ -44,7 +53,7 @@ function png(px) {
 		return Buffer.concat([len, td, crc]);
 	};
 	const ihdr = Buffer.alloc(13);
-	ihdr.writeUInt32BE(N, 0); ihdr.writeUInt32BE(N, 4); ihdr[8] = 8; ihdr[9] = 2; // 8-bit RGB
+	ihdr.writeUInt32BE(N, 0); ihdr.writeUInt32BE(N, 4); ihdr[8] = 8; ihdr[9] = 6; // 8-bit RGBA
 	return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 

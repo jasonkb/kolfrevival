@@ -252,11 +252,11 @@ export class Bridge extends CanvasItemMixin(QCanvasRectangle) {
 	}
 	// (browser) Kolf draws the bottom wall 1 px up (botWall.move(x, y - 1)) but runs the
 	// side walls the full height, so they poke 1 px out below the box: two little stubs a
-	// ball could catch on and bounce off at a crazy angle. With solid walls (newPhysics)
-	// the side walls stop at the bottom wall, so the bottom corners are flush.
+	// ball could catch on and bounce off at a crazy angle. Here the side walls stop at
+	// the bottom wall, so the bottom corners are flush (in every game, the intro too).
 	_sideWalls() {
 		const w = this.width();
-		const flush = this.game && this.game.newPhysics && this.botWall.isVisible();
+		const flush = this.botWall.isVisible();
 		const h = this.height() - (flush ? 1 : 0);
 		const l = this.leftWall, r = this.rightWall;
 		if (l.endPoint().y === h && r.endPoint().y === h && r.startPoint().x === w) return;
@@ -380,7 +380,7 @@ export class Windmill extends Bridge {
 
 /////////////////////////
 
-const SIGN_DROP = 3;
+const SIGN_DROP = 5;
 
 export class Sign extends Bridge {
 	constructor(canvas) {
@@ -424,12 +424,12 @@ export class Sign extends Bridge {
 		const x = ti(this.x()) + indent, y = ti(this.y());
 		// (browser) Qt 3 set the words right against the top wall, and cut them off
 		// short of the bottom one by as much as their indent at the sides; here they
-		// run down to the bottom wall, and are dropped a few pixels, for about as
-		// much room above them as at their sides, when the sign has that room to
-		// spare (half of what's left below them, at most, so a snug sign has its
-		// words in the middle)
+		// run down to the bottom wall, and are dropped a few pixels, for a little
+		// more room above them than at their sides, as far as the sign has room to
+		// spare below them (all but a pixel of it: a line's own height already has
+		// a little room under its letters)
 		const pw = this.wallPen().width;
-		const drop = Math.max(0, Math.min(SIGN_DROP, Math.floor((this.height() - pw - this._rt.img.h) / 2)));
+		const drop = Math.max(0, Math.min(SIGN_DROP, this.height() - pw - this._rt.img.h - 1));
 		r.setClip(x, y, this.width() - indent, this.height() - pw);
 		r.drawMask(this._rt.img, x, y + drop, Qt.black);
 		r.clearClip();

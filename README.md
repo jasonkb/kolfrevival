@@ -61,7 +61,7 @@ is dropped out of it for you, with no dialog, the status bar offering **Rehit fr
 putted** or **Drop again now** (to time a drop onto a passing floater) until the next shot.
 Kolf's intro, behind New Game, carries one sign there, in walls clear of the intro's ball,
 saying how to get in touch (`personal/contact.mjs`), and the page's icon is JKB in Kolf's walls
-on grass (`personal/favicon.mjs`), not Kolf's. Everything else, New Game, the editor, online play with kolf.golf's players (who are asked about
+on grass, its corners rounded (`personal/favicon.mjs`), not Kolf's. Everything else, New Game, the editor, online play with kolf.golf's players (who are asked about
 the water as Kolf always asked), is Kolf as usual.
 
 The course is seven holes, a part of his life each, most recent first but for Alaska, the hardest, saved for last, and not a word of
@@ -169,9 +169,11 @@ Two kinds of residual difference are inherent rather than porting bugs:
 - **The mouse outside the window**: on the desktop round Kolf's window, the mouse aims and
   putts as it does over the course (a click there that only closes an open menu doesn't
   putt). `node tests/browser/outside.mjs` checks it.
-- **Signs** keep their sizes and walls, but their words sit a few pixels lower than Qt 3 set
-  them (right against the top wall), for about as much room above them as at their sides,
-  when the sign has the room, and run down to the bottom wall rather than stopping short of it.
+- **Signs** keep their sizes and walls, but their words sit up to 5 pixels lower than Qt 3 set
+  them (right against the top wall), as far as the sign has room below them, and run down to
+  the bottom wall rather than stopping short of it.
+- **Flush corners**: a bridge's, sign's or floater's side walls stop at its bottom wall in
+  every game (Kolf ran them a pixel past it), the intro included.
 - Brief notes ("Course saved.") show for a few seconds in Kolf's status bar, as KDE apps did,
   never outside the window.
 - **Whose turn**: when the turn passes, the ball that's up sends out two ripples in its color
