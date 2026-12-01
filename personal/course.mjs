@@ -10,6 +10,7 @@
 // 10..390; balls, cups, puddles, sand, bumpers and pool balls are placed by
 // their centre; signs, slopes, bridges, windmills and floaters by their top left.
 import fs from 'node:fs';
+import { CONTACT } from './contact.mjs';
 
 const holes = [];
 let cur = null;
@@ -28,6 +29,8 @@ const path = (pts) => { for (let i = 1; i < pts.length; i++) wall(...pts[i - 1],
 const walls = (o = {}) => ({ topWallVisible: o.t ?? true, botWallVisible: o.b ?? true, leftWallVisible: o.l ?? true, rightWallVisible: o.r ?? true });
 // a plain white shape (a sign with nothing written on it, and no walls: the ball rolls over it)
 const paint = (x, y, w, h) => add('sign', x, y, { Comment: '', width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)), ...walls({ t: false, b: false, l: false, r: false }) });
+// a sign with words on it (no walls either)
+const sign = (x, y, w, h, html) => add('sign', x, y, { Comment: html, width: Math.round(w), height: Math.round(h), ...walls({ t: false, b: false, l: false, r: false }) });
 const puddle = (cx, cy, w, h) => add('puddle', cx, cy, { changeEnabled: 'false', changeEvery: 50, width: Math.max(2, Math.round(w)), height: Math.max(2, Math.round(h)) });
 const sand = (cx, cy, w, h) => add('sand', cx, cy, { changeEnabled: 'false', changeEvery: 50, width: Math.max(2, Math.round(w)), height: Math.max(2, Math.round(h)) });
 const slope = (x, y, w, h, gradient, grade, reversed = false) => add('slope', x, y, { grade, gradient, width: w, height: h, reversed: String(reversed), stuckOnGround: 'false' });
@@ -261,6 +264,9 @@ hole(3);
 		// the dots, of the i and the !
 		for (const d of [[556, 168], [845, 464]]) { const [x, y] = T(d); path([[x - 1, y - 1], [x + 1, y - 1], [x + 1, y + 1], [x - 1, y + 1], [x - 1, y - 1]]); }
 	}
+	// and in the corner over the cascade, how to get in touch (on top of the rest,
+	// last, so it changes nothing about how the break goes)
+	sign(13, 11, 152, 58, CONTACT);
 }
 
 // ---------------------------------------------------------------- 2 Skating
@@ -600,10 +606,10 @@ hole(3, 10, { border: false });
 		path([at(tip, -17), at(tip - 2, -6), at(tip - 2, 6), at(tip, 17)]);
 	}
 	// two rackets, tilted: a frame of walls, strings in paint. A real one (a Yonex
-	// Astrox, say) is 675 mm long: a 250 x 200 mm head, squared off at the top
-	// (isometric), whose sides close in toward the bottom and run, without a fork,
-	// into a little T-joint that closes off the strings; 210 mm of bare shaft; and
-	// a 200 mm handle, with a cone where it takes the shaft and a cap at its butt.
+	// Astrox, say) is 675 mm long: an egg of a head, 250 x 190 mm, round at the
+	// top, widest halfway down, and closing in to a point at the throat, where a
+	// little T-joint inside closes off the strings; 200 mm of bare shaft; a cone
+	// where the shaft goes into the handle; and a 180 mm grip, a cap at its butt.
 	// Here at about 0.23 px per mm. Tilted by atan(1/2), so each string is a
 	// staircase of short straight runs: 1 px over for every 2 down along the
 	// racket, 2 over for every 1 across it
@@ -612,26 +618,25 @@ hole(3, 10, { border: false });
 		const c = 2 / Math.sqrt(5), sn = s / Math.sqrt(5); // cos and sin of the tilt
 		// local (u across, v along the racket, handle toward +v) to the course
 		const P = (u, v) => [hx + u * c - v * sn, hy + u * sn + v * c];
-		const top = -34, len = 58, a = 23, b = 23, joint = top + len, neck = 3; // the head
-		const shaft = joint + 50, end = shaft + 44, g = 3; // the shaft, and the handle (3 px either side)
-		// the head's half width, from its top down to the T-joint: a squarish
-		// superellipse down to its widest, then closing in, round and then sharply, onto the neck
+		const top = -34, len = 58, a = 22, m = len / 2, joint = top + len, neck = 1; // the head
+		const shaft = joint + 45, cone = 9, end = shaft + 51, g = 3; // the shaft, and the handle (3 px either side)
+		// the head's half width, from its top down to the throat: half an ellipse
+		// (a touch square) above its widest, and a touch pointed below
 		const half = (v) => {
 			const d = v - top;
 			if (d <= 0 || d > len) return 0;
-			if (d < b) return a * (1 - ((b - d) / b) ** 3) ** (1 / 3);
-			const t = (d - b) / (len - b);
-			return neck + (a - neck) * Math.cos(t * Math.PI / 2) ** 0.9;
+			const p = d < m ? 2.2 : 1.8;
+			return Math.max(neck, a * (1 - Math.abs((d - m) / m) ** p) ** (1 / p));
 		};
 		const vs = [];
-		for (let i = 0; i <= 8; i++) vs.push(top + b * (1 - Math.cos(i * Math.PI / 16) ** 1.6)); // finer near the top
-		for (let i = 1; i <= 8; i++) vs.push(top + b + (len - b) * i / 8);
+		for (let i = 0; i <= 10; i++) vs.push(top + m * (1 - Math.cos(i * Math.PI / 20))); // finer toward the top
+		for (let i = 1; i <= 10; i++) vs.push(top + m + m * Math.sin(i * Math.PI / 20)); // and toward the throat
 		const side = vs.map((v) => [half(v), v]);
-		// the frame, round from the T-joint and back: the joint's bar closes it off
+		// the frame, round from the throat and back
 		path([...side.slice().reverse().map(([u, v]) => P(-u, v)), ...side.slice(1).map(([u, v]) => P(u, v)), P(-neck, joint)]);
 		wall(...P(0, joint), ...P(0, shaft));
 		// the handle: a cone from the shaft, the grip, and a cap at the butt
-		path([P(-1, shaft), P(-g, shaft + 3), P(-g, end - 2), P(-g - 1, end - 1), P(-g - 1, end), P(g + 1, end), P(g + 1, end - 1), P(g, end - 2), P(g, shaft + 3), P(1, shaft), P(-1, shaft)]);
+		path([P(-1, shaft), P(-g, shaft + cone), P(-g, end - 2), P(-g - 1, end - 1), P(-g - 1, end), P(g + 1, end), P(g + 1, end - 1), P(g, end - 2), P(g, shaft + cone), P(1, shaft), P(-1, shaft)]);
 		const inside = (x, y) => { const dx = x - hx, dy = y - hy; const u = dx * c + dy * sn, v = -dx * sn + dy * c; return v > top + 3 && v < joint - 2 && Math.abs(u) < half(v) - 3; };
 		const rx = 50, ry = 50; // (the span the strings are drawn over)
 		// mains (along the racket): per 2 px down, 1 px over (sideways sign s)
@@ -831,8 +836,9 @@ hole(3, 10, { border: false });
 }
 
 // ---------------------------------------------------------------- not a word on any sign
+// (but how to get in touch)
 holes.forEach((h, i) => {
-	for (const it of h.items) if (it.type === 'sign' && it.props.Comment) throw new Error(`hole ${i + 1} has sign text: ${it.props.Comment}`);
+	for (const it of h.items) if (it.type === 'sign' && it.props.Comment && it.props.Comment !== CONTACT) throw new Error(`hole ${i + 1} has sign text: ${it.props.Comment}`);
 });
 
 // ---------------------------------------------------------------- write it out

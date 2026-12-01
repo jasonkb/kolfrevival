@@ -63,7 +63,8 @@ Everything else, New Game, the editor, online play with kolf.golf's players (who
 the water as Kolf always asked), is Kolf as usual.
 
 The course is seven holes, a part of his life each, most recent first but for Alaska, the hardest, saved for last, and not a word of
-text: everything is drawn with Kolf's own pieces. Hole 1 spells **JKB**: you tee off on a
+text but one sign, in the corner of the first hole, saying how to get in touch (the same sign
+is on Kolf's intro behind New Game, there only): everything else is drawn with Kolf's own pieces. Hole 1 spells **JKB**: you tee off on a
 steep chute, the ball runs down by itself and breaks a rack of 21 pool balls, and they
 cascade past a shuttlecock to a funnel and on into a channel shaped like a J, which they
 fill to make the J; at its tip a black hole fires balls back up over the shuttlecock's
@@ -93,7 +94,7 @@ Dutch Harbor, take the boardwalk down to the terminal, where a hollow holds your
 Alaska Marine Highway ferry across the Gulf, and putt off it up the long boardwalk to the State
 Capitol, built out over the water with its top right corner on Juneau, and in through its front
 door, with the cup inside. `personal/course.mjs`
-(which `npm run build` runs, and which refuses any sign with text) writes it to
+(which `npm run build` runs, and which refuses any sign with text but the one in `personal/contact.mjs`) writes it to
 `personal/katz-brown.kolf`; `personal/make-alaska.mjs` made `personal/alaska.json` from
 the Census map. The build puts the page at `dist-site/katz-brown/index.html`.
 
@@ -160,6 +161,10 @@ Two kinds of residual difference are inherent rather than porting bugs:
   O) and a link, `kolf.golf/KXQMP`, shown big in the waiting room with Copy Link (and Share
   on phones). The link opens Kolf straight on that game, ready to join once you've said who
   you are. On claude.ai the link is the artifact's with `#KXQMP`.
+- **Fit to Window** (Settings → Zoom, the default) makes the course as big as the browser
+  window allows around the menus, toolbar, scoreboard and status bar. The course is drawn a
+  whole number of times over and then smoothed down to that size, so every one of its
+  pixels comes out the same size on screen.
 - Brief notes ("Course saved.") show for a few seconds in Kolf's status bar, as KDE apps did,
   never outside the window.
 - **Whose turn**: when the turn passes, the ball that's up sends out two ripples in its color

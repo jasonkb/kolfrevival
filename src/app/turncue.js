@@ -113,7 +113,7 @@ export class TurnCue {
 	// one canvas pixel per course pixel, stretched like the course itself
 	// (image-rendering: pixelated), so the cue is as chunky as the game
 	fit() {
-		const w = this.course.width, h = this.course.height;
+		const w = 400 + MARGIN * 2, h = w;
 		if (this.canvas.width !== w || this.canvas.height !== h) {
 			this.canvas.width = w; this.canvas.height = h;
 			this.img = null;

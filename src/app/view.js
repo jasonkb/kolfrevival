@@ -5,6 +5,7 @@ import { Raster } from '../engine/raster.js';
 import { getPixmap } from '../kolf/pixmaps.js';
 
 const MARGIN = 10;
+const SIZE = 400 + MARGIN * 2;
 const BG = { r: 0xef, g: 0xef, b: 0xef };
 
 export function renderGameTo(raster, game) {
@@ -17,13 +18,21 @@ export function renderGameTo(raster, game) {
 
 export class GameView {
 	constructor() {
+		// the course is drawn a pixel per pixel into `src`, then blown up a whole
+		// number of times into the canvas on screen; when the zoom isn't a whole
+		// number of screen pixels the browser shrinks that smoothly to fit, so every
+		// course pixel stays the same size instead of some a screen pixel wider
+		this.src = document.createElement('canvas');
+		this.src.width = SIZE;
+		this.src.height = SIZE;
+		this.ctx = this.src.getContext('2d', { alpha: false });
 		this.canvas = document.createElement('canvas');
 		this.canvas.className = 'kolf';
 		this.canvas.tabIndex = 0;
-		this.canvas.width = 400 + MARGIN * 2;
-		this.canvas.height = 400 + MARGIN * 2;
+		this.canvas.width = SIZE;
+		this.canvas.height = SIZE;
 		this.canvas.setAttribute('aria-label', 'Kolf course');
-		this.ctx = this.canvas.getContext('2d', { alpha: false });
+		this.out = this.canvas.getContext('2d', { alpha: false });
 		this.raster = new Raster(400, 400);
 		this.game = null;
 		this.zoom = 1;
@@ -53,19 +62,32 @@ export class GameView {
 
 	setZoom(z) {
 		this.zoom = z;
-		const w = (400 + MARGIN * 2) * z;
+		const dpr = window.devicePixelRatio || 1;
+		const k = Math.max(1, Math.ceil(z * dpr - 1e-6));
+		const whole = Math.abs(z * dpr - Math.round(z * dpr)) < 1e-6;
+		if (this.canvas.width !== SIZE * k) {
+			this.canvas.width = this.canvas.height = SIZE * k;
+		}
+		this.canvas.classList.toggle('smooth', !whole);
+		const w = SIZE * z;
 		this.canvas.style.width = w + 'px';
 		this.canvas.style.height = w + 'px';
+		this._show();
+	}
+
+	_show() {
+		this.out.imageSmoothingEnabled = false;
+		this.out.drawImage(this.src, 0, 0, this.canvas.width, this.canvas.height);
 	}
 
 	_paintMargins() {
 		this.ctx.fillStyle = `rgb(${BG.r},${BG.g},${BG.b})`;
-		this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+		this.ctx.fillRect(0, 0, SIZE, SIZE);
 	}
 
 	_pos(e) {
 		const r = this.canvas.getBoundingClientRect();
-		const sx = this.canvas.width / r.width, sy = this.canvas.height / r.height;
+		const sx = SIZE / r.width, sy = SIZE / r.height;
 		return {
 			x: Math.floor((e.clientX - r.left) * sx) - MARGIN,
 			y: Math.floor((e.clientY - r.top) * sy) - MARGIN,
@@ -112,6 +134,7 @@ export class GameView {
 		if (!g) return;
 		renderGameTo(this.raster, g);
 		this.ctx.putImageData(this.raster.toImageData(), MARGIN, MARGIN);
+		this._show();
 	}
 }
 

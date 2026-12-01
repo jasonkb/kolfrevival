@@ -259,14 +259,16 @@ class Kolf {
 		let z = this.settings.zoom;
 		const dpr = window.devicePixelRatio || 1;
 		if (z === 'auto' || !z) {
-			const availW = Math.min(innerWidth, document.documentElement.clientWidth || innerWidth) - (innerWidth > 520 ? 60 : 12);
-			const chrome = this.game && this.game.isEditing() ? 330 : 250;
+			// as big as the window allows: what's around the course (menus, toolbar,
+			// scoreboard or editor, status bar) measured as it stands
+			const small = innerWidth <= 520;
+			const availW = Math.min(innerWidth, document.documentElement.clientWidth || innerWidth) - (small ? 12 : 48);
+			const kh = this.kwin.getBoundingClientRect().height, ch = this.view.canvas.getBoundingClientRect().height;
+			const chrome = kh && ch ? kh - ch + (small ? 0 : 42) : (this.game && this.game.isEditing() ? 330 : 250);
 			const availH = innerHeight - chrome;
-			const fit = Math.max(0.5, Math.min(availW / 420, Math.max(availH, 300) / 420));
-			// keep device pixels integral so the block graphics stay crisp
-			z = Math.max(1, Math.floor(fit * dpr)) / dpr;
-			if (fit < 1) z = Math.max(0.5, fit);
-			z = Math.min(z, 3);
+			const fit = Math.max(0.5, Math.min(availW / 420, Math.max(availH, 300) / 420, 3));
+			// a whole number of screen pixels across
+			z = Math.floor(fit * 420 * dpr) / (420 * dpr);
 		}
 		this.view.setZoom(Number(z));
 		this.kwin.style.width = '';
@@ -600,7 +602,9 @@ class Kolf {
 		p.ball().setColor(Qt.yellow);
 		p.setName('player');
 		p.setId(1);
-		const spacer = new KolfGame([p], assets.courses.intro, { filename: 'intro', host: {} });
+		// (on katz-brown.com, with how to get in touch on a sign)
+		const intro = PERSONAL && PERSONAL.introSign ? assets.courses.intro.replace(/\n*$/, '\n\n') + PERSONAL.introSign : assets.courses.intro;
+		const spacer = new KolfGame([p], intro, { filename: 'intro', host: {} });
 		this.spacer = spacer;
 		spacer.setSound(false);
 		await spacer.startFirstHole(1);

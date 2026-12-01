@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import * as esbuild from 'esbuild';
+import { INTRO_SIGN } from '../personal/contact.mjs';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 execFileSync('node', [path.join(root, 'tools/gen-assets.mjs')], { stdio: 'inherit' });
 const res = await esbuild.build({
@@ -48,6 +49,7 @@ execFileSync('node', [path.join(root, 'personal/course.mjs')], { stdio: 'inherit
 const personal = {
 	course: fs.readFileSync(path.join(root, 'personal/katz-brown.kolf'), 'utf8'),
 	resume: 'https://people.csail.mit.edu/jasonkb/',
+	introSign: INTRO_SIGN,
 };
 const personalPage = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
