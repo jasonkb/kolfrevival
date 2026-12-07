@@ -12,7 +12,7 @@ import { Qt, parseColor, light, dark, rgb, colorName } from '../engine/qcolor.js
 import { Vector, deg2rad, rad2deg } from '../engine/vector.js';
 import { ti } from '../engine/geometry.js';
 import { CanvasItemMixin, Rtti } from './canvasitem.js';
-import { BallState } from './ball.js';
+import { BallState, centreOver } from './ball.js';
 import { getPixmap, getPointPixmap } from './pixmaps.js';
 import { renderRichText } from './richtext.js';
 import { PlainLine, PlainEllipse, PlainRect, PlainText, drawEllipseItem, drawLineItem } from './plain.js';
@@ -26,6 +26,7 @@ export function centerIn(ball, item) {
 	probe._vis = true;
 	return collidesWith(probe, item);
 }
+
 
 /////////////////////////
 
@@ -168,6 +169,7 @@ export class Bridge extends CanvasItemMixin(QCanvasRectangle) {
 	}
 	configKind() { return 'bridge'; }
 	config() { return { kind: this.configKind(), item: this }; }
+	get isSurface() { return true; }
 	collision(ball) {
 		ball.setFrictionMultiplier(0.63);
 		return false;
@@ -513,6 +515,7 @@ export class Puddle extends Ellipse {
 		this.setZ(-25);
 		this.rtti = Rtti.DontPlaceOn;
 	}
+	get isSurface() { return true; }
 	collision(ball) {
 		if (ball.isVisible()) {
 			if (centerIn(ball, this)) {
@@ -537,6 +540,7 @@ export class Sand extends Ellipse {
 		this.point.setBrush({ tex: getPointPixmap('sand') });
 		this.setZ(-26);
 	}
+	get isSurface() { return true; }
 	collision(ball) {
 		if (centerIn(ball, this)) {
 			if (ball.curVector().magnitude() > 0) ball.setFrictionMultiplier(7);

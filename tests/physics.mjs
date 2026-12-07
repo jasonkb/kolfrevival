@@ -512,4 +512,47 @@ width=440
 	ok(g.currentHole() === 1 && first === 2 && sc === 4 && b.curState() === BallState.Stopped, `a ball nudged into water that runs past the border takes one penalty each time (${first} after the first shot, ${sc} after the second; at (${b.x().toFixed(1)}, ${b.y().toFixed(1)}))`);
 	g.destroy?.();
 }
+// Water goes by the ball's centre: putts rolled straight at a puddle's painted edge
+//    (x = 220) stay dry until the centre crosses it, and then go in
+{
+	const course = `[0-course@-50,-50]
+author=Test
+name=Edge
+
+[1-ball@100,200]
+dummykey=true
+
+[1-cup@380,380|1]
+dummykey=true
+
+[1-hole@-50,-50|0]
+borderWalls=true
+maxstrokes=10
+par=3
+
+[1-puddle@250,200|2]
+changeEnabled=false
+changeEvery=50
+height=60
+width=60
+`;
+	let dryMax = -Infinity, wetMin = Infinity;
+	for (let s = 13.6; s <= 15; s += 0.1) {
+		const p = new Player(); p.setName('A'); p.setId(1); p.ball().setColor(parseColor('yellow'));
+		const g = new KolfGame([p], course, { filename: 'edge', host: {} });
+		g.on('maxStrokesReached', () => {});
+		g.newPhysics = true;
+		await g.startFirstHole(1);
+		g.setSound(false);
+		const b = p.ball();
+		let wetAt = null;
+		g.onTick = () => { if (wetAt === null && !b.isVisible()) wetAt = b.x(); };
+		shoot(g, Math.PI, s);
+		await runShot(g, 20000);
+		if (wetAt === null) dryMax = Math.max(dryMax, b.x());
+		else wetMin = Math.min(wetMin, wetAt);
+		g.destroy?.();
+	}
+	ok(dryMax > 218 && dryMax <= 220 && wetMin >= 220, `a ball goes into water only once its centre is over it (dry up to x = ${dryMax.toFixed(1)}, in from x = ${wetMin.toFixed(1)}; the edge is at 220)`);
+}
 process.exit(fails ? 1 : 0);

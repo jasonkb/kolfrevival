@@ -9,7 +9,7 @@ import { ti } from '../engine/geometry.js';
 import { KConfig } from '../engine/kconfig.js';
 import { VirtualClock } from '../engine/timers.js';
 import { Rtti } from './canvasitem.js';
-import { Ball, BallState } from './ball.js';
+import { Ball, BallState, centreOver } from './ball.js';
 import { Wall, WallPoint, WindmillGuard, Putter, StrokeCircle, HoleInfo, Puddle, Sand, Cup, Windmill, BlackHole, Bridge, Sign, Bumper } from './items.js';
 import { PlainRect, PlainText } from './plain.js';
 import { Slope } from './slope.js';
@@ -1082,6 +1082,7 @@ export class KolfGame {
 	inHazard(b) {
 		const at = this.canvas().collisionsAt(ti(b.x()), ti(b.y()));
 		for (const it of at) {
+			if (it.isSurface && !centreOver(b, it)) continue;
 			if (it instanceof Bridge && it.isVisible()) return false;
 			if (it.rtti === Rtti.DontPlaceOn) return true;
 		}

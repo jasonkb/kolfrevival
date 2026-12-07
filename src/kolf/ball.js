@@ -36,6 +36,20 @@ export function raiseAboveHoled(ball) {
 // off them as off any wall. A ball on the ground meets the floater's walls as
 // moving walls, and their motion goes into the bounce.
 export const BALL_R = 3.5;
+
+// (browser, with newPhysics) is the ball's centre over this water, sand, bridge,
+// sign, windmill or floater, as it's painted? (Kolf took a ball onto one as soon
+// as its edge touched, and into water or sand with its centre a pixel and a half
+// outside, in the lip that its collision outline adds round an ellipse)
+export function centreOver(ball, item) {
+	const x = ball.x(), y = ball.y();
+	if (item.isEllipse) {
+		const r = item.paintRect(), a = r.w / 2, b = r.h / 2;
+		const dx = (x - r.x - a) / a, dy = (y - r.y - b) / b;
+		return dx * dx + dy * dy <= 1;
+	}
+	return x >= item.x() && x <= item.x() + item.width() && y >= item.y() && y <= item.y() + item.height();
+}
 const BALL_E = 0.9; // golf ball on golf ball: nearly elastic
 const SKIN = 0.01;
 
@@ -397,6 +411,10 @@ export class Ball extends CanvasItemMixin(QCanvasEllipse) {
 			}
 
 			if (!this.isVisible() || this.state === BallState.Holed) return;
+
+			// (browser) water, sand, a bridge or a floater only under the ball's centre:
+			// with just its edge over one, it's on whatever is below
+			if (solid && item.isSurface && !centreOver(this, item)) continue;
 
 			if (item.isCanvasItem) {
 				if (!item.terrainCollisions()) {

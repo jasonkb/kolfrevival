@@ -6,6 +6,7 @@ import { Vector } from '../engine/vector.js';
 import { ti } from '../engine/geometry.js';
 import { Rtti } from './canvasitem.js';
 import { Bridge, Wall } from './items.js';
+import { centreOver } from './ball.js';
 
 export class FloaterGuide extends Wall {
 	constructor(floater, canvas) {
@@ -203,7 +204,9 @@ export class Floater extends Bridge {
 			if (!this.noUpdateZ && item && item.canBeMovedByOthers()) item.updateZ(this);
 
 			if (it.z() >= this.z()) {
-				if (item && item.canBeMovedByOthers() && collidesWith(this, it)) {
+				// (browser, with newPhysics) a ball rides only with its centre on the deck
+				const onDeck = it.rtti !== Rtti.Ball || !(this.game && this.game.newPhysics) || centreOver(it, this);
+				if (item && item.canBeMovedByOthers() && onDeck && collidesWith(this, it)) {
 					if (it.rtti === Rtti.Ball) {
 						it.riding = this; // (browser) carried, not rolling: see Ball.sweepSolids
 						it.moveBy(dx, dy);

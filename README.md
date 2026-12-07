@@ -219,6 +219,12 @@ Two kinds of residual difference are inherent rather than porting bugs:
   of +30°, and thin hits didn't connect at all. `tests/physics.mjs` plays about 950 random shots
   over every hole of every built-in course and checks every frame: Kolf's physics leaves a ball
   inside a wall in 500 to 800 frames and lets it through about 90 times; the new physics, none.
+- **The ball's centre decides where it is.** A ball goes into water, slows in sand, or is on
+  a bridge, sign, windmill or floater only when its centre is over it, as painted. Kolf took
+  a ball into water or sand with its centre a pixel and a half outside, in the margin its
+  collision outline adds round an ellipse, so a ball fell in with only its rim over the edge;
+  and it put a ball on a bridge or floater (safe above any water, and carried along) as soon
+  as its rim touched one. Now a ball can roll up to the water and stop half over the edge.
 - The editor has **Undo Edit** and **Redo Edit** (Hole menu, the arrows above "Add object",
   Ctrl+Z and Ctrl+Shift+Z / Ctrl+Y while editing). Each step (a drag, an added or deleted
   object, Clear Hole, a change in the settings panel) leaves a snapshot of the hole, the
