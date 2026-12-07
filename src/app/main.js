@@ -253,6 +253,21 @@ class Kolf {
 		this.kwin = h('div', { class: 'kwin' }, titlebar,
 			h('div', { class: 'kwin-body' }, this.menubar.el, this.toolbar.el, this.central, this.statusbar));
 		this.root.replaceChildren(h('div', { class: 'desktop' }, this.kwin));
+		// what's around the course changes height (the intro's buttons, a scoreboard,
+		// the editor, a toolbar wrapping): fit the course again, so the window never
+		// runs past the bottom of the browser's
+		if (window.ResizeObserver) {
+			const heights = new Map();
+			const ro = new ResizeObserver((entries) => {
+				let changed = false;
+				for (const e of entries) {
+					const hgt = Math.round(e.contentRect.height);
+					if (heights.get(e.target) !== hgt) { heights.set(e.target, hgt); changed = true; }
+				}
+				if (changed) this.applyZoom();
+			});
+			for (const el of [this.menubar.el, this.toolbar.el, this.puttBar.el, this.lower, this.statusbar]) ro.observe(el);
+		}
 		this.updateOnlineIndicator();
 	}
 
