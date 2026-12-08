@@ -127,6 +127,7 @@ export class KolfGame {
 		this.highestHole = 0;
 		this.recalcHighestHole = false;
 		this.items = [];
+		this.holeGen = 0; // (browser) see holeShot
 		this.extraMoveable = [];
 		this.fastAdvancers = [];
 		this.borderWalls = [];
@@ -231,6 +232,13 @@ export class KolfGame {
 	emit(sig, ...args) { for (const fn of this.listeners[sig] || []) fn(...args); }
 
 	singleShot(msec, fn) { return this.clock.singleShot(msec, () => { if (!this.dead) fn(); }); }
+	// (browser) a timer of the hole's own (a black hole's hum and its ball coming out):
+	// dropped if the hole is gone by the time it fires. Kolf's went off on the next
+	// hole, so the first hole's black holes could still be heard on the second
+	holeShot(msec, fn) {
+		const gen = this.holeGen;
+		return this.singleShot(msec, () => { if (this.holeGen === gen) fn(); });
+	}
 
 	// --- dialogs via host ---
 	async info(text, caption, dontShowAgain) { if (this.host.information) await this.host.information(text, caption, dontShowAgain); }
@@ -1324,6 +1332,7 @@ export class KolfGame {
 	openFile() {
 		// (browser addition) items made from here on belong to this hole; see netstate.js
 		this.holeSeqStart = lastSeq();
+		this.holeGen++;
 		for (const item of this.items) {
 			if (item.isCanvasItem) {
 				// sometimes info is still showing
@@ -1576,6 +1585,7 @@ export class KolfGame {
 	}
 
 	clearHole() {
+		this.holeGen++;
 		for (const item of this.items) {
 			if (item.isCanvasItem) item.aboutToDie();
 			item.destroy();

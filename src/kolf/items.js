@@ -830,8 +830,8 @@ export class BlackHole extends Hole {
 		const magnitude = Vector.fromPoints(ti(this.x()), ti(this.y()), ti(this.exitItem.x()), ti(this.exitItem.y())).magnitude();
 		const msec = ti(magnitude * 2.5 - speed * 35 + 500);
 		if (this.game) {
-			this.game.singleShot(ti(msec / 2), () => this.halfway());
-			this.game.singleShot(msec, () => this.eject(ball, speed));
+			this.game.holeShot(ti(msec / 2), () => this.halfway());
+			this.game.holeShot(msec, () => this.eject(ball, speed));
 		}
 
 		this.playSound('blackhole', 1, { x: this.x() });
