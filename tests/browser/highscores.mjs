@@ -43,10 +43,13 @@ const state = (p) => p.evaluate(() => ({
 	players: (JSON.parse(localStorage.getItem('kolf.settings') || '{}').players || []).map((x) => x.name),
 }));
 const asks = (p, sel = '.kdialog.scorenames') => p.waitForSelector(sel, { timeout: 8000 }).then(() => true, () => false);
+const tab = async (p, name) => {
+	if (name) await p.click(`.kdialog .tab:has-text("${name}")`);
+	await p.waitForFunction(() => document.querySelector('.tab.on') && document.querySelector('.kdialog .hiscores, .kdialog .tabs + div') && !/Loading/.test(document.querySelector('.kdialog').innerText));
+	return p.locator('.kdialog .tab.on').innerText();
+};
 const board = async (p) => {
-	await p.click('.kdialog .tab:has-text("Everyone Online")');
-	await p.waitForFunction(() => !/Loading/.test(document.querySelector('.kdialog').innerText));
-	await p.waitForTimeout(500);
+	await tab(p, 'Everyone Online');
 	return (await p.locator('.kdialog >> nth=-1').innerText()).replace(/\s+/g, ' ');
 };
 
@@ -65,6 +68,7 @@ await Promise.all([
 			await p.waitForFunction(() => document.querySelector('.statusbar .online').textContent.includes('Online'));
 			await p.evaluate((each) => { const k = window.kolf; for (let i = 1; i <= 7; i++) k.scoreboard.setScore(1, i, each); k.gameOver(); }, each);
 			await p.waitForSelector('.kdialog:has-text("Everyone Online")');
+			await tab(p, 'This Computer');
 			const r = look ? await look() : null;
 			await p.keyboard.press('Escape');
 			await p.waitForFunction(() => !window.kolf.game);
@@ -84,7 +88,7 @@ await Promise.all([
 			await p.screenshot({ path: S + '/score-missed.png' });
 			return [there, await p.locator('.kdialog .missed').innerText(), await news(p)];
 		});
-		ok(there === '#6' && !online && /^This round’s 14 isn’t listed/.test(last), `6th here, but past this player’s five best online: ${last}`);
+		ok(there === '#6' && !online && /^This round’s 14 isn’t listed.*It’s #6 on This Computer\.$/.test(last), `6th here, but past this player’s five best online: ${last}`);
 	})(),
 	(async () => {
 		const p = await visit('clean');
@@ -100,6 +104,8 @@ await Promise.all([
 		await p.keyboard.press('Enter');
 		await p.waitForSelector('.kdialog:has-text("Everyone Online")');
 		await p.waitForTimeout(800);
+		ok(await tab(p) === 'Everyone Online', 'the lists open on everyone’s, the score being on it');
+		await tab(p, 'This Computer');
 		ok(await news(p) === '#1', 'the round just played is picked out on this computer’s list');
 		const list = await board(p);
 		await p.screenshot({ path: S + '/score-board.png' });
@@ -138,7 +144,7 @@ await Promise.all([
 		await p.keyboard.press('Escape');
 		await p.waitForSelector('.kdialog:has-text("Everyone Online")');
 		const st = await state(p);
-		await p.waitForTimeout(800);
+		ok(await tab(p) === 'This Computer', 'with nobody from here on everyone’s list, the lists open on this computer’s');
 		const list = await board(p);
 		ok(st.local[0]?.startsWith('Guest:') && !st.players.length && !/Guest/.test(list), 'Don’t Post keeps it on this computer only ' + JSON.stringify(st));
 	})(),

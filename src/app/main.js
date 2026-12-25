@@ -27,6 +27,8 @@ import { KolfGame, Player, OBJECTS } from '../kolf/game.js';
 import { KConfig } from '../engine/kconfig.js';
 import { parseColor, colorName, Qt } from '../engine/qcolor.js';
 
+// the part of the window under the course, with one player's scoreboard in it
+const SCOREBOARD_HEIGHT = 71.5;
 const TUTORIAL_REF = 'builtin:tutorial.kolf';
 
 setTextMeasurer((text, font) => {
@@ -293,7 +295,11 @@ class Kolf {
 			// scoreboard or editor, status bar) measured as it stands
 			const small = innerWidth <= 520;
 			const availW = Math.min(innerWidth, document.documentElement.clientWidth || innerWidth) - (small ? 12 : 48);
-			const kh = this.kwin.getBoundingClientRect().height, ch = this.view.canvas.getBoundingClientRect().height;
+			if (this.scoreboard) this.scoreboard.fit();
+			// (the intro's buttons are shorter than a scoreboard: leave room for one all the
+			// same, so the course doesn't change size between the intro and a round)
+			const spare = Math.max(0, SCOREBOARD_HEIGHT - this.lower.getBoundingClientRect().height);
+			const kh = this.kwin.getBoundingClientRect().height + spare, ch = this.view.canvas.getBoundingClientRect().height;
 			const chrome = kh && ch ? kh - ch + (small ? 0 : 42) : (this.game && this.game.isEditing() ? 330 : 250);
 			const availH = innerHeight - chrome;
 			const fit = Math.max(0.5, Math.min(availW / 420, Math.max(availH, 300) / 420, 3));
@@ -432,7 +438,7 @@ class Kolf {
 			toast(maxText(name), 4000);
 			this.net.pendingNote = this.net.pendingNote ? this.net.pendingNote + ' ' + maxText(name) : maxText(name);
 		});
-		game.on('largestHole', (n) => this.updateHoleMenu(n));
+		game.on('largestHole', (n) => { this.updateHoleMenu(n); this.scoreboard.setHoles(n); });
 		game.on('titleChanged', (t) => this.titleChanged(t));
 		game.on('newStatusText', (t) => this.newStatusText(t));
 		game.on('currentHole', (n) => this.setCurrentHole(n));

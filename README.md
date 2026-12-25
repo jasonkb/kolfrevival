@@ -166,7 +166,9 @@ Two kinds of residual difference are inherent rather than porting bugs:
 - **Fit to Window** (Settings → Zoom, the default) makes the course as big as the browser
   window allows around the menus, toolbar, scoreboard and status bar. The course is drawn a
   whole number of times over and then smoothed down to that size, so every one of its
-  pixels comes out the same size on screen.
+  pixels comes out the same size on screen. The window keeps its size while you play: a long
+  status or title is cut short rather than widening it, and there's room from the start for
+  every hole's column on the scoreboard (`node tests/browser/steady.mjs` checks it).
 - **The mouse outside the window**: on the desktop round Kolf's window, the mouse aims and
   putts as it does over the course (a click there that only closes an open menu doesn't
   putt). `node tests/browser/outside.mjs` checks it.
@@ -182,7 +184,8 @@ Two kinds of residual difference are inherent rather than porting bugs:
   adding holes, editing; `game.strictBroken`), but for the tutorial, and a saved game remembers
   whether it still does. Before a score goes on the global list, a player who is only
   "Player 1" or "Guest" is asked what name to put it under, or may keep it off; the name is
-  remembered. The lists pick out the round just played, or say it isn't on them
+  remembered. The lists pick out the round just played, or say it isn't on them,
+  and open on everyone's when someone from this computer is on it
   (`tests/browser/highscores.mjs`).
 - **Whose turn**: when the turn passes, the ball that's up sends out two ripples in its color
   and a tag names the player ("Alice's turn", "Bob tees off", online "Your turn!"). When the

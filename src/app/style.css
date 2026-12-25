@@ -51,8 +51,12 @@ body.embedded { background: var(--bg); }
 	border-radius: 6px 6px 2px 2px;
 	box-shadow: 0 10px 40px rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 255, 255, .25) inset;
 	max-width: 100%;
+	min-width: min(100%, 548px); /* the intro's buttons and the toolbar, each in one row */
 	position: relative;
 }
+/* The course, the toolbar and the scoreboard make the window as wide as it is. What it
+   says in its title and status bar comes and goes, and never widens it. */
+.kwin > .kwin-title, .kwin-body > .statusbar, .scoreboard-wrap { width: 0; min-width: 100%; box-sizing: border-box; }
 .kwin-title {
 	height: 24px;
 	display: flex;
@@ -254,7 +258,11 @@ canvas.kolf:focus-visible { box-shadow: 0 0 0 1px #8aa4c2; }
 .lower { padding: 0 6px 6px; display: flex; flex-direction: column; gap: 6px; }
 
 /* scoreboard: QTable */
-.scoreboard-wrap { overflow-x: auto; border: 1px solid var(--border); background: var(--base); max-width: 100%; }
+.scoreboard-box { min-width: 0; }
+.scoreboard-wrap { overflow-x: auto; border: 1px solid var(--border); background: var(--base); }
+.scoreboard-wrap.scrolls { overflow-x: scroll; }
+.scoreboard-room { height: 0; overflow: hidden; visibility: hidden; padding: 0 1px; }
+.scoreboard-room table.scoreboard { min-width: 0; }
 table.scoreboard { border-collapse: collapse; font-size: 12px; min-width: 100%; }
 table.scoreboard th, table.scoreboard td { border-right: 1px solid #d8d8d8; border-bottom: 1px solid #d8d8d8; padding: 1px 6px; text-align: center; min-width: 30px; height: 21px; white-space: nowrap; }
 table.scoreboard thead th {

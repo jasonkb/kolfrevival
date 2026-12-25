@@ -453,32 +453,41 @@ export async function showHighScores(ref, info, round = null) {
 			h('tbody', {}, rows.map((r, i) => h('tr', { class: isNew(r) ? 'now' : r.mine ? 'me' : null },
 				h('td', { text: '#' + (i + 1) }), h('td', {}, r.name, isNew(r) ? h('span', { class: 'newscore', text: 'New' }) : null), h('td', { text: String(r.par ?? '') }), h('td', { class: 'num', text: String(r.score) })))));
 		if (!missed.length) return table;
+		const rank = online && missed.length === 1 ? local.findIndex((r) => r.date === missed[0].date) + 1 : 0;
+		const here = rank ? ` It’s #${rank} on This Computer.` : '';
 		const what = missed.length === 1 ? `This round’s ${missed[0].score} isn’t` : `This round’s ${missed.map((s) => s.score).join(' and ')} aren’t`;
-		return h('div', {}, table, h('div', { class: 'missed', text: `${what} listed: ${online ? 'the list keeps the 20 best, with up to 5 from each player' : 'the list keeps the 10 best'}.` }));
+		return h('div', {}, table, h('div', { class: 'missed', text: `${what} listed: ${online ? 'the list keeps the 20 best, with up to 5 from each player' : 'the list keeps the 10 best'}.${here}` }));
 	};
 	const content = h('div', { style: { minWidth: 'min(380px, 80vw)' } });
 	const tabs = h('div', { class: 'tabs' });
 	const tLocal = h('div', { class: 'tab on', text: 'This Computer' });
 	const tOnline = h('div', { class: 'tab', text: 'Everyone Online' });
 	tabs.append(tLocal, tOnline);
-	const showLocal = () => { tLocal.classList.add('on'); tOnline.classList.remove('on'); content.replaceChildren(tableFor(local, false)); };
+	const note = (text) => h('div', { style: { padding: '14px 4px', color: '#555' }, text });
+	const pick = (tab) => { for (const t of [tLocal, tOnline]) t.classList.toggle('on', t === tab); };
+	let fetched = null; // the global list, a score just played getting there first
+	const onlineRows = () => fetched || (fetched = (async () => {
+		if (round && round.posting && !(await round.posting)) round.posted = [];
+		return fetchScores(key);
+	})().catch((e) => { fetched = null; throw e; }));
+	const showLocal = () => { pick(tLocal); content.replaceChildren(tableFor(local, false)); };
 	const showOnline = async () => {
-		tOnline.classList.add('on'); tLocal.classList.remove('on');
-		if (!isOnline()) { content.replaceChildren(h('div', { style: { padding: '14px 4px', color: '#555' }, text: `Global high scores are kept ${onlineWhere()}.` })); return; }
-		content.replaceChildren(h('div', { style: { padding: '14px 4px' }, text: 'Loading…' }));
-		try {
-			// a score just played gets there first
-			if (round && round.posting && !(await round.posting)) round.posted = [];
-			const rows = await fetchScores(key);
-			if (!tOnline.classList.contains('on')) return;
-			content.replaceChildren(tableFor(rows, true));
-		} catch {
-			content.replaceChildren(h('div', { style: { padding: '14px 4px', color: '#555' }, text: 'High scores can’t be reached right now.' }));
-		}
+		pick(tOnline);
+		if (!isOnline()) { content.replaceChildren(note(`Global high scores are kept ${onlineWhere()}.`)); return; }
+		content.replaceChildren(note('Loading…'));
+		const el = await onlineRows().then((rows) => tableFor(rows, true), () => note('High scores can’t be reached right now.'));
+		if (tOnline.classList.contains('on')) content.replaceChildren(el);
 	};
-	tLocal.addEventListener('click', showLocal);
-	tOnline.addEventListener('click', showOnline);
-	showLocal();
+	let picked = false;
+	tLocal.addEventListener('click', () => { picked = true; showLocal(); });
+	tOnline.addEventListener('click', () => { picked = true; showOnline(); });
+	// open on everyone's list if someone from this computer is on it, on this computer's
+	// if not (or if that isn't known in a moment)
+	if (isOnline()) {
+		content.replaceChildren(note('Loading…'));
+		Promise.race([onlineRows().then((rows) => rows.some((r) => r.mine), () => false), new Promise((res) => setTimeout(res, 2500, false))])
+			.then((mine) => { if (!picked) { if (mine) showOnline(); else showLocal(); } });
+	} else showLocal();
 	const body = h('div', {}, h('div', { style: { fontWeight: 'bold', marginBottom: '6px' }, text: `High Scores for ${info.name}` }), tabs, content);
 	await dialog({ title: 'High Scores', body, buttons: [{ text: '&Close', value: true, default: true, cancel: true, icon: 'window-close' }] });
 }

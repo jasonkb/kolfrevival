@@ -10,8 +10,35 @@ export class ScoreBoard {
 		this.cols = []; // per hole: { par }
 		this.scores = []; // [row][col] -> number|''
 		this.cur = null;
-		this.el = h('div', { class: 'scoreboard-wrap' });
+		this.wrap = h('div', { class: 'scoreboard-wrap' });
+		// as wide as the whole course's columns, unseen: Kolf's window has room for them
+		// from the start, rather than growing as each hole adds its own
+		this.holes = 0;
+		this.room = h('div', { class: 'scoreboard-room', 'aria-hidden': 'true' });
+		this.el = h('div', { class: 'scoreboard-box' }, this.room, this.wrap);
 		this.render();
+	}
+
+	setHoles(n) {
+		this.holes = n;
+		this.renderRoom();
+	}
+
+	renderRoom() {
+		const n = Math.max(this.holes, this.cols.length);
+		const key = n + '|' + this.players.map((p) => p.name).join('|');
+		if (key === this.roomKey) return;
+		this.roomKey = key;
+		const cells = (tag) => Array.from({ length: n }, () => h(tag, { text: '10' }));
+		this.room.replaceChildren(h('table', { class: 'scoreboard' },
+			h('thead', {}, h('tr', {}, h('th'), cells('th'), h('th', { text: 'Total' }))),
+			h('tbody', {}, this.players.map((p) => h('tr', {}, h('th', {}, h('span', { class: 'swatch' }), p.name), cells('td'), h('td', { class: 'tot', text: '100' }))))));
+	}
+
+	// Too wide even for that? Then its scrollbar is there from the start as well.
+	fit() {
+		const t = this.room.firstChild;
+		this.wrap.classList.toggle('scrolls', !!t && t.offsetWidth > this.wrap.clientWidth + 1);
 	}
 
 	newHole(par) {
@@ -65,14 +92,15 @@ export class ScoreBoard {
 				h('td', { class: 'tot', text: String(this.total(r + 1).total) })));
 		const par = h('tr', { class: 'par' }, h('th', { text: 'Par' }), this.cols.map((c) => h('td', { text: String(c.par) })), h('td', { class: 'tot', text: String(this.parTotal()) }));
 		const table = h('table', { class: 'scoreboard' }, h('thead', {}, head), h('tbody', {}, rows, par));
-		this.el.replaceChildren(table);
+		this.wrap.replaceChildren(table);
+		this.renderRoom();
 	}
 
 	_ensureVisible() {
-		const cell = this.el.querySelector('td.cur');
+		const cell = this.wrap.querySelector('td.cur');
 		if (cell && cell.scrollIntoView) {
-			const wr = this.el.getBoundingClientRect(), cr = cell.getBoundingClientRect();
-			if (cr.right > wr.right || cr.left < wr.left + 80) this.el.scrollLeft += cr.left - wr.left - wr.width / 2;
+			const wr = this.wrap.getBoundingClientRect(), cr = cell.getBoundingClientRect();
+			if (cr.right > wr.right || cr.left < wr.left + 80) this.wrap.scrollLeft += cr.left - wr.left - wr.width / 2;
 		}
 	}
 }
