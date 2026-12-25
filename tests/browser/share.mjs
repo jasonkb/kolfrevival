@@ -58,6 +58,7 @@ for (let k = 0; k < 2; k++) {
 		await B.screenshot({ path: S + `/sh4_${k}.png` });
 		const t = await B.locator('.kdialog >> nth=-1').innerText();
 		console.log('dialog:', t.replace(/\s+/g, ' ').slice(0, 160));
+		if (await B.locator('.scorenames').count()) await B.fill('.scorenames input >> nth=0', 'Bob'); // asked for names before posting
 		await B.click('.kdialog >> nth=-1 >> button.default');
 		await B.waitForTimeout(400);
 	}

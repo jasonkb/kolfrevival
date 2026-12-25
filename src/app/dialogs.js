@@ -344,7 +344,7 @@ export async function newGameDialog({ enableCourses, online: startOnline = false
 		strictLabel.classList.toggle('disabled', on);
 		strictLabel.lastChild.textContent = on ? 'Strict mode (always, online)' : 'Strict mode';
 		if (on) strict.checked = true; else strict.checked = !!settings.competition;
-		strictNote.textContent = on ? 'No undo or editing; scores go on the high score lists.' : 'No undo, editing, or skipping holes. Only strict games make the high score lists.';
+		strictNote.textContent = on ? 'No undo or editing; scores go on the high score lists.' : 'No undo, editing, or skipping holes. Without it, a round still makes the high score lists if nobody does any of those.';
 		if (enableCourses) rebuild();
 		updateButtons();
 	}
@@ -403,12 +403,46 @@ export async function newGameDialog({ enableCourses, online: startOnline = false
 
 // ---------------- High scores ----------------
 
+// a name that says nothing about who's playing: Kolf's own defaults, or none
+export function isGenericName(name) {
+	return /^((player|guest)\s*\d*)?$/i.test(String(name ?? '').trim());
+}
+
+// What name should each of these scores ({ name, score, color }) go under on the global
+// list? Gives a name for each, or null for one that isn't to be posted.
+export async function askScoreNames(scores) {
+	const one = scores.length === 1;
+	const inputs = scores.map((s, i) => h('input', { class: 'kedit', type: 'text', maxlength: 40, spellcheck: 'false', autocomplete: 'nickname', autofocus: i === 0, placeholder: one ? 'Your name' : 'Name', 'aria-label': one ? 'Your name' : `Name for ${s.name}` }));
+	const missing = h('div', { class: 'note warn', role: 'alert' });
+	const rows = scores.map((s, i) => h('div', { class: 'score-name' },
+		h('span', { class: 'ballswatch', style: { background: colorCss(s.color) } }), one ? null : h('span', { class: 'who', text: `${s.name}: ${s.score}` }), inputs[i]));
+	const names = () => inputs.map((el) => el.value.trim() || null);
+	const ok = await dialog({
+		title: 'High Score', className: 'scorenames',
+		body: h('div', { class: 'score-names' },
+			h('div', { text: one ? `You finished in ${scores[0].score}. What name should your score go under on the high score list?` : 'What names should these scores go under on the high score list?' }),
+			rows,
+			h('div', { class: 'note', text: 'Everyone who plays this course can see the list.' + (one ? '' : ' Leave a name blank to keep that score off it.') }),
+			missing),
+		buttons: [
+			{ text: '&Post Score' + (one ? '' : 's'), value: true, default: true, icon: 'ok', validate: () => {
+				if (names().some(Boolean)) return true;
+				missing.textContent = one ? 'Type a name first.' : 'Type at least one name first.';
+				inputs[0].focus();
+				return false;
+			} },
+			{ text: '&Don’t Post', value: false, cancel: true, icon: 'cancel' },
+		],
+	});
+	return ok ? names() : scores.map(() => null);
+}
+
 export async function showHighScores(ref, info, highlight = null) {
 	if (!info.untranslatedName) info = { ...info, untranslatedName: info.name };
 	const key = scoreKeyFor(ref, info);
 	const local = getLocalScores(key);
 	const tableFor = (rows, online) => {
-		if (!rows.length) return h('div', { style: { padding: '14px 4px', color: '#555' }, text: online ? 'No one has posted a strict-mode score on this course yet.' : 'No high scores yet. Play in strict mode to record them.' });
+		if (!rows.length) return h('div', { style: { padding: '14px 4px', color: '#555' }, text: online ? 'No one has posted a score on this course yet.' : 'No high scores yet. Finish a round without undoing, editing or skipping holes to record one.' });
 		return h('table', { class: 'hiscores' },
 			h('thead', {}, h('tr', {}, h('th', { text: 'Rank' }), h('th', { text: 'Name' }), h('th', { text: 'Par' }), h('th', { class: 'num', text: 'Score' }))),
 			h('tbody', {}, rows.map((r, i) => h('tr', { class: (highlight && highlight.includes(r)) || r.mine ? 'me' : null },
@@ -522,7 +556,7 @@ export async function handbook() {
 		H('Windmills, Black Holes, Floaters, Bridges, Bumpers'),
 		P('Windmills have a black arm sweeping the opening. Black holes teleport the ball to their exit (same color rim) and eject it at the exit’s angle. Floaters carry the ball along their path. Bridges lift the ball above whatever is under them. Bumpers kick the ball away.'),
 		H('Strict Mode & High Scores'),
-		P('In strict mode, undo, editing, and switching holes are not allowed. Only in strict mode are high scores kept — on this computer and, when online, on a global board for each course.'),
+		P('In strict mode, undo, resetting or switching holes, and editing are not allowed. High scores are kept for strict games, and for any other round in which nobody did any of those — on this computer and, when online, on a global board for each course.'),
 		H('Editing Courses'),
 		P('Start a game on any course (or Create New), then toggle Hole → Edit (', K('Ctrl+E'), '). Click an object in the "Add object" list to drop it in the middle of the hole. Drag objects to move them; drag the small circle at the lower-right corner to resize; drag wall end points to reshape walls. Click an object to see its settings; click the grass for hole settings (course name, author, par, maximum strokes, border walls). Press ', K('Delete'), ' to remove the selected object. Hole → New adds a hole, Hole → Clear empties one. Save with Game → Save Course.'),
 		H('Sharing Courses'),

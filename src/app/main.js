@@ -13,7 +13,7 @@ import { FramePlayer } from './replay.js';
 import { NetMatch, waitingRoom, createMatch, lastMatchId, STALE_GAME_MS, codeFromUrl, forgetUrlCode } from './net.js';
 import { ScoreBoard } from './scoreboard.js';
 import { Editor } from './editor.js';
-import { newGameDialog, showHighScores, pickSavedGame, aboutKolf, aboutKDE, handbook, showPlugins, importCourseFiles, validateCourseText, START_COLORS } from './dialogs.js';
+import { newGameDialog, showHighScores, askScoreNames, isGenericName, pickSavedGame, aboutKolf, aboutKDE, handbook, showPlugins, importCourseFiles, validateCourseText, START_COLORS } from './dialogs.js';
 import { courseText, infoFor, isReadOnlyRef, scoreKeyFor, invalidateInfo, PERSONAL, PERSONAL_REF } from './catalog.js';
 import { getSettings, setSetting, putLocalCourse, newLocalId, getLocalCourse, putSavedGame, addLocalScore } from './storage.js';
 import { initOnline, isOnline, canShare, shareCourse, unshareCourse, submitScores, onlineState, onlineWhere } from './online.js';
@@ -26,6 +26,8 @@ import { measureTextPx } from '../engine/raster.js';
 import { KolfGame, Player, OBJECTS } from '../kolf/game.js';
 import { KConfig } from '../engine/kconfig.js';
 import { parseColor, colorName, Qt } from '../engine/qcolor.js';
+
+const TUTORIAL_REF = 'builtin:tutorial.kolf';
 
 setTextMeasurer((text, font) => {
 	const m = measureTextPx(text, font);
@@ -372,7 +374,7 @@ class Kolf {
 
 	// ------------------------------------------------------------ game lifecycle
 	async startNewGame(opts) {
-		// opts: { players: [{name,color,scores?}], competition, courseRef, text, firstHole }
+		// opts: { players: [{name,color,scores?}], competition, strictBroken, courseRef, text, firstHole }
 		closeAllPopups();
 		const text = opts.text;
 		if (this.net && this.net !== opts.net) { this.net.leave(); this.net = null; }
@@ -405,6 +407,7 @@ class Kolf {
 		const game = new KolfGame(players, text || '', { filename: this.courseRef, host: this.gameHost() });
 		this.game = game;
 		game.setStrict(this.competition);
+		game.strictBroken = !!opts.strictBroken;
 		game.golfRules = true; // farthest from the hole putts next; knocked-in balls are replaced
 		game.newPhysics = true; // walls are solid (corners too) and balls collide as discs
 		this.view.setGame(game);
@@ -547,7 +550,7 @@ class Kolf {
 		this.loadedGameName = null;
 		await this.startNewGame({
 			players: [{ name: cfg.readEntry('Name'), color: parseColor(cfg.readEntry('Color', '#ffffff')), scores: [0] }],
-			competition: false, courseRef: 'builtin:tutorial.kolf', text: assets.courses['tutorial.kolf'], firstHole: 1,
+			competition: false, courseRef: TUTORIAL_REF, text: assets.courses['tutorial.kolf'], firstHole: 1,
 		});
 	}
 
@@ -610,7 +613,7 @@ class Kolf {
 	async startPersonal() {
 		if (this.game) return;
 		const saved = (this.settings.players || [])[0];
-		const name = saved && saved.name && !/^Player \d+$/.test(saved.name) ? saved.name : 'Guest';
+		const name = saved && !isGenericName(saved.name) ? saved.name : 'Guest';
 		await this.startNewGame({ players: [{ name, color: START_COLORS[0] }], competition: false, courseRef: PERSONAL_REF, text: PERSONAL.course });
 	}
 
@@ -649,9 +652,36 @@ class Kolf {
 		}
 	}
 
+	// Does this round go on the high score lists? Any strict game does, and any other
+	// in which nobody has done what strict mode doesn't allow (but for the tutorial).
+	countsForHighScores() {
+		if (this.competition) return true;
+		return !!this.game && !this.game.strictBroken && this.courseRef !== TUTORIAL_REF;
+	}
+
+	// Before scores go on the global list: whoever is only "Player 1" or "Guest" says
+	// what name theirs goes under (or that it doesn't). The name is kept for next time.
+	async nameScores(scores) {
+		const unnamed = scores.filter((s) => isGenericName(s.name));
+		if (!unnamed.length) return;
+		const names = await askScoreNames(unnamed);
+		const online = !!this.net;
+		const saved = getSettings().players;
+		const players = Array.isArray(saved) && saved.length ? saved.slice() : [];
+		unnamed.forEach((s, i) => {
+			if (!names[i]) { s.post = false; return; }
+			s.name = names[i];
+			const p = { name: s.name, color: colorName(s.color) };
+			if (online) setSetting('onlineMe', p);
+			else if (s.seat < players.length ? isGenericName(players[s.seat].name) : s.seat === players.length) players[s.seat] = p;
+		});
+		if (!online && players.length) setSetting('players', players);
+	}
+
 	async gameOver() {
 		if (this.gameOverShown) return;
 		this.gameOverShown = true;
+		const counts = this.countsForHighScores();
 		const sb = this.scoreboard;
 		const mySeat = this.net ? this.net.mySeat() : -1;
 		const curPar = sb.parTotal();
@@ -662,7 +692,7 @@ class Kolf {
 			const { name, total } = sb.total(i);
 			if (total === 0) continue;
 			// online, each Kolf records only its own player's score
-			if (!this.net || i - 1 === mySeat) highScores.push({ name, score: total });
+			if (!this.net || i - 1 === mySeat) highScores.push({ name, score: total, seat: i - 1, color: sb.players[i - 1].color });
 			if (total < lowScore) { names = [name]; lowScore = total; }
 			else if (total === lowScore) names.push(name);
 		}
@@ -673,17 +703,20 @@ class Kolf {
 			else await information(`${names[0]} won!`);
 		}
 
-		if (this.competition && this.game && (!this.net || mySeat >= 0)) {
+		if (counts && highScores.length && this.game && (!this.net || mySeat >= 0)) {
 			const info = KolfGame.courseInfo(this.game.courseText());
 			const key = scoreKeyFor(this.courseRef, info);
 			const added = [];
 			let list = null;
+			const online = isOnline() && canShare();
+			if (online) await this.nameScores(highScores);
 			for (const hs of highScores) {
 				list = addLocalScore(key, { name: hs.name, score: hs.score, par: curPar });
 				added.push(list.find((e) => e.name === hs.name && e.score === hs.score && Date.now() - e.date < 5000));
 			}
-			if (isOnline() && canShare() && highScores.length) {
-				submitScores(key, info.name, curPar, highScores).catch(() => toast('Your score couldn’t be posted online.'));
+			const posted = highScores.filter((hs) => hs.post !== false);
+			if (online && posted.length) {
+				submitScores(key, info.name, curPar, posted).catch(() => toast('Your score couldn’t be posted online.'));
 			}
 			await showHighScores(this.courseRef, info, added.filter(Boolean));
 		}
@@ -770,6 +803,7 @@ class Kolf {
 		const cfg = new KConfig();
 		cfg.setGroup('0 Saved Game');
 		cfg.writeEntry('Competition', this.competition);
+		cfg.writeEntry('Strict So Far', this.countsForHighScores());
 		cfg.writeEntry('Course', this.courseRef || '');
 		cfg.writeEntry('Players', this.players.length);
 		cfg.writeEntry('Current Hole', this.game.currentHole());
@@ -793,6 +827,7 @@ class Kolf {
 		if (!text) text = g.courseText;
 		if (!text) { await errorBox('The course for this saved game could not be found.'); return; }
 		const competition = cfg.readBoolEntry('Competition', false);
+		const strictBroken = !cfg.readBoolEntry('Strict So Far', competition);
 		const firstHole = cfg.readNumEntry('Current Hole', 1);
 		const n = cfg.readNumEntry('Players', 0);
 		const players = [];
@@ -803,7 +838,7 @@ class Kolf {
 		if (!players.length) return;
 		this.isTutorial = false;
 		this.loadedGameName = g.name;
-		await this.startNewGame({ players, competition, courseRef: ref, text, firstHole });
+		await this.startNewGame({ players, competition, strictBroken, courseRef: ref, text, firstHole });
 	}
 
 	// ------------------------------------------------------------ sharing

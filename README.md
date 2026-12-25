@@ -103,6 +103,7 @@ the Census map. The build puts the page at `dist-site/katz-brown/index.html`.
 npx wrangler dev --var PERSONAL_PREVIEW:1   # then http://127.0.0.1:8787/?personal
 node tests/browser/personal.mjs              # it opens on the course, with the Résumé link
 node tests/browser/splash.mjs                # the water drops you out, and offers a rehit
+node tests/browser/highscores.mjs            # a visitor's first round makes the list, under a name
 ```
 
 ## Verified against the original
@@ -137,7 +138,7 @@ Two kinds of residual difference are inherent rather than porting bugs:
 - "Player X will start off" is no longer announced after the last hole.
 - Sharing is new: Game → Share Course Online publishes a saved course to everyone using the
   same Kolf link. They find it under **Shared Online** in the New Game dialog, and global
-  strict-mode high scores sit beside the local ones. Game → Export/Import Course File
+  high scores sit beside the local ones. Game → Export/Import Course File
   works with ordinary `.kolf` files.
 - Game → Print keeps the original page layout (the hole at 72 dpi, centred, with the
   "Draw title text" option) and adds an editable title and paper size. Inside the claude.ai
@@ -176,6 +177,12 @@ Two kinds of residual difference are inherent rather than porting bugs:
   every game (Kolf ran them a pixel past it), the intro included.
 - Brief notes ("Course saved.") show for a few seconds in Kolf's status bar, as KDE apps did,
   never outside the window.
+- **High scores without strict mode**: Kolf kept scores only for games started in strict mode.
+  Now any round counts in which nobody did what strict mode forbids (undo, reset, switching or
+  adding holes, editing; `game.strictBroken`), but for the tutorial, and a saved game remembers
+  whether it still does. Before a score goes on the global list, a player who is only
+  "Player 1" or "Guest" is asked what name to put it under, or may keep it off; the name is
+  remembered (`tests/browser/highscores.mjs`).
 - **Whose turn**: when the turn passes, the ball that's up sends out two ripples in its color
   and a tag names the player ("Alice's turn", "Bob tees off", online "Your turn!"). When the
   shot is yours to play (every turn on a shared computer; online, yours, every time), the

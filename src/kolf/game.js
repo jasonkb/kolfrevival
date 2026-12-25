@@ -105,6 +105,9 @@ export class KolfGame {
 		this.finishStroking = false;
 		this.editing = false;
 		this.strict = false;
+		// (browser) has this round had anything strict mode doesn't allow (undo, reset,
+		// switching or adding holes, editing)? If not, it counts as a strict one
+		this.strictBroken = false;
 		this.lastDelId = -1;
 		this.m_showInfo = false;
 		this.ballStateList = [];
@@ -877,7 +880,9 @@ export class KolfGame {
 	}
 
 	undoShot() {
-		if (this.ballStateList.canUndo) this.loadStateList();
+		if (!this.ballStateList.canUndo) return;
+		this.strictBroken = true;
+		this.loadStateList();
 	}
 
 	loadStateList() {
@@ -1543,6 +1548,7 @@ export class KolfGame {
 	}
 
 	async addNewHole() {
+		this.strictBroken = true;
 		if (await this.askSave(true)) return;
 		// either it's already false because it was saved by askSave(), or the user pressed the 'discard' button
 		this.setModified(false);
@@ -1570,6 +1576,7 @@ export class KolfGame {
 
 	// kantan deshou ;-)
 	async resetHole() {
+		this.strictBroken = true;
 		if (await this.askSave(true)) return;
 		this.setModified(false);
 		this.curHole--;
@@ -1604,6 +1611,7 @@ export class KolfGame {
 	async switchHole(hole) {
 		if (this.inPlay) return;
 		if (hole < 1 || hole > this.highestHole) return;
+		this.strictBroken = true;
 
 		const wasEditing = this.editing;
 		if (this.editing) this.toggleEditMode();
@@ -1689,6 +1697,7 @@ export class KolfGame {
 	}
 
 	toggleEditMode() {
+		this.strictBroken = true;
 		this.moving = false;
 		this.selectedItem = null;
 

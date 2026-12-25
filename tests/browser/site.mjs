@@ -58,6 +58,8 @@ for (let k = 0; k < 8 && !(await B.evaluate(() => window.kolf.gameOverShown)); k
 	for (let i = 0; i < 6; i++) {
 		const top = B.locator('.kdialog >> nth=-1');
 		if (!(await B.locator('.kdialog').count()) || /Everyone Online/.test(await top.innerText())) break;
+		// Player 1 and Player 2 are asked for names before their scores are posted
+		if (await B.locator('.scorenames').count()) await B.fill('.scorenames input >> nth=0', 'Bob');
 		await B.click('.kdialog >> nth=-1 >> button.default');
 		await B.waitForTimeout(400);
 	}
@@ -72,6 +74,6 @@ await B.click('.kdialog >> text=Everyone Online');
 await B.waitForTimeout(2500);
 const board = await B.locator('.kdialog >> nth=-1').innerText();
 await B.screenshot({ path: S + '/site-scores.png' });
-ok(/Player 1|Bob/.test(board) && !/can’t be reached|No scores/.test(board), 'Bob’s score is on the global board: ' + board.replace(/\s+/g, ' ').slice(0, 160));
+ok(/Bob/.test(board) && !/Player \d/.test(board) && !/can’t be reached|No scores/.test(board), 'Bob’s score is on the global board: ' + board.replace(/\s+/g, ' ').slice(0, 160));
 ok(!errs.length, 'no page errors ' + errs.join('; '));
 await b.close();
