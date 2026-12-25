@@ -82,7 +82,7 @@ export function getLocalScores(group) { return read('kolf.highscores', {})[group
 export function addLocalScore(group, entry) {
 	const o = read('kolf.highscores', {});
 	const l = o[group] || [];
-	l.push({ ...entry, date: Date.now() });
+	l.push({ date: Date.now(), ...entry });
 	l.sort((a, b) => a.score - b.score || a.date - b.date);
 	o[group] = l.slice(0, 10);
 	write('kolf.highscores', o);

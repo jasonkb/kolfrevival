@@ -706,19 +706,17 @@ class Kolf {
 		if (counts && highScores.length && this.game && (!this.net || mySeat >= 0)) {
 			const info = KolfGame.courseInfo(this.game.courseText());
 			const key = scoreKeyFor(this.courseRef, info);
-			const added = [];
-			let list = null;
 			const online = isOnline() && canShare();
 			if (online) await this.nameScores(highScores);
-			for (const hs of highScores) {
-				list = addLocalScore(key, { name: hs.name, score: hs.score, par: curPar });
-				added.push(list.find((e) => e.name === hs.name && e.score === hs.score && Date.now() - e.date < 5000));
-			}
-			const posted = highScores.filter((hs) => hs.post !== false);
-			if (online && posted.length) {
-				submitScores(key, info.name, curPar, posted).catch(() => toast('Your score couldn’t be posted online.'));
-			}
-			await showHighScores(this.courseRef, info, added.filter(Boolean));
+			// (a date each, which tells this round's scores from the others in the lists)
+			const now = Date.now();
+			highScores.forEach((hs, i) => {
+				hs.date = now + i;
+				addLocalScore(key, { name: hs.name, score: hs.score, par: curPar, date: hs.date });
+			});
+			const posted = online ? highScores.filter((hs) => hs.post !== false) : [];
+			const posting = posted.length ? submitScores(key, info.name, curPar, posted).catch(() => { toast('Your score couldn’t be posted online.'); return false; }) : null;
+			await showHighScores(this.courseRef, info, { scores: highScores, posted, posting });
 		}
 
 		setTimeout(() => this.closeGame(), 700);

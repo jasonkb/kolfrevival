@@ -1,6 +1,7 @@
 // A round makes the high score lists if nobody did what strict mode doesn't allow,
 // strict or not; and nobody goes on the global one as "Guest" or "Player 1".
-//   npx wrangler dev --var PERSONAL_PREVIEW:1     then   node tests/browser/highscores.mjs [shotsdir]
+//   npx wrangler dev --var PERSONAL_PREVIEW:1 --persist-to $(mktemp -d)     then   node tests/browser/highscores.mjs [shotsdir]
+// (a fresh store each time: the lists only keep the 20 best)
 import { launch } from './launch.mjs';
 const S = process.argv[2] || '.';
 const BASE = process.env.BASE || 'http://127.0.0.1:8787/';
@@ -49,7 +50,42 @@ const board = async (p) => {
 	return (await p.locator('.kdialog >> nth=-1').innerText()).replace(/\s+/g, ' ');
 };
 
+// the ranks of the rows picked out as new
+const news = (p) => p.evaluate(() => [...document.querySelectorAll('.hiscores tr.now')].map((r) => r.cells[0].textContent).join(' '));
+
 await Promise.all([
+	(async () => {
+		// a tie goes below the scores it ties, and is still the one picked out; one that
+		// doesn't make a list is said not to (these rounds only have their scores filled in)
+		const p = await visit('ties');
+		await p.evaluate(() => localStorage.setItem('kolf.settings', JSON.stringify({ players: [{ name: 'Tess', color: '#ff1493' }] })));
+		await p.reload();
+		const round = async (each, look) => {
+			await playing(p);
+			await p.waitForFunction(() => document.querySelector('.statusbar .online').textContent.includes('Online'));
+			await p.evaluate((each) => { const k = window.kolf; for (let i = 1; i <= 7; i++) k.scoreboard.setScore(1, i, each); k.gameOver(); }, each);
+			await p.waitForSelector('.kdialog:has-text("Everyone Online")');
+			const r = look ? await look() : null;
+			await p.keyboard.press('Escape');
+			await p.waitForFunction(() => !window.kolf.game);
+			await p.evaluate(() => window.kolf.startPersonal());
+			return r;
+		};
+		await round(1);
+		await round(3);
+		ok(await round(1, () => news(p)) === '#2', 'a tie for first is new at #2, and only it');
+		const shot = await round(1, async () => { await p.screenshot({ path: S + '/score-new.png' }); return news(p); });
+		ok(shot === '#3', 'a third tie at #3: ' + shot);
+		await round(1); await round(1);
+		const [there, last, online] = await round(2, async () => {
+			const there = await news(p);
+			await p.click('.kdialog .tab:has-text("Everyone Online")'); // at once, while the score is still on its way
+			await p.waitForSelector('.kdialog .missed');
+			await p.screenshot({ path: S + '/score-missed.png' });
+			return [there, await p.locator('.kdialog .missed').innerText(), await news(p)];
+		});
+		ok(there === '#6' && !online && /^This round’s 14 isn’t listed/.test(last), `6th here, but past this player’s five best online: ${last}`);
+	})(),
 	(async () => {
 		const p = await visit('clean');
 		await playing(p);
@@ -64,12 +100,14 @@ await Promise.all([
 		await p.keyboard.press('Enter');
 		await p.waitForSelector('.kdialog:has-text("Everyone Online")');
 		await p.waitForTimeout(800);
+		ok(await news(p) === '#1', 'the round just played is picked out on this computer’s list');
 		const list = await board(p);
 		await p.screenshot({ path: S + '/score-board.png' });
+		ok((await news(p)).split(' ').length === 1, 'and on the global one: ' + await news(p));
 		ok(list.includes(name), 'the score is on the global list under it: ' + list.slice(0, 120));
 		const st = await state(p);
 		const total = await p.evaluate(() => window.kolf.scoreboard.total(1).total);
-		ok(total >= 7 && list.includes(`${name} 21 ${total}`), `its total is every hole’s strokes: ${total}`);
+		ok(total >= 7 && list.includes(`${name}New 21 ${total}`), `its total is every hole’s strokes: ${total}`);
 		ok(st.local.length === 1 && st.local[0] === `${name}:${total}` && st.players[0] === name, 'and on this computer’s, and remembered ' + JSON.stringify(st));
 		await p.reload();
 		await playing(p);

@@ -437,16 +437,24 @@ export async function askScoreNames(scores) {
 	return ok ? names() : scores.map(() => null);
 }
 
-export async function showHighScores(ref, info, highlight = null) {
+// `round`: the scores of a round just played, to pick out ({ scores, posted: those of them
+// that went on the global list, posting: a promise of whether they got there })
+export async function showHighScores(ref, info, round = null) {
 	if (!info.untranslatedName) info = { ...info, untranslatedName: info.name };
 	const key = scoreKeyFor(ref, info);
 	const local = getLocalScores(key);
 	const tableFor = (rows, online) => {
+		const fresh = (round && (online ? round.posted : round.scores)) || [];
+		const isNew = (r) => (!online || r.mine) && fresh.some((s) => s.date === r.date);
+		const missed = fresh.filter((s) => !rows.some((r) => isNew(r) && r.date === s.date));
 		if (!rows.length) return h('div', { style: { padding: '14px 4px', color: '#555' }, text: online ? 'No one has posted a score on this course yet.' : 'No high scores yet. Finish a round without undoing, editing or skipping holes to record one.' });
-		return h('table', { class: 'hiscores' },
+		const table = h('table', { class: 'hiscores' },
 			h('thead', {}, h('tr', {}, h('th', { text: 'Rank' }), h('th', { text: 'Name' }), h('th', { text: 'Par' }), h('th', { class: 'num', text: 'Score' }))),
-			h('tbody', {}, rows.map((r, i) => h('tr', { class: (highlight && highlight.includes(r)) || r.mine ? 'me' : null },
-				h('td', { text: '#' + (i + 1) }), h('td', { text: r.name }), h('td', { text: String(r.par ?? '') }), h('td', { class: 'num', text: String(r.score) })))));
+			h('tbody', {}, rows.map((r, i) => h('tr', { class: isNew(r) ? 'now' : r.mine ? 'me' : null },
+				h('td', { text: '#' + (i + 1) }), h('td', {}, r.name, isNew(r) ? h('span', { class: 'newscore', text: 'New' }) : null), h('td', { text: String(r.par ?? '') }), h('td', { class: 'num', text: String(r.score) })))));
+		if (!missed.length) return table;
+		const what = missed.length === 1 ? `This round’s ${missed[0].score} isn’t` : `This round’s ${missed.map((s) => s.score).join(' and ')} aren’t`;
+		return h('div', {}, table, h('div', { class: 'missed', text: `${what} listed: ${online ? 'the list keeps the 20 best, with up to 5 from each player' : 'the list keeps the 10 best'}.` }));
 	};
 	const content = h('div', { style: { minWidth: 'min(380px, 80vw)' } });
 	const tabs = h('div', { class: 'tabs' });
@@ -459,7 +467,10 @@ export async function showHighScores(ref, info, highlight = null) {
 		if (!isOnline()) { content.replaceChildren(h('div', { style: { padding: '14px 4px', color: '#555' }, text: `Global high scores are kept ${onlineWhere()}.` })); return; }
 		content.replaceChildren(h('div', { style: { padding: '14px 4px' }, text: 'Loading…' }));
 		try {
+			// a score just played gets there first
+			if (round && round.posting && !(await round.posting)) round.posted = [];
 			const rows = await fetchScores(key);
+			if (!tOnline.classList.contains('on')) return;
 			content.replaceChildren(tableFor(rows, true));
 		} catch {
 			content.replaceChildren(h('div', { style: { padding: '14px 4px', color: '#555' }, text: 'High scores can’t be reached right now.' }));

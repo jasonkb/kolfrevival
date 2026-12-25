@@ -182,7 +182,8 @@ Two kinds of residual difference are inherent rather than porting bugs:
   adding holes, editing; `game.strictBroken`), but for the tutorial, and a saved game remembers
   whether it still does. Before a score goes on the global list, a player who is only
   "Player 1" or "Guest" is asked what name to put it under, or may keep it off; the name is
-  remembered (`tests/browser/highscores.mjs`).
+  remembered. The lists pick out the round just played, or say it isn't on them
+  (`tests/browser/highscores.mjs`).
 - **Whose turn**: when the turn passes, the ball that's up sends out two ripples in its color
   and a tag names the player ("Alice's turn", "Bob tees off", online "Your turn!"). When the
   shot is yours to play (every turn on a shared computer; online, yours, every time), the

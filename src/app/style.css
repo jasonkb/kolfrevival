@@ -345,7 +345,10 @@ table.hiscores { border-collapse: collapse; width: 100%; margin-top: 6px; }
 table.hiscores th, table.hiscores td { padding: 3px 8px; border-bottom: 1px solid #ddd; text-align: left; }
 table.hiscores th { background: linear-gradient(#fbfbfb, #e3e3e3); font-weight: normal; }
 table.hiscores td.num { text-align: right; }
-table.hiscores tr.me td { background: #fff7c8; }
+table.hiscores tr.me td { background: #fffbe6; }
+table.hiscores tr.now td { background: #ffe58a; font-weight: bold; }
+.newscore { margin-left: 7px; padding: 0 5px; border-radius: 3px; background: #a3261d; color: #fff; font-size: 10px; font-weight: bold; }
+.hiscores + .missed { margin-top: 6px; color: #555; font-size: 11px; max-width: 380px; }
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid #a8a8a8; margin-bottom: 6px; }
 .tabs .tab { padding: 3px 10px; border: 1px solid #a8a8a8; border-bottom: none; border-radius: 3px 3px 0 0; background: linear-gradient(#f1f1f1, #dedede); margin-bottom: -1px; cursor: default; }
 .tabs .tab.on { background: var(--bg); border-bottom: 1px solid var(--bg); }

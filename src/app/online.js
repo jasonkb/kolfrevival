@@ -250,7 +250,7 @@ export async function submitScores(courseKey, courseName, par, entries) {
 	const best = data.best || {};
 	const key = safeKey(courseKey);
 	const list = Array.isArray(best[key]) ? best[key] : [];
-	for (const e of entries) list.push({ name: String(e.name).slice(0, 40), score: e.score, par, date: Date.now(), course: String(courseName).slice(0, 80) });
+	for (const e of entries) list.push({ name: String(e.name).slice(0, 40), score: e.score, par, date: e.date || Date.now(), course: String(courseName).slice(0, 80) });
 	list.sort((a, b) => a.score - b.score || a.date - b.date);
 	const trimmed = list.slice(0, 5);
 	data.best = { ...best, [key]: trimmed };
